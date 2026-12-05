@@ -7777,6 +7777,8 @@ setTimeout(_vrPfKick,1200);
     }).then(function(r){if(!r.ok)throw 0;return r.json();})
       .then(function(d){
         _VR_NEAR.pending=false;_VR_NEAR.at=Date.now();
+        /* Solo reservas (servidor 2026-12-04): la misma respuesta dice si "ahora" está pausado */
+        if(d&&typeof d.reservations_only==='boolean')window.__VR_RES_ONLY=d.reservations_only;
         _VR_NEAR.min=(d&&typeof d.eta_minutes==='number'&&isFinite(d.eta_minutes))?d.eta_minutes:null;
         _vrPaintFaster();
       })
@@ -8714,6 +8716,7 @@ setTimeout(_vrPfKick,1200);
     }
     if(closeLaterBtn) closeLaterBtn.addEventListener('click', closeLaterOverlay);
     var _schedOverlay=document.querySelector('[data-vipride-schedule-overlay]'),_schedHr=10,_schedMin=0,_schedAmPm='AM',_schedDate=null,_schedAirport=false;
+    window.__vrOpenSchedule=function(){try{_openSchedule();}catch(_){}};
     function _openSchedule(){
       if(!_schedOverlay)return;
       _vrSheetHide('sched');setNavBg('blur');
@@ -8777,7 +8780,10 @@ setTimeout(_vrPfKick,1200);
       function _vrMinAllowed(){
         var n=new Date();
         if(_schedDate&&(_schedDate.getFullYear()!==n.getFullYear()||_schedDate.getMonth()!==n.getMonth()||_schedDate.getDate()!==n.getDate()))return{h:0,m:0};
-        var mi=n.getMinutes(),ad=mi%30?(30-mi%30):30;
+        /* 2026-12-05: como la app, al menos 40 min de anticipación, subido
+           a la siguiente :00/:30 (antes podía quedar a 1 min). */
+        n.setMinutes(n.getMinutes()+40,0,0);
+        var mi=n.getMinutes(),ad=mi%30?(30-mi%30):0;
         n.setMinutes(mi+ad,0,0);
         return {h:n.getHours(),m:n.getMinutes()};
       }
@@ -9520,7 +9526,13 @@ setTimeout(_vrPfKick,1200);
       var _pi=(err&&err.payment_intent_id)||'';
       var _isEs=(currentLang==='es');
       var _title=_isEs?'No pudimos crear tu viaje':'We could not create your ride';
+      /* 2026-12-05: con un rechazo del servidor (4xx) se dice el motivo real y
+         que no se cobró — el servidor suelta la retención en el mismo paso.
+         Un 5xx o sin red: el mensaje de siempre (el viaje pudo crearse). */
+      var _st=(err&&err.http_status)||0,_why=(err&&typeof err.message==='string')?err.message:'';
+      var _refused=_st>=400&&_st<500&&_why&&_why.indexOf('HTTP ')!==0;
       var _msg=_isEs?'Tu pago fue recibido pero hubo un problema al crear la reserva. Tu dinero está seguro. Por favor contáctanos y lo resolvemos de inmediato.':'Your payment went through, but we had a problem creating the booking. Your money is safe. Please contact us and we will resolve it immediately.';
+      if(_refused){_msg=_why+' '+(_isEs?'No se te cobró nada: la retención en tu tarjeta se liberó.':'You were not charged: the hold on your card was released.');}
       var _ref=_isEs?'Código de referencia':'Reference code';
       var _contact=_isEs?'Contactar soporte':'Contact support';
       var _close=_isEs?'Cerrar':'Close';
@@ -9783,7 +9795,8 @@ setTimeout(_vrPfKick,1200);
           else if(data&&(data.status==='accepted'||data.driver_name))_showDriverFound(overlay,data);
         },function(e){
           console.warn('[Cruise Booking]',e);
-          if(window.__vrScheduleActive){_showReserveOk(overlay);return;}
+          /* 2026-12-05: un rechazo NUNCA es "Viaje reservado" (antes una reserva
+             rechazada salía como éxito y el pasajero creía tener viaje). */
           try{_closeTestConfirm(overlay);}catch(_){}
           /* Only show "payment received but booking failed" overlay when there WAS a payment.
              Test mode, cash and free-quote flows have no PaymentIntent — show a simple toast instead. */
@@ -9876,6 +9889,24 @@ setTimeout(_vrPfKick,1200);
            selección de pago/Stripe y entra al flujo de confirmación/creación;
            sin quote válida, un $0 es error de precio y no se crea nada */
         var _dSel=_getRideData();
+        /* 2026-12-05: antes de CUALQUIER retención — con "solo reservas" no hay
+           viaje para ahora, y una reserva lleva ≥40 min (el servidor rechaza
+           <30 DESPUÉS de cobrar la retención). */
+        var _esW=(currentLang==='es');
+        if(window.__VR_RES_ONLY!==false&&!window.__vrScheduleActive){
+          _vrToast(_esW?'Por ahora solo reservas: elige el día y la hora de tu viaje.':'For now you can only book ahead: pick a day and time.','err');
+          if(window.__vrOpenSchedule)window.__vrOpenSchedule();
+          return;
+        }
+        if(window.__vrScheduleActive){
+          var _wd=(_dSel.metadata&&_dSel.metadata.date)||'',_wt=(_dSel.metadata&&_dSel.metadata.time)||'';
+          var _wAt=(_wd&&_wt)?new Date(_wd+'T'+_wt):null;
+          if(!_wAt||isNaN(_wAt.getTime())||_wAt.getTime()<Date.now()+40*60000){
+            _vrToast(_esW?'Elige una hora con al menos 40 minutos de anticipación.':'Pick a time at least 40 minutes from now.','err');
+            if(window.__vrOpenSchedule)window.__vrOpenSchedule();
+            return;
+          }
+        }
         if(_dSel.is_free&&_dSel.quote_id&&_dSel.cents===0){
           _selectedPayment='free';
           _vrTrack('request_ride_free',{vehicle:selectedRide.title});
