@@ -9532,7 +9532,18 @@ setTimeout(_vrPfKick,1200);
       var _st=(err&&err.http_status)||0,_why=(err&&typeof err.message==='string')?err.message:'';
       var _refused=_st>=400&&_st<500&&_why&&_why.indexOf('HTTP ')!==0;
       var _msg=_isEs?'Tu pago fue recibido pero hubo un problema al crear la reserva. Tu dinero está seguro. Por favor contáctanos y lo resolvemos de inmediato.':'Your payment went through, but we had a problem creating the booking. Your money is safe. Please contact us and we will resolve it immediately.';
-      if(_refused){_msg=_why+' '+(_isEs?'No se te cobró nada: la retención en tu tarjeta se liberó.':'You were not charged: the hold on your card was released.');}
+      if(_refused){
+        /* El motivo en el idioma de la página (el servidor lo manda en inglés o en los dos). */
+        var _r;
+        if(/solo puedes reservar|only book ahead/i.test(_why))_r=_isEs?'Por ahora solo se puede reservar: elige el día y la hora de tu viaje.':'For now you can only book ahead: pick a day and time for your ride.';
+        else if(/price changed/i.test(_why))_r=_isEs?'El precio cambió mientras pagabas. Actualiza la página y vuelve a intentarlo.':'The price changed while you were paying. Refresh the page and try again.';
+        else if(/address/i.test(_why))_r=_isEs?'Falta la dirección de recogida o de destino.':'The pickup or drop-off address is missing.';
+        else if(/sign in|signed-in/i.test(_why))_r=_isEs?'Inicia sesión y vuelve a cotizar el viaje.':'Sign in and get a new price for your ride.';
+        else if(_st===402)_r=_isEs?'No pudimos verificar tu pago. Intenta de nuevo.':'We could not verify your payment. Please try again.';
+        else _r=_isEs?'No pudimos crear tu reserva.':'We could not create your booking.';
+        /* "No se cobró" solo cuando el servidor sí pudo soltar la retención (no en un 402). */
+        _msg=_r+(_st===402?'':' '+(_isEs?'No se te cobró nada: la retención en tu tarjeta se liberó.':'You were not charged: the hold on your card was released.'));
+      }
       var _ref=_isEs?'Código de referencia':'Reference code';
       var _contact=_isEs?'Contactar soporte':'Contact support';
       var _close=_isEs?'Cerrar':'Close';
