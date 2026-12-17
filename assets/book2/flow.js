@@ -1,0 +1,1485 @@
+/* Cruise · reserva nueva (book2) — pasos 1-8.
+   1 Inicio · 2 Buscar dirección · 3 Aerolínea · 4 Elegir carro · 5 Conoce ·
+   6 Día y hora · 7 Pago · 8 ¡Viaje reservado! → trip.js (B2Trip.start).
+   Las llamadas al servidor son las de book.html, con los mismos campos y en
+   el mismo orden (cotización → create-intent → confirmar en Stripe →
+   /bookings/web/create). Sin setInterval: cada cosa se pide cuando hace falta. */
+(function(){
+'use strict';
+var B2=window.B2;if(!B2)return;
+var t=B2.t,esc=B2.esc,CFG=B2.cfg,EN=B2.lang==='en';
+var SVC=['AL','FL'];
+var TIERS=window.B2_TIERS||[],AIRPORTS=window.B2_AIRPORTS||[],IATA=window.B2_IATA||{},PORTS=window.B2_PORTS||[];
+var TIER={};TIERS.forEach(function(x){TIER[x.key]=x;});
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var RM=B2.reduceMotion;
+var MBX='https://api.mapbox.com';
+
+/* ── estado del viaje que se arma ──────────────────────────────────── */
+var S={
+  pickup:null,dropoff:null,   /* {lat,lng,address,name,sub,state,current,kind,airport} */
+  route:null,                 /* {key,coords,meters,seconds} */
+  quote:null,                 /* {key,tiers,quote_id} */
+  quoteErr:false,quoting:false,
+  tier:'STANDARD',seen:{},
+  when:null,whenWall:null,whenArrive:null,whenMode:'depart',
+  airport:null,               /* {code,name,side,terminal,airline,flight,lat,lng} */
+  pay:null,                   /* {type,brand,last4,pm,label} */
+  resOnly:undefined,          /* undefined = aún no se sabe → como book.html, se trata como "solo reservas" */
+  gps:null,busy:false,step:0
+};
+
+/* ── íconos de línea ──────────────────────────────────────────────── */
+function sv(p,w){return '<svg width="'+(w||20)+'" height="'+(w||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
+var IC={
+  cal:sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',18),
+  plane:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 15.5v-2l-8.5-5.2V3.6a1.4 1.4 0 0 0-2.8 0v4.7L1.7 13.5v2l8.5-2.6v5.4l-2.3 1.7v1.6l3.7-1.1 3.7 1.1v-1.6l-2.3-1.7v-5.4l8.5 2.6z"/></svg>',
+  ship:sv('<path d="M3 15l2 5h14l2-5H3z"/><path d="M6 15V9h12v6M9 9V5h6v4"/>',18),
+  gift:sv('<rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5"/><path d="M12 9c-1.7-3.8-6.2-4-6.2-1.4C5.8 9 8.6 9 12 9zm0 0c1.7-3.8 6.2-4 6.2-1.4 0 1.4-2.8 1.4-6.2 1.4z"/>',24),
+  pin:sv('<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  shop:sv('<path d="M4 9.5L5.5 4h13L20 9.5M4 9.5h16M4 9.5V20h16V9.5M9.5 20v-5h5v5"/>'),
+  fork:sv('<path d="M7 3v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M9 12v9M17 21V3c-2 1-3 3.5-3 6v4h3"/>'),
+  clock:sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  map:sv('<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/>'),
+  gps:sv('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/>'),
+  back:sv('<path d="M15 5l-7 7 7 7"/>',20),
+  x:sv('<path d="M6 6l12 12M18 6L6 18"/>',18),
+  chev:sv('<path d="M9 5l7 7-7 7"/>',16),
+  down:sv('<path d="M6 9l6 6 6-6"/>',14),
+  swap:sv('<path d="M8 4v16M8 4L4.5 7.5M8 4l3.5 3.5M16 20V4M16 20l-3.5-3.5M16 20l3.5-3.5"/>',18),
+  plus:sv('<path d="M12 5v14M5 12h14"/>',18),
+  check:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18),
+  card:sv('<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 10h18M7 15h3"/>'),
+  seat:sv('<circle cx="9" cy="7" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"/>',22),
+  bag:sv('<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1M5 12h14"/>',22),
+  verified:sv('<path d="M12 3l2.3 1.7 2.8-.2.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.2L12 21l-2.3-1.7-2.8.2-.9-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.9-2.7 2.8.2z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/>',22),
+  hourglass:sv('<path d="M7 3h10M7 21h10M8 3v3.5L12 11l4-4.5V3M8 21v-3.5L12 13l4 4.5V21"/>',22),
+  snow:sv('<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',22),
+  plug:sv('<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0V8zM12 17v4"/>',22),
+  shield:sv('<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/>',22),
+  year:sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M8.5 15l2.2 2.2 4.6-4.4"/>',22),
+  bolt:'<svg width="14" height="14" viewBox="0 0 24 24" fill="#E8C547" aria-hidden="true"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg>',
+  apple:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.9-1.4z"/></svg>',
+  gpay:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC04" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 5.9 12 5.9z"/></svg>'
+};
+
+/* ── utilidades ───────────────────────────────────────────────────── */
+function money(c){return '$'+(Math.max(0,Math.round(Number(c)||0))/100).toFixed(2);}
+function moneyShort(c){c=Math.max(0,Math.round(Number(c)||0));return '$'+(c%100===0?String(c/100):(c/100).toFixed(2));}
+function miles(m){return (m/1609.344).toFixed(1)+' mi';}
+function dur(sec){var m=Math.max(1,Math.round((Number(sec)||0)/60));if(m<60)return m+' min';var h=Math.floor(m/60),r=m%60;return r?h+' h '+r+' min':h+' h';}
+function km(a,b){var r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 12742*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+function distLabel(p){var o=S.pickup||S.gps;if(!o||!p||!isFinite(p.lat))return '';var d=km(o,p)*0.621371;return d<10?d.toFixed(1)+' mi':Math.round(d)+' mi';}
+function lsGet(k){try{return localStorage.getItem(k);}catch(_){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(_){}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(_){}}
+function uuid(){try{return crypto.randomUUID();}catch(_){return Date.now().toString(36)+Math.random().toString(36).slice(2);}}
+function ll(p){return p?[p.lng,p.lat]:null;}
+function href(page){return page;} /* rutas relativas: el HTML ya vive en / o /en/ */
+function isMember(){var u=B2.user();return !!B2.token()&&!(u&&String(u.role||'').toLowerCase()==='driver');}
+function isDriver(){var u=B2.user();return !!(u&&String(u.role||'').toLowerCase()==='driver');}
+function firstName(){var u=B2.user();if(!u)return '';var n=String(u.first_name||u.name||'').trim();return n.split(/\s+/)[0]||'';}
+function stateOk(st){return !st||SVC.indexOf(st)>=0;}
+function tierName(k){return t('tier_'+k);}
+function tierImg(k){return CFG.stat+'/tiers/'+(TIER[k]?TIER[k].img:'standard')+'.png';}
+
+/* ── el pin del destino: avión si es aeropuerto, barco si es puerto ── */
+function iconFor(p){return !p?null:(p.airport?'plane':(p.kind==='port'?'ship':null));}
+function shortName(p){
+  if(!p)return '';
+  if(p.current)return t('currentLocation');
+  if(p.airport){var a=S.airport;return p.airport+(a&&a.terminalShort?' · '+a.terminalShort:'');}
+  return p.name||p.address||'';
+}
+
+/* ═══ red: Mapbox (geocodificar, buscar, ruta) ═══════════════════════ */
+function stateFromFeature(f){
+  if(!f)return null;
+  var ctx=(f.context||[]).concat([f]);
+  for(var i=0;i<ctx.length;i++){var c=ctx[i];if(c&&String(c.id||'').indexOf('region')===0&&c.short_code)return String(c.short_code).toUpperCase().replace('US-','');}
+  return null;
+}
+function reverseGeocode(lat,lng){
+  var u=MBX+'/geocoding/v5/mapbox.places/'+lng+','+lat+'.json?access_token='+encodeURIComponent(CFG.mapbox)+'&limit=1&language='+(EN?'en':'es');
+  return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    var f=d&&d.features&&d.features[0];if(!f)return null;
+    var ctx=f.context||[],nb=null,pl=null;
+    ctx.forEach(function(c){var id=String(c.id||'');if(!nb&&/^(neighborhood|locality)/.test(id))nb=c.text;if(!pl&&id.indexOf('place')===0)pl=c.text;});
+    var addr=String(f.place_name||'').replace(/,\s*(United States|Estados Unidos)$/,''),street=(f.address?f.address+' ':'')+(f.text||'');
+    return {address:addr,street:street||addr.split(',')[0],area:[nb,pl].filter(Boolean).join(', ')||addr.split(',').slice(1,3).join(',').trim(),state:stateFromFeature(f)};
+  }).catch(function(){return null;});
+}
+var _sess=uuid();
+function suggest(q,signal){
+  var o=S.pickup||S.gps||(B2.map?{lng:B2.map.getCenter().lng,lat:B2.map.getCenter().lat}:{lng:CFG.center[0],lat:CFG.center[1]});
+  /* misma fuente que book.html (Search Box suggest/retrieve, address+poi, US,
+     proximity); origin solo añade la distancia de cada resultado */
+  var u=MBX+'/search/searchbox/v1/suggest?q='+encodeURIComponent(q)+'&access_token='+encodeURIComponent(CFG.mapbox)+
+    '&session_token='+_sess+'&language='+(EN?'en':'es')+'&limit=8&types=address,poi&country=us'+
+    '&proximity='+o.lng+','+o.lat+'&origin='+o.lng+','+o.lat;
+  return fetch(u,{signal:signal}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){return (d&&d.suggestions)||[];});
+}
+function retrieve(id){
+  var u=MBX+'/search/searchbox/v1/retrieve/'+encodeURIComponent(id)+'?access_token='+encodeURIComponent(CFG.mapbox)+'&session_token='+_sess;
+  return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    _sess=uuid();
+    var f=d&&d.features&&d.features[0];if(!f)return null;
+    var c=f.geometry.coordinates,pr=f.properties||{},rc=pr.context&&pr.context.region&&(pr.context.region.region_code||pr.context.region.region_code_full);
+    var rp=pr.coordinates&&pr.coordinates.routable_points&&pr.coordinates.routable_points[0];
+    return {lat:c[1],lng:c[0],rp:rp?{lat:rp.latitude,lng:rp.longitude}:null,address:pr.full_address||pr.name||'',name:pr.name||'',state:rc?String(rc).toUpperCase().replace('US-',''):null,
+      category:((pr.poi_category||[]).join(' ')+' '+(pr.feature_type||'')).toLowerCase(),poi:pr.feature_type==='poi'};
+  });
+}
+var _routeCache={};
+function routeKey(p,d){return [p.lat,p.lng,d.lat,d.lng].map(function(n){return Number(n).toFixed(5);}).join(',');}
+function getRoute(){
+  var p=S.pickup,d=S.dropoff;if(!p||!d)return Promise.resolve(null);
+  var k=routeKey(p,d);
+  if(S.route&&S.route.key===k)return Promise.resolve(S.route);
+  if(_routeCache[k])return _routeCache[k];
+  var u=MBX+'/directions/v5/mapbox/driving/'+p.lng+','+p.lat+';'+d.lng+','+d.lat+'?geometries=geojson&overview=full&access_token='+encodeURIComponent(CFG.mapbox);
+  var pr=fetch(u).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+    var r=j&&j.routes&&j.routes[0];if(!r)throw new Error('no route');
+    /* como book.html: la línea llega hasta los dos pines */
+    var c=[[p.lng,p.lat]].concat(r.geometry.coordinates).concat([[d.lng,d.lat]]);
+    var out={key:k,coords:c,meters:r.distance||0,seconds:r.duration||0};
+    if(S.pickup===p&&S.dropoff===d)S.route=out;
+    return out;
+  });
+  _routeCache[k]=pr;pr.catch(function(){delete _routeCache[k];});
+  return pr;
+}
+
+/* ═══ red: cotización y chofer cercano (proxy, igual que book.html) ═══ */
+function quoteKey(){
+  if(!S.route)return '';
+  return S.route.key+'|'+S.route.meters+'|'+S.route.seconds+'|'+(S.airport?S.airport.code:'')+'|'+(isMember()?'m':'g');
+}
+var _qTimer=0;
+function fetchQuote(){
+  var k=quoteKey();if(!k)return Promise.resolve(null);
+  if(S.quote&&S.quote.key===k)return Promise.resolve(S.quote);
+  if(S.quoting&&S._qk===k)return S._qp;
+  var body={
+    mode:'ride',hours:0,
+    is_airport:!!S.airport,airport_code:S.airport?S.airport.code:null,
+    user_token:B2.token()||null,
+    pickup:{lat:S.pickup.lat,lng:S.pickup.lng},
+    dropoff:{lat:S.dropoff.lat,lng:S.dropoff.lng}
+  };
+  S.quoting=true;S.quoteErr=false;S._qk=k;
+  S._qp=B2.api('/bookings/web/quote',{method:'POST',body:body}).then(function(d){
+    S.quoting=false;
+    if(!d||!d.tiers)throw new Error('no tiers');
+    if(quoteKey()!==k)return null;  /* la ruta cambió mientras respondía */
+    S.quote={key:k,tiers:d.tiers,quote_id:d.quote_id||null};
+    rememberPromo();
+    /* la cotización firmada vence a los 10 min: se renueva a los 8 con UN solo
+       temporizador (como book.html), solo para pasajeros con sesión */
+    clearTimeout(_qTimer);
+    if(isMember())_qTimer=setTimeout(function(){if(S.quote&&S.quote.key===quoteKey()){S.quote=null;fetchQuote().then(function(){if(S.step===4||S.step===7)rerender();});}},480000);
+    return S.quote;
+  }).catch(function(e){S.quoting=false;S.quoteErr=true;console.warn('[B2] cotización',e&&e.message);throw e;});
+  return S._qp;
+}
+function qFor(k){return (S.quote&&S.quote.key===quoteKey()&&S.quote.tiers)?S.quote.tiers[k]||null:null;}
+function qId(q){return (q&&(q.quote_id||q.pricing_quote_id))||(S.quote&&S.quote.quote_id)||null;}
+function qFree(q){return !!(q&&q.is_free===true&&qId(q));}
+/* promo que el SERVIDOR aplicó a este pasajero (copia de _vrQuotePromo) */
+function qPromo(q){
+  if(!q||!isMember())return null;
+  if(qFree(q))return {kind:'free',originalCents:Number(q.original_cents)||0,off:Number(q.original_cents)||0};
+  var cents=Number(q.cents)||0,orig=Number(q.original_cents)||0,off=Number(q.discount_cents)||0,pct=Number(q.discount_percent)||0,kind=q.discount_kind;
+  if(!(cents>0))return null;
+  if(!(off>0)&&orig>cents)off=orig-cents;
+  if(!(orig>0)&&off>0)orig=cents+off;
+  if(kind==='amount'&&off>0)return {kind:'amount',originalCents:orig,off:off,label:'−'+moneyShort(off)};
+  if(kind==='percent'&&pct>0)return {kind:'percent',originalCents:orig,off:off,label:'−'+Math.round(pct)+'%'};
+  return null;
+}
+/* la tarjeta de $10 del inicio solo sale si el servidor ya lo dijo en una
+   cotización de ESTA cuenta (no hay otro endpoint web que lo diga) */
+function promoKey(){var u=B2.user();return u&&u.id?'b2_promo_'+u.id:null;}
+function rememberPromo(){
+  var k=promoKey();if(!k||!S.quote)return;
+  var q=S.quote.tiers.STANDARD||S.quote.tiers[Object.keys(S.quote.tiers)[0]],p=qPromo(q);
+  if(p&&p.kind==='amount')lsSet(k,JSON.stringify({off:p.off,ts:Date.now()}));
+  else lsDel(k);
+}
+function knownPromo(){
+  var k=promoKey();if(!k||!isMember())return null;
+  try{var o=JSON.parse(lsGet(k)||'null');if(o&&o.off>0&&Date.now()-o.ts<30*864e5)return o;}catch(_){}
+  return null;
+}
+var _nearAt=0;
+function checkInstant(){
+  var p=S.pickup||S.gps;if(!p||Date.now()-_nearAt<45000)return;
+  _nearAt=Date.now();
+  B2.api('/bookings/web/nearby-driver',{method:'POST',body:{lat:p.lat,lng:p.lng}}).then(function(d){
+    /* solo reservas (servidor 2026-12-04): la misma respuesta lo dice */
+    /* solo se repinta si cambia lo que se ve ("sin saber" ya se pinta como solo reservas) */
+    if(d&&typeof d.reservations_only==='boolean'){var was=S.resOnly===false;S.resOnly=d.reservations_only;if(was!==(S.resOnly===false)&&(S.step===4||S.step===1))rerender();}
+  }).catch(function(){});
+}
+
+/* ═══ lugares recientes (solo este navegador) ═══════════════════════ */
+function recents(){try{var a=JSON.parse(lsGet('b2_recent')||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}}
+function addRecent(p){
+  if(!p||p.current||!isFinite(p.lat))return;
+  var a=recents().filter(function(x){return !(Math.abs(x.lat-p.lat)<1e-4&&Math.abs(x.lng-p.lng)<1e-4);});
+  a.unshift({name:p.name||'',address:p.address||'',sub:p.sub||'',lat:p.lat,lng:p.lng,state:p.state||null,kind:p.kind||null,airport:p.airport||null});
+  lsSet('b2_recent',JSON.stringify(a.slice(0,6)));
+}
+
+/* ═══ aeropuertos ═══════════════════════════════════════════════════ */
+function airportNear(lat,lng,maxKm){
+  var best=null,bd=maxKm||3.5;
+  AIRPORTS.forEach(function(a){var d=km({lat:lat,lng:lng},a);if(d<bd){bd=d;best=a;}});
+  return best;
+}
+function airportByCode(c){for(var i=0;i<AIRPORTS.length;i++)if(AIRPORTS[i].code===c)return AIRPORTS[i];return null;}
+function looksAirport(p){return /airport|aeropuerto|aeródromo/.test(((p.category||'')+' '+(p.name||'')).toLowerCase());}
+function airlinesOf(a){
+  var out=[],seen={};
+  (a.terminals||[]).forEach(function(tm){(tm.airlines||[]).forEach(function(n){if(seen[n])return;seen[n]=1;out.push({name:n,terminal:tm.name,doors:tm.doors||[]});});});
+  return out;
+}
+function termShort(n){return String(n||'').replace(/\s*\(.*\)\s*$/,'').trim();}
+
+/* ═══ mapa por paso ═════════════════════════════════════════════════ */
+var _eta=$('#b2-eta');
+function setEta(on){
+  if(!_eta)return;
+  if(on&&S.route){_eta.innerHTML='<b>'+esc(dur(S.route.seconds))+'</b><span>'+esc(miles(S.route.meters))+'</span>';_eta.hidden=false;}
+  else _eta.hidden=true;
+}
+function showRoute(opts){
+  opts=opts||{};
+  if(!S.route){B2.clearRoute('trip');return;}
+  B2.setYou(null);
+  B2.drawRoute('trip',S.route.coords,{style:'gold',animate:opts.animate});
+  var pk=S.pickup,dr=S.dropoff;
+  B2.setPins({pickup:ll(pk),dropoff:ll(dr),
+    pickupLabel:opts.labels===false?null:shortName(pk),pickupKicker:t('pinPickup'),pickupIcon:iconFor(pk),
+    dropoffLabel:opts.labels===false?null:shortName(dr),dropoffKicker:t('pinDropoff'),dropoffIcon:iconFor(dr)});
+  if(opts.fit!==false)B2.fit(S.route.coords,{duration:opts.duration});
+  setEta(true);
+}
+function showHere(){
+  B2.clearRoute('trip');setEta(false);
+  var p=S.pickup;
+  if(p&&p.current){B2.setPins({});B2.setYou(ll(p));B2.fit([ll(p)],{zoom:15.2});}
+  else if(p){B2.setYou(null);B2.setPins({pickup:ll(p),pickupLabel:shortName(p),pickupIcon:iconFor(p)});B2.fit([ll(p)],{zoom:15});}
+  else{B2.setYou(null);B2.setPins({});}
+}
+
+/* ═══ vistas ════════════════════════════════════════════════════════ */
+function head(title,back){
+  return '<div class="b2-head2">'+(back?'<button type="button" class="b2-bk" data-b2-back aria-label="'+esc(t('back'))+'">'+IC.back+'</button>':'<span class="b2-bk-sp"></span>')+'<b>'+esc(title)+'</b><span class="b2-bk-sp"></span></div>';
+}
+function rail(a,as,b,bs){
+  return '<div class="b2-rail"><span class="b2-ring"><i></i></span><div class="b2-pl"><b>'+esc(a)+'</b>'+(as?'<span>'+esc(as)+'</span>':'')+'</div>'+
+    '<span class="b2-conn"></span><span></span>'+
+    '<span class="b2-ring w"></span><div class="b2-pl"><b>'+esc(b)+'</b>'+(bs?'<span>'+esc(bs)+'</span>':'')+'</div></div>';
+}
+function place2(p){ /* [principal, secundaria] para un lugar */
+  if(!p)return ['',''];
+  if(p.current)return [t('currentLocation'),p.sub||p.address||''];
+  if(p.airport){var a=S.airport;return [p.airport+' — '+(a&&a.airline?a.airline:(p.name||'')),a&&a.terminal?a.terminal:(p.sub||'')];}
+  var main=p.name||String(p.address||'').split(',')[0],sub=p.sub||String(p.address||'').replace(main,'').replace(/^[\s,]+/,'');
+  return [main,sub];
+}
+function dayLabel(ms){
+  var z=zone(),p=B2.parts(ms,z),n=B2.parts(Date.now(),z);
+  var a=Date.UTC(p.y,p.m-1,p.d),b=Date.UTC(n.y,n.m-1,n.d),dd=Math.round((a-b)/864e5);
+  if(dd===0)return t('today');if(dd===1)return t('tomorrow');
+  return t('wd_'+p.wd)+' '+p.d;
+}
+function whenLabel(ms){return dayLabel(ms)+' · '+B2.fmtTime(ms,zl().lat,zl().lng);}
+function zl(){return S.pickup||S.gps||{lat:NaN,lng:NaN};}
+function zone(){var p=zl();return B2.zoneFor(p.lat,p.lng);}
+function arriveMs(){return S.when&&S.route?S.when+S.route.seconds*1000:null;}
+
+var _render=null;
+function rerender(){if(_render)_render();}
+
+/* ── paso 1: inicio ───────────────────────────────────────────────── */
+function renderHome(){
+  S.step=1;_render=renderHome;closeConoce(true);
+  var name=firstName(),pk=S.pickup,dr=S.dropoff,p1=place2(pk),d1=place2(dr);
+  var promo=knownPromo();
+  var rec=recents().filter(function(r){return !(dr&&Math.abs(r.lat-dr.lat)<1e-4&&Math.abs(r.lng-dr.lng)<1e-4);});
+  var whenTxt=S.when?whenLabel(S.when):t('schedule');
+  var h='<div class="b2-scroll">'+
+    '<h1>'+(name?esc(t('hello',{name:name})):esc(t('bookTitle')))+'</h1><div class="b2-sub">'+esc(t('whereToday'))+'</div>'+
+    '<div class="b2-card b2-route">'+
+      '<button type="button" class="b2-rrow" data-a="pickup"><span class="b2-ring"><i></i></span><span class="b2-pl"><b>'+(pk?esc(p1[0]):'<em>'+esc(S.locating?t('locating'):t('wherePickup'))+'</em>')+'</b>'+(pk&&p1[1]?'<span>'+esc(p1[1])+'</span>':'')+'</span></button>'+
+      '<span class="b2-conn b2-conn--r"></span>'+
+      '<button type="button" class="b2-rrow" data-a="dropoff"><span class="b2-ring w"></span><span class="b2-pl"><b>'+(dr?esc(d1[0]):'<em>'+esc(t('whereTo'))+'</em>')+'</b>'+(dr&&d1[1]?'<span>'+esc(d1[1])+'</span>':'')+'</span></button>'+
+    '</div>'+
+    '<div class="b2-chips">'+
+      '<button type="button" class="b2-chip" data-a="when">'+IC.cal+'<span>'+esc(whenTxt)+'</span>'+IC.down+'</button>'+
+      '<button type="button" class="b2-chip ghost" data-a="airport">'+IC.plane+'<span>'+esc(t('airport'))+'</span></button>'+
+      '<button type="button" class="b2-chip ghost" data-a="port">'+IC.ship+'<span>'+esc(t('port'))+'</span></button>'+
+    '</div>'+
+    (promo?'<div class="b2-card b2-promo"><span class="b2-promo__ic">'+IC.gift+'</span><div><b>'+esc(t('promoTitle',{amt:moneyShort(promo.off)}))+'</b><div class="b2-sub">'+esc(t('promoSub'))+'</div></div></div>':'')+
+    (rec.length?'<div class="b2-sec">'+esc(t('recent'))+'</div>'+rec.map(function(r,i){
+      return '<button type="button" class="b2-li" data-rec="'+i+'"><i>'+(r.airport?IC.plane:(r.kind==='port'?IC.ship:IC.pin))+'</i><span><b>'+esc(r.name||String(r.address).split(',')[0])+'</b><span>'+esc(r.sub||r.address||'')+'</span></span><em>'+esc(distLabel(r))+'</em></button>';
+    }).join(''):'')+
+  '</div>'+
+  (pk&&dr?'<div class="b2-foot"><button type="button" class="b2-btn" data-a="next">'+esc(t('seeCars'))+'</button></div>':'');
+  var v=B2._setView(h,{back:null,half:true,logo:true});
+  v.addEventListener('click',function(e){
+    var b=e.target.closest('[data-a],[data-rec]');if(!b)return;
+    var a=b.getAttribute('data-a');
+    if(b.hasAttribute('data-rec')){var r=rec[+b.getAttribute('data-rec')];if(r)pickPlace('dropoff',{lat:r.lat,lng:r.lng,address:r.address,name:r.name,sub:r.sub,state:r.state,kind:r.kind,category:r.airport?'airport':''});return;}
+    if(a==='pickup')renderSearch('pickup');
+    else if(a==='dropoff')renderSearch('dropoff');
+    else if(a==='when')renderWhen(renderHome);
+    else if(a==='airport')renderSearch('dropoff','airport');
+    else if(a==='port')renderSearch('dropoff','port');
+    else if(a==='next')toCars();
+  });
+  if(S.route)showRoute({animate:false});else showHere();
+}
+
+/* ═══ orden y limpieza de resultados: las reglas de la app (#70,
+   lib/services/place_ranking.dart) — un mismo nombre en la misma ciudad es
+   una fila; otro estado a más de 60 mi solo si coincide mejor que todo lo
+   del estado del pasajero; fuera lo difuso que no comparte ninguna palabra;
+   orden: texto → su estado → lugar con nombre antes que calle → distancia. */
+var ST_NAMES={alabama:'AL',alaska:'AK',arizona:'AZ',arkansas:'AR',california:'CA',colorado:'CO',connecticut:'CT',delaware:'DE','district of columbia':'DC',florida:'FL',georgia:'GA',hawaii:'HI',idaho:'ID',illinois:'IL',indiana:'IN',iowa:'IA',kansas:'KS',kentucky:'KY',louisiana:'LA',maine:'ME',maryland:'MD',massachusetts:'MA',michigan:'MI',minnesota:'MN',mississippi:'MS',missouri:'MO',montana:'MT',nebraska:'NE',nevada:'NV','new hampshire':'NH','new jersey':'NJ','new mexico':'NM','new york':'NY','north carolina':'NC','north dakota':'ND',ohio:'OH',oklahoma:'OK',oregon:'OR',pennsylvania:'PA','rhode island':'RI','south carolina':'SC','south dakota':'SD',tennessee:'TN',texas:'TX',utah:'UT',vermont:'VT',virginia:'VA',washington:'WA','west virginia':'WV',wisconsin:'WI',wyoming:'WY','puerto rico':'PR'};
+var ST_CODES={};for(var _sn in ST_NAMES)ST_CODES[ST_NAMES[_sn]]=1;
+var STREET_W={road:'rd',drive:'dr',street:'st',avenue:'ave',boulevard:'blvd',lane:'ln',court:'ct',parkway:'pkwy',highway:'hwy',place:'pl',circle:'cir',terrace:'ter',trail:'trl',square:'sq',north:'n',south:'s',east:'e',west:'w',northeast:'ne',northwest:'nw',southeast:'se',southwest:'sw'};
+var COUNTRY_RX=/^(usa|us|u\.s\.a\.|united states( of america)?|estados unidos)$/i,ZIP_RX=/\s*\d{5}(-\d{4})?$/;
+function canon(v){
+  return String(v||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9\s]/g,' ')
+    .split(/\s+/).filter(Boolean).map(function(w){return STREET_W[w]||w;}).join(' ');
+}
+function _parts(text){var p=String(text||'').split(',').map(function(x){return x.trim();}).filter(Boolean);while(p.length&&COUNTRY_RX.test(p[p.length-1]))p.pop();return p;}
+function _stateAt(p,i){var x=String(p[i]||'').replace(ZIP_RX,'').trim();if(x.length===2&&x===x.toUpperCase()&&ST_CODES[x])return x;return ST_NAMES[x.toLowerCase()]||null;}
+function stateOfText(text){var p=_parts(text);for(var i=p.length-1;i>=0&&i>=p.length-2;i--){var c=_stateAt(p,i);if(c)return c;}return null;}
+/* "ciudad estado" de una línea de dirección (la parte antes del estado) */
+function cityOfText(text){var p=_parts(text);for(var i=p.length-1;i>=0&&i>=p.length-2;i--){var c=_stateAt(p,i);if(c)return canon((p[i-1]||'')+' '+c);}return '';}
+function dedupeRows(rows){
+  var out=[],seen={},kept=[];
+  rows.forEach(function(r){
+    var m=r.meta;if(!m){out.push(r);return;}
+    var exact=canon(r.main+' '+r.sub);if(!exact||seen[exact])return;seen[exact]=1;
+    var title=canon(r.main),at=-1;
+    for(var i=0;i<kept.length;i++){var k=kept[i];if(k.title===title&&k.state===m.state&&k.city&&k.city===m.city){at=i;break;}}
+    if(at<0){kept.push({title:title,state:m.state,city:m.city,mi:m.mi,idx:out.length});out.push(r);}
+    else if(kept[at].mi==null&&m.mi!=null){out[kept[at].idx]=r;kept[at].mi=m.mi;}
+  });
+  return out;
+}
+var AIR_RX=/aeropuerto|airport|aeroport|\baero\b/;
+function rankRows(q,rows,riderState){
+  var query=canon(q),tokens=query.split(' ').filter(Boolean),num=(query.match(/^\d+/)||[])[0];
+  var aptIntent=AIR_RX.test(query)||/^[a-z]{3}$/.test(query);
+  var sc=rows.map(function(r){
+    var m=r.meta;if(!m)return 0;
+    var text=canon(r.main+' '+r.sub+' '+(m.extra||''));if(!text)return 0;
+    var pts=0;
+    if(num&&new RegExp('(^| )'+num+' ').test(text+' '))pts+=100;
+    tokens.forEach(function(tk){if(/^\d+$/.test(tk))return;if(text.indexOf(tk)>=0)pts+=10;});
+    if(m.apt&&m.curated&&aptIntent&&pts>0)pts+=15;   /* el aeropuerto de la tabla va antes que sus homónimos */
+    return pts;
+  });
+  var keep=rows.map(function(_,i){return i;});
+  var home=function(i){return !!(riderState&&rows[i].meta&&rows[i].meta.state===riderState);};
+  /* lo difuso de Mapbox que no comparte ninguna palabra sale si algo coincide */
+  if(sc.some(function(p){return p>0;}))keep=keep.filter(function(i){return sc[i]>0||!(rows[i].meta&&rows[i].meta.mapbox);});
+  /* con un aeropuerto de verdad en la lista: fuera los negocios que solo se
+     llaman "aeropuerto…" y el mismo aeropuerto repetido por Mapbox */
+  var curApt=keep.filter(function(i){return rows[i].meta&&rows[i].meta.curated&&rows[i].meta.apt;});
+  if(aptIntent&&curApt.length)keep=keep.filter(function(i){
+    var m=rows[i].meta;if(!m||!m.mapbox)return true;
+    /* el mismo aeropuerto que ya está en la lista (a la misma distancia del pasajero) */
+    if(m.aptCat){return !curApt.some(function(j){var c=rows[j].meta;return (c.mi!=null&&m.mi!=null)?Math.abs(c.mi-m.mi)<2.5:canon(rows[j].main)===canon(rows[i].main);});}
+    return !AIR_RX.test(canon(rows[i].main));
+  });
+  if(riderState){
+    var ins=keep.filter(home);
+    if(ins.length){
+      var best=Math.max.apply(null,ins.map(function(i){return sc[i];}));
+      keep=keep.filter(function(i){if(home(i)||sc[i]>best)return true;var mi=rows[i].meta&&rows[i].meta.mi;return mi!=null&&mi<=60;});
+    }
+  }
+  keep.sort(function(a,b){
+    if(sc[b]!==sc[a])return sc[b]-sc[a];
+    var hb=home(b)?1:0,ha=home(a)?1:0;if(hb!==ha)return hb-ha;
+    var ra=rows[a].meta&&rows[a].meta.road?1:0,rb=rows[b].meta&&rows[b].meta.road?1:0;if(ra!==rb)return ra-rb;
+    var da=rows[a].meta?rows[a].meta.mi:null,db=rows[b].meta?rows[b].meta.mi:null;
+    if(da!=null&&db!=null&&Math.abs(da-db)>0.05)return da-db;
+    if(da!=null&&db==null)return -1;if(da==null&&db!=null)return 1;
+    return a-b;
+  });
+  return keep.map(function(i){return rows[i];});
+}
+var MAX_ROWS=6;
+
+/* ── paso 2: buscar dirección ─────────────────────────────────────── */
+var _acAbort=null,_acTimer=0;
+function renderSearch(which,mode){
+  S.step=2;_render=null;
+  var isP=which==='pickup',other=isP?S.dropoff:S.pickup,o2=place2(other);
+  var title=isP?t('wherePickupQ'):t('whereToQ');
+  var ph=mode==='airport'?t('searchAirport'):(mode==='port'?t('searchPort'):(isP?t('searchPickupPh'):t('searchDropoffPh')));
+  var h='<div class="b2-scroll">'+head(title,true)+
+    (other?'<div class="b2-card b2-other"><span class="b2-ring'+(isP?' w':'')+'">'+(isP?'':'<i></i>')+'</span><span class="b2-pl"><b>'+esc(o2[0])+'</b>'+(o2[1]?'<span>'+esc(o2[1])+'</span>':'')+'</span></div>':'')+
+    '<label class="b2-inp"><span class="b2-ring'+(isP?'':' w')+'">'+(isP?'<i></i>':'')+'</span><input type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+'"><button type="button" class="b2-clear" hidden aria-label="'+esc(t('clear'))+'">'+IC.x+'</button></label>'+
+    '<div class="b2-results" role="listbox"></div>'+
+  '</div>';
+  var v=B2._setView(h,{full:true,back:function(){abortAc();renderHome();}});
+  var inp=$('input',v),clr=$('.b2-clear',v),list=$('.b2-results',v),items=[],active=-1;
+  function paint(rows){
+    items=rows;active=rows.length?0:-1;
+    list.innerHTML=rows.map(function(r,i){
+      return '<button type="button" class="b2-li'+(i===0?' is-active':'')+'" data-i="'+i+'" role="option"><i>'+r.icon+'</i><span><b>'+esc(r.main)+'</b>'+(r.sub?'<span>'+esc(r.sub)+'</span>':'')+'</span><em>'+esc(r.dist||'')+'</em></button>';
+    }).join('');
+  }
+  function base(q){
+    var rows=[];
+    if(isP&&S.gps&&!q)rows.push({icon:IC.gps,main:t('currentLocation'),sub:S.gps.area||'',dist:'',go:function(){useGps();}});
+    var ql=String(q||'').toLowerCase().trim(),code3=/^[a-z]{3}$/.test(ql);
+    if(mode==='airport'||code3||/aeropuerto|airport|aero/.test(ql)){
+      /* aeropuertos de book.html primero: por código, nombre o ciudad */
+      var qq=ql.replace(/aeropuerto( internacional)?( de)?|international airport|airport|aero/g,'').trim();
+      /* por código o por el comienzo de una palabra del nombre o de la ciudad
+         ("mi" → MIA / Miami; nunca Birmingham ni el "MI" de Michigan) */
+      var wp=new RegExp('(^|[\\s(\\-])'+qq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+      var match=function(a){return a.code.toLowerCase().indexOf(qq)===0||wp.test(a.name)||wp.test(a.cityState.split(',')[0]);};
+      var o=zl(),aps=code3&&mode!=='airport'?AIRPORTS.filter(function(a){return a.code.toLowerCase()===ql;}):(qq?AIRPORTS.filter(match):AIRPORTS.slice());
+      if(isFinite(o.lat)){
+        aps.sort(function(a,b){return km(o,a)-km(o,b);});
+        /* desde el buscador normal, un código o una palabra a medias solo trae
+           aeropuertos de la zona (≈250 mi); el código exacto siempre sale */
+        if(mode!=='airport')aps=aps.filter(function(a){return a.code.toLowerCase()===qq||km(o,a)<400;});
+      }
+      aps.slice(0,MAX_ROWS).forEach(function(a){
+        var cs=a.cityState.split(', ');
+        rows.push({meta:{curated:true,apt:true,lat:a.lat,lng:a.lng,state:cs[1]||null,city:canon(cs[0]+' '+(cs[1]||'')),mi:isFinite(o.lat)?km(o,a)*0.621371:null,extra:a.code+' airport aeropuerto aeropuerto internacional international'},
+          icon:IC.plane,main:a.name+' ('+a.code+')',sub:a.cityState,dist:distLabel(a),go:function(){pickPlace(which,{lat:a.lat,lng:a.lng,name:a.name,address:a.name+', '+a.cityState,sub:a.cityState,state:(a.cityState.split(', ')[1]||null),category:'airport',airportCode:a.code});}});
+      });
+    }
+    if(mode==='port'||/(^|\s)(puerto|port|crucero|cruise)/.test(ql)){
+      PORTS.forEach(function(p){var op=zl();rows.push({meta:{curated:true,lat:p.lat,lng:p.lng,state:p.state,city:cityOfText(p.address),mi:isFinite(op.lat)?km(op,p)*0.621371:null,extra:'port puerto crucero cruise terminal'},icon:IC.ship,main:p.name,sub:p.address,dist:distLabel(p),go:function(){pickPlace(which,{lat:p.lat,lng:p.lng,name:p.name,address:p.address,sub:p.address,state:p.state,kind:'port'});}});});
+    }
+    if(!ql&&mode!=='airport'&&mode!=='port'){
+      recents().forEach(function(r){rows.push({icon:r.airport?IC.plane:(r.kind==='port'?IC.ship:IC.pin),main:r.name||String(r.address).split(',')[0],sub:r.sub||r.address,dist:distLabel(r),go:function(){pickPlace(which,{lat:r.lat,lng:r.lng,address:r.address,name:r.name,sub:r.sub,state:r.state,kind:r.kind,category:r.airport?'airport':''});}});});
+    }
+    return rows;
+  }
+  function finish(q,rows){
+    var rs=(S.pickup&&S.pickup.state)||(S.gps&&S.gps.state)||null;
+    return rankRows(q,dedupeRows(rows),rs).slice(0,MAX_ROWS);
+  }
+  function tail(rows){
+    rows.push({icon:IC.map,main:t('pickOnMap'),sub:t('pickOnMapSub'),dist:'',go:function(){abortAc();renderPickMap(which);}});
+    return rows;
+  }
+  paint(tail(base('')));
+  function run(){
+    var q=inp.value.trim();
+    clr.hidden=!q;
+    clearTimeout(_acTimer);abortAc();
+    if(q.length<3){paint(tail(q?finish(q,base(q)):base(q)));return;}
+    _acTimer=setTimeout(function(){
+      _acAbort=window.AbortController?new AbortController():null;
+      suggest(q,_acAbort&&_acAbort.signal).then(function(sugs){
+        var rows=base(q);
+        sugs.forEach(function(s){
+          var isPoi=s.feature_type==='poi'||!!(s.poi_category&&s.poi_category.length);
+          var main=s.name||s.full_address||s.place_formatted||'';
+          var sub=isPoi?(s.full_address||s.place_formatted||''):(s.place_formatted||s.full_address||'');
+          if(sub.indexOf(main)===0)sub=sub.substring(main.length).replace(/^[\s,]+/,'');
+          if(sub===main)sub='';
+          var cat=((s.poi_category||[]).join(' ')+' '+main).toLowerCase();
+          var icon=/airport|aeropuerto|terminal/.test(cat)?IC.plane:(/restaurant|food|cafe|coffee|bar\b|pub|bakery|grill|pizza|taco|burger|comida|restaurante/.test(cat)?IC.fork:(isPoi?IC.shop:IC.pin));
+          var mi=(typeof s.distance==='number'&&isFinite(s.distance))?s.distance/1609.344:null;
+          var d=mi!=null?(mi<10?mi.toFixed(1):Math.round(mi))+' mi':'';
+          var rc=s.context&&s.context.region&&(s.context.region.region_code||s.context.region.region_code_full);
+          var line=s.full_address||s.place_formatted||'';
+          rows.push({meta:{mapbox:true,state:rc?String(rc).toUpperCase().replace('US-',''):stateOfText(line),city:cityOfText(line),mi:mi,road:s.feature_type==='street',
+              aptCat:AIR_RX.test(canon((s.poi_category||[]).join(' '))),lat:null,lng:null},
+            icon:icon,main:main,sub:sub,dist:d,go:function(){
+            if(!s.mapbox_id)return;
+            inp.value=main;list.classList.add('is-busy');
+            retrieve(s.mapbox_id).then(function(pl){
+              list.classList.remove('is-busy');
+              if(!pl){B2.toast(t('placeErr'),'err');return;}
+              pl.name=isPoi?(pl.name||main):String(pl.address||main).split(',')[0];
+              pl.sub=isPoi?(pl.address||sub):sub;
+              pl.kind=isPoi?'poi':'address';
+              pickPlace(which,pl);
+            }).catch(function(){list.classList.remove('is-busy');B2.toast(t('placeErr'),'err');});
+          }});
+        });
+        paint(tail(finish(q,rows)));
+      }).catch(function(e){if(e&&e.name==='AbortError')return;paint(tail(finish(q,base(q))));});
+    },180);
+  }
+  inp.addEventListener('input',run);
+  clr.addEventListener('click',function(){inp.value='';run();inp.focus();});
+  inp.addEventListener('keydown',function(e){
+    var n=items.length;if(!n)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();active=(active+(e.key==='ArrowDown'?1:-1)+n)%n;
+      $$('.b2-li',list).forEach(function(el,i){el.classList.toggle('is-active',i===active);});
+      var a=list.children[active];if(a)a.scrollIntoView({block:'nearest'});
+    }else if(e.key==='Enter'){e.preventDefault();var it=items[active<0?0:active];if(it)it.go();}
+  });
+  list.addEventListener('mousedown',function(e){e.preventDefault();});
+  list.addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b)return;var it=items[+b.getAttribute('data-i')];if(it)it.go();});
+  /* el foco se pone tras el fundido de entrada (en iOS abre el teclado) */
+  setTimeout(function(){try{inp.focus({preventScroll:true});}catch(_){}},60);
+}
+function abortAc(){clearTimeout(_acTimer);if(_acAbort){try{_acAbort.abort();}catch(_){}_acAbort=null;}}
+
+/* elegir en el mapa: el pin queda fijo en el centro de lo visible */
+function renderPickMap(which){
+  S.step=2;_render=null;
+  var isP=which==='pickup',cur=null,seq=0;
+  var h='<div class="b2-scroll">'+head(isP?t('pickupOnMap'):t('dropoffOnMap'),true)+
+    '<div class="b2-sub">'+esc(t('pickOnMapSub'))+'</div>'+
+    '<div class="b2-card b2-pickaddr"><span class="b2-ring'+(isP?'':' w')+'">'+(isP?'<i></i>':'')+'</span><span class="b2-pl"><b>'+esc(t('moveMap'))+'</b><span></span></span></div>'+
+    '</div><div class="b2-foot"><button type="button" class="b2-btn" data-a="ok" disabled>'+esc(isP?t('confirmPickup'):t('confirmDropoff'))+'</button></div>';
+  var v=B2._setView(h,{back:function(){done();renderSearch(which);}});
+  var pin=$('#b2-centerpin');B2.setPins({});B2.setYou(null);B2.clearRoute('trip');setEta(false);
+  var btn=$('[data-a="ok"]',v),lb=$('.b2-pickaddr b',v),ls=$('.b2-pickaddr .b2-pl span',v);
+  function at(){ /* punto del lienzo bajo la punta del pin */
+    var m=B2.map,el=m.getContainer(),W=el.clientWidth,H=el.clientHeight;
+    var bottom=B2.isMobile()?B2.panel.offsetHeight:0;
+    return {x:W/2,y:(H-bottom)/2+ (B2.isMobile()?20:0)};
+  }
+  function place(){
+    var p=at();if(pin){pin.style.left=p.x+'px';pin.style.top=p.y+'px';pin.hidden=false;}
+  }
+  function onStart(){if(pin)pin.classList.add('is-up');btn.disabled=true;}
+  function onEnd(){
+    if(pin)pin.classList.remove('is-up');
+    var p=at(),c=B2.map.unproject([p.x,p.y]),my=++seq;
+    lb.textContent=t('locating');ls.textContent='';
+    reverseGeocode(c.lat,c.lng).then(function(r){
+      if(my!==seq)return;
+      cur={lat:c.lat,lng:c.lng,address:r?r.address:(c.lat.toFixed(5)+', '+c.lng.toFixed(5)),name:r?r.street:'',sub:r?r.area:'',state:r?r.state:null,kind:'address'};
+      lb.textContent=cur.name||cur.address;ls.textContent=cur.sub||'';btn.disabled=false;
+    });
+  }
+  function done(){
+    if(pin)pin.hidden=true;
+    B2.mapReady.then(function(m){m.off('movestart',onStart);m.off('moveend',onEnd);});
+  }
+  B2.mapReady.then(function(m){
+    var start=(isP?S.pickup:S.dropoff)||S.pickup||S.gps;
+    requestAnimationFrame(function(){
+      place();
+      m.on('movestart',onStart);m.on('moveend',onEnd);
+      if(start){var p=at(),el=m.getContainer();m.easeTo({center:[start.lng,start.lat],zoom:Math.max(m.getZoom(),16),offset:[0,p.y-el.clientHeight/2],duration:RM?0:600});}
+      else onEnd();
+    });
+  });
+  btn.addEventListener('click',function(){if(!cur)return;done();pickPlace(which,cur);});
+}
+
+/* El centro del aeropuerto de la tabla cae en las pistas: la ruta (y el
+   precio, que el servidor calcula con estas mismas coordenadas) daba la vuelta
+   al aeropuerto. Se usa la entrada que Mapbox marca para ese aeropuerto
+   (routable point del POI), si está a menos de 8 km; si no, el centro. */
+var _aptPts={};
+function airportPoint(a){
+  if(_aptPts[a.code])return _aptPts[a.code];
+  var u=MBX+'/search/searchbox/v1/forward?q='+encodeURIComponent(a.name)+'&types=poi&poi_category=airport&limit=1&country=us&language='+(EN?'en':'es')+
+    '&proximity='+a.lng+','+a.lat+'&access_token='+encodeURIComponent(CFG.mapbox);
+  var pr=fetch(u).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    var f=d&&d.features&&d.features[0];if(!f)return null;
+    var pp=f.properties||{},rp=pp.coordinates&&pp.coordinates.routable_points&&pp.coordinates.routable_points[0];
+    var c=rp?{lat:rp.latitude,lng:rp.longitude}:{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]};
+    if(km(c,a)>8)return null;
+    return {lat:c.lat,lng:c.lng,address:pp.full_address||''};
+  }).catch(function(){return null;});
+  _aptPts[a.code]=pr;pr.then(function(x){if(!x)delete _aptPts[a.code];});
+  return pr;
+}
+
+/* la hora elegida es reloj de pared en la recogida: si la recogida cambia de
+   zona, se conserva el reloj y se recalcula el instante (solo para mostrar) */
+function rezoneWhen(){
+  var w=S.whenWall;if(!w)return;
+  S.when=B2.wallToUtc(w.y,w.m,w.d,w.h,w.mi,zone());
+}
+
+/* fija recogida o destino y sigue el flujo */
+function pickPlace(which,p){
+  abortAc();
+  if(p.airportCode&&!p._pt){
+    var a0=airportByCode(p.airportCode);
+    if(a0){airportPoint(a0).then(function(pt){if(pt){p.lat=pt.lat;p.lng=pt.lng;if(pt.address)p.address=pt.address;}p._pt=1;pickPlace(which,p);});return;}
+  }
+  var apt=null;
+  if(p.airportCode)apt=airportByCode(p.airportCode);
+  else if(p.category==='airport'||looksAirport(p))apt=airportNear(p.lat,p.lng,4);
+  p.airport=apt?apt.code:null;
+  /* un aeropuerto elegido en el buscador también va a su entrada (ver airportPoint) */
+  if(apt&&p.rp&&km(p.rp,apt)<8){p.lat=p.rp.lat;p.lng=p.rp.lng;}
+  if(which==='pickup'){
+    if(p.state&&!stateOk(p.state)){renderBlocked(p.state);return;}
+    S.pickup=p;
+    if(S.airport&&S.airport.side==='from')S.airport=null;
+  }else{
+    S.dropoff=p;
+    if(S.airport&&S.airport.side==='to')S.airport=null;
+  }
+  S.route=null;S.quote=null;
+  rezoneWhen();
+  addRecent(p);
+  if(apt){renderAirline(which,apt);return;}
+  if(S.pickup&&S.dropoff)toCars();
+  else{if(which==='dropoff'&&!S.pickup)renderSearch('pickup');else renderHome();}
+}
+function useGps(){
+  if(S.gps){S.pickup={lat:S.gps.lat,lng:S.gps.lng,address:S.gps.address||'',sub:S.gps.area||'',state:S.gps.state||null,current:true};S.route=null;S.quote=null;rezoneWhen();if(S.pickup.state&&!stateOk(S.pickup.state)){renderBlocked(S.pickup.state);return;}}
+  if(S.pickup&&S.dropoff)toCars();else renderHome();
+}
+function renderBlocked(st){
+  var h='<div class="b2-scroll">'+head(t('svcTitle'),true)+
+    '<div class="b2-empty"><span class="b2-empty__ic">'+IC.pin+'</span><b>'+esc(t('svcTitle'))+(st?' ('+esc(st)+')':'')+'</b><p>'+esc(t('svcMsg',{states:SVC.join(', ')}))+'</p></div></div>'+
+    '<div class="b2-foot"><button type="button" class="b2-btn" data-b2-back>'+esc(t('gotIt'))+'</button></div>';
+  B2._setView(h,{back:function(){renderSearch('pickup');}});
+}
+
+/* ── paso 3: aerolínea ────────────────────────────────────────────── */
+function renderAirline(which,apt){
+  S.step=3;_render=null;
+  var side=which==='pickup'?'from':'to',list=airlinesOf(apt);
+  var cur=S.airport&&S.airport.code===apt.code&&S.airport.side===side?S.airport:null;
+  var sel=cur?cur.airline:null,flight=cur?cur.flight:'';
+  var h='<div class="b2-scroll">'+head(t('airlineQ'),true)+
+    '<div class="b2-sub b2-sub--m">'+esc(side==='to'?t('airlineSubTo',{code:apt.code}):t('airlineSubFrom',{code:apt.code}))+'</div>'+
+    '<div class="b2-airlines">'+list.map(function(a,i){
+      var code=IATA[a.name.replace(/\s*\(.*\)\s*$/,'')];
+      return '<button type="button" class="b2-li b2-al-row'+(a.name===sel?' is-on':'')+'" data-i="'+i+'"><span class="b2-al">'+(code?'<img src="'+CFG.stat+'/airlines/'+code+'.png" alt="" width="40" height="40" loading="lazy" decoding="async">':'')+'<span class="b2-al__fb">'+IC.plane+'</span></span><span><b>'+esc(a.name)+'</b><span>'+esc(a.terminal)+'</span></span><span class="b2-radio'+(a.name===sel?' on':'')+'"></span></button>';
+    }).join('')+'</div>'+
+    (side==='from'?'<label class="b2-field"><span>'+esc(t('flightLabel'))+'</span><input type="text" maxlength="10" autocomplete="off" placeholder="AA 1234" value="'+esc(flight||'')+'" data-flight></label>':'')+
+  '</div><div class="b2-foot"><button type="button" class="b2-btn" data-a="ok"'+(sel?'':' disabled')+'>'+esc(t('continue'))+'</button><button type="button" class="b2-link" data-a="skip">'+esc(t('skipAirline'))+'</button></div>';
+  var v=B2._setView(h,{full:true,back:function(){if(which==='dropoff')S.dropoff=null;else S.pickup=null;S.airport=null;renderSearch(which);}});
+  /* logo que no carga = el avión de línea fina */
+  $$('.b2-al img',v).forEach(function(im){im.addEventListener('error',function(){im.remove();});im.addEventListener('load',function(){im.parentNode.classList.add('has-img');});});
+  var chosen=sel?list.filter(function(a){return a.name===sel;})[0]:null,btn=$('[data-a="ok"]',v);
+  v.addEventListener('click',function(e){
+    var r=e.target.closest('.b2-al-row');
+    if(r){chosen=list[+r.getAttribute('data-i')];$$('.b2-al-row',v).forEach(function(x){var on=x===r;x.classList.toggle('is-on',on);x.querySelector('.b2-radio').classList.toggle('on',on);});btn.disabled=false;return;}
+    var a=e.target.closest('[data-a]');if(!a)return;
+    var fl=$('[data-flight]',v),fv=fl?fl.value.trim().toUpperCase():'';
+    if(a.getAttribute('data-a')==='skip')chosen=null;
+    else if(!chosen)return;
+    S.airport={code:apt.code,name:apt.name,side:side,lat:apt.lat,lng:apt.lng,
+      terminal:chosen?chosen.terminal:null,terminalShort:chosen?termShort(chosen.terminal):null,airline:chosen?chosen.name:null,flight:fv||''};
+    S.quote=null;
+    if(S.pickup&&S.dropoff)toCars();
+    else renderSearch(side==='to'?'pickup':'dropoff');
+  });
+  if(S.pickup&&S.dropoff)getRoute().then(function(){if(S.step===3)showRoute();}).catch(function(){});
+}
+
+/* ── paso 4: elegir carro ─────────────────────────────────────────── */
+function toCars(){
+  if(!S.pickup||!S.dropoff){renderHome();return;}
+  if(S.pickup.state&&!stateOk(S.pickup.state)){renderBlocked(S.pickup.state);return;}
+  checkInstant();
+  preloadStripe();
+  renderChoose();
+}
+function tierSub(k){var x=TIER[k];return t('sub_'+x.app)+' · '+t('seats',{n:x.seats});}
+function priceBlock(k,big){
+  var q=qFor(k);
+  if(!q)return big?'<div class="b2-price"><b class="b2-sk b2-sk--p"></b></div>':'<div class="b2-p"><span class="b2-sk b2-sk--s"></span></div>';
+  var free=qFree(q),pr=qPromo(q),cents=free?0:q.cents;
+  var txt=free?t('free'):money(cents);
+  if(!big)return '<div class="b2-p">'+esc(txt)+'</div>';
+  return '<div class="b2-price">'+(pr&&pr.originalCents>cents?'<div><s>'+money(pr.originalCents)+'</s><span class="b2-off">'+esc(pr.kind==='free'?t('free'):pr.label)+'</span></div>':'')+'<b>'+esc(txt)+'</b></div>';
+}
+function selCents(){var q=qFor(S.tier);return q?(qFree(q)?0:q.cents):0;}
+function payLine(){
+  var p=S.pay;
+  if(!p)return '<span class="b2-paic">'+IC.card+'</span><span class="b2-pay__t"><b>'+esc(t('choosePay'))+'</b></span>';
+  return '<span class="b2-paic">'+payIcon(p)+'</span><span class="b2-pay__t"><b>'+esc(p.label)+'</b>'+(qPromo(qFor(S.tier))?'<span class="ok">✓ '+esc(t('promoApplied'))+'</span>':'')+'</span>';
+}
+function payIcon(p){
+  if(p.type==='apple_pay')return '<span class="b2-brand b2-brand--dark">'+IC.apple+'</span>';
+  if(p.type==='google_pay')return '<span class="b2-brand">'+IC.gpay+'</span>';
+  if(p.type==='test')return '<span class="b2-brand b2-brand--dark">🧪</span>';
+  var b=String(p.brand||'').toLowerCase();
+  if(b==='visa')return '<span class="b2-brand"><b style="font:italic 800 11px Arial,sans-serif;color:#1434CB">VISA</b></span>';
+  if(b==='mastercard')return '<span class="b2-brand"><svg width="24" height="15" viewBox="0 0 32 20"><circle cx="12" cy="10" r="7.5" fill="#EB001B"/><circle cx="20" cy="10" r="7.5" fill="#F79E1B"/><path d="M16 4.7a7.5 7.5 0 0 1 0 10.6 7.5 7.5 0 0 1 0-10.6z" fill="#FF5F00"/></svg></span>';
+  if(b==='amex')return '<span class="b2-brand" style="background:#2E77BC"><b style="font:800 8px Arial,sans-serif;color:#fff">AMEX</b></span>';
+  return '<span class="b2-brand b2-brand--dark">'+IC.card+'</span>';
+}
+function ctaLabel(){
+  var c=selCents(),q=qFor(S.tier);
+  if(!q)return t('loading');
+  if(S.resOnly!==false&&!S.when)return t('pickTimeCta');
+  return t('reserveCta',{p:qFree(q)?t('free'):money(c)});
+}
+function renderChoose(o){
+  o=o||{};
+  S.step=4;_render=function(){renderChoose({instant:true});};
+  if(isDriver()){renderDriverBlock();return;}
+  if(!isMember()){renderAuthGate();return;}
+  var pk=place2(S.pickup),dr=place2(S.dropoff);
+  var others=TIERS.filter(function(x){return x.key!==S.tier;}),sel=TIER[S.tier];
+  var note=S.route?(S.when?t('arriveNote',{t:B2.fmtTime(arriveMs(),zl().lat,zl().lng)})+' · ':'')+dur(S.route.seconds)+' · '+miles(S.route.meters):'';
+  var mob=B2.isMobile();
+  var h='<div class="b2-scroll">'+
+    (mob?'':'<h1>'+esc(t('bookTitle'))+'</h1><div class="b2-sub">'+esc(t('bookSub'))+'</div>')+
+    (mob?'<button type="button" class="b2-rt" data-a="edit"><span class="b2-ring"><i></i></span><b>'+esc(shortName(S.pickup)||pk[0])+'</b><span class="b2-ar">→</span><span class="b2-ring w"></span><b>'+esc(shortName(S.dropoff)||dr[0])+'</b></button>'
+        :'<div class="b2-card b2-route b2-route--c"><button type="button" class="b2-rrow" data-a="editP"><span class="b2-ring"><i></i></span><span class="b2-pl"><b>'+esc(pk[0])+'</b><span>'+esc(pk[1])+'</span></span></button><span class="b2-conn b2-conn--r"></span><button type="button" class="b2-rrow" data-a="editD"><span class="b2-ring w"></span><span class="b2-pl"><b>'+esc(dr[0])+'</b><span>'+esc(dr[1])+'</span></span></button><button type="button" class="b2-swap" data-a="swap" aria-label="'+esc(t('swap'))+'">'+IC.swap+'</button></div>')+
+    '<div class="b2-chips"><button type="button" class="b2-chip" data-a="when">'+IC.cal+'<span>'+esc(S.when?whenLabel(S.when):t('schedule'))+'</span>'+IC.down+'</button></div>'+
+    (note&&!mob?'<div class="b2-note">'+esc(note)+'</div>':'')+
+    (S.resOnly!==false&&!S.when?'<div class="b2-note b2-note--gold">'+esc(t('resOnlyNote'))+'</div>':'')+
+    (mob?'':'<div class="b2-sec">'+esc(t('chooseCar'))+'</div>')+
+    (S.quoteErr&&!S.quote?'<div class="b2-card b2-qerr"><b>'+esc(t('quoteErr'))+'</b><button type="button" class="b2-link" data-a="retry">'+esc(t('retry'))+'</button></div>':'')+
+    '<div class="b2-big'+(sel.vip?' is-vip':'')+'" data-tier="'+sel.key+'">'+
+      '<div class="b2-big__top"><div><div class="b2-k">'+esc(sel.vip?t('exclusive'):t('selected'))+'</div><h3>'+esc(tierName(sel.key))+'</h3>'+
+      '<div class="b2-s">'+esc(t('seats',{n:sel.seats})+(S.when&&S.route?' · '+t('arrives',{t:B2.fmtTime(arriveMs(),zl().lat,zl().lng)}):' · '+t('sub_'+sel.app)))+'</div></div>'+priceBlock(sel.key,true)+'</div>'+
+      '<img src="'+tierImg(sel.key)+'" alt="" width="640" height="240" decoding="async">'+
+      '<div class="b2-tags"><span class="b2-tag">'+esc(t('freeWaitTag',{n:sel.wait}))+'</span><button type="button" class="b2-tag b2-tag--link" data-a="details">'+esc(t('seeDetails'))+'</button></div>'+
+    '</div>'+
+    others.map(function(x){
+      return '<button type="button" class="b2-row" data-tier="'+x.key+'"><img src="'+tierImg(x.key)+'" alt="" width="640" height="240" loading="lazy" decoding="async"><span class="b2-row__t"><b>'+esc(tierName(x.key))+(x.vip?'<span class="b2-ex">'+esc(t('exclusive'))+'</span>':'')+'</b><span>'+esc(tierSub(x.key))+'</span></span>'+priceBlock(x.key,false)+'</button>';
+    }).join('')+
+  '</div>'+
+  '<div class="b2-foot">'+
+    '<button type="button" class="b2-pay" data-a="pay">'+payLine()+'<span class="b2-chev">'+IC.chev+'</span></button>'+
+    '<button type="button" class="b2-btn" data-a="go"'+(qFor(S.tier)?'':' disabled')+'>'+esc(ctaLabel())+'</button>'+
+  '</div>';
+  var v=B2._setView(h,{instant:o.instant,half:true,back:function(){renderHome();}});
+  v.addEventListener('click',function(e){
+    var row=e.target.closest('.b2-row');
+    if(row){
+      var k=row.getAttribute('data-tier');
+      if(!S.seen[k])openConoce(k,row);
+      else{S.tier=k;renderChoose({instant:true});}
+      return;
+    }
+    var a=e.target.closest('[data-a]');if(!a)return;
+    switch(a.getAttribute('data-a')){
+      case 'details':openConoce(S.tier,$('.b2-big',v));break;
+      case 'when':renderWhen(function(){renderChoose();});break;
+      case 'pay':renderPay();break;
+      case 'go':reserve();break;
+      case 'edit':case 'editD':renderSearch('dropoff');break;
+      case 'editP':renderSearch('pickup');break;
+      case 'swap':var x=S.pickup;S.pickup=S.dropoff;S.dropoff=x;if(S.airport)S.airport.side=S.airport.side==='to'?'from':'to';S.route=null;S.quote=null;rezoneWhen();if(S.pickup&&S.pickup.state&&!stateOk(S.pickup.state)){renderBlocked(S.pickup.state);return;}renderChoose({instant:true});break;
+      case 'retry':S.quoteErr=false;renderChoose({instant:true});break;
+    }
+  });
+  /* ruta y cotización (cada una UNA vez por cambio de ruta) */
+  var hadRoute=!!S.route;
+  getRoute().then(function(r){
+    if(S.step!==4)return;
+    if(!hadRoute){showRoute({animate:true});renderChoose({instant:true});return;}
+    if(!o.instant)showRoute({animate:false});
+    if(!S.quote&&!S.quoting&&!S.quoteErr)fetchQuote().then(function(){if(S.step===4)renderChoose({instant:true});}).catch(function(){if(S.step===4)renderChoose({instant:true});});
+  }).catch(function(){B2.toast(t('routeErr'),'err');});
+}
+function renderAuthGate(){
+  saveFlow();
+  var ret=location.pathname+location.search;
+  var h='<div class="b2-scroll">'+head(t('signInTitle'),true)+
+    '<div class="b2-empty"><span class="b2-empty__ic">'+IC.gift+'</span><b>'+esc(t('authTitle'))+'</b><p>'+esc(t('authSub'))+'</p></div></div>'+
+    '<div class="b2-foot"><a class="b2-btn" href="'+esc(href('auth')+'?return='+encodeURIComponent(ret))+'">'+esc(t('continue'))+'</a></div>';
+  B2._setView(h,{back:function(){renderHome();}});
+  /* la ruta se ve igual: solo los precios piden cuenta (como book.html) */
+  getRoute().then(function(){if(S.step===4)showRoute({animate:false});}).catch(function(){});
+}
+function renderDriverBlock(){
+  var h='<div class="b2-scroll">'+head(t('bookTitle'),true)+
+    '<div class="b2-empty"><span class="b2-empty__ic">'+IC.seat+'</span><b>'+esc(t('driverTitle'))+'</b><p>'+esc(t('driverSub'))+'</p></div></div>'+
+    '<div class="b2-foot"><button type="button" class="b2-btn" data-a="sw">'+esc(t('driverBtn'))+'</button></div>';
+  var v=B2._setView(h,{back:function(){renderHome();}});
+  $('[data-a="sw"]',v).addEventListener('click',function(){
+    /* mismo camino que book.html: cerrar la sesión de chofer y registrar pasajero */
+    var u=B2.user()||{};
+    function done(){
+      try{sessionStorage.setItem('ca_switch_identifier',u.email||u.phone||'');lsDel('vr_at');lsDel('vr_au');lsDel('vr_photo_local');}catch(_){}
+      location.href=href('auth')+'?role=rider&register=rider&return='+encodeURIComponent(location.pathname+location.search);
+    }
+    B2.railway('/auth/web/logout',{method:'POST',keepalive:true}).catch(function(){}).then(done);
+  });
+}
+
+/* ── paso 5: "Conoce …" (la tarjeta crece hasta la página) ───────── */
+var pageEl=$('#b2-page');
+function specs(x){
+  var seats=[IC.seat,t('seats',{n:x.seats}),t('specCapacity')],wait=[IC.hourglass,t('freeWait',{n:x.wait}),t('specWait')];
+  switch(x.app){
+    case 'suburban':return [seats,[IC.bag,t('specLargeBags'),t('specCargo')],[IC.verified,t('specChauffeur'),t('specChauffeurSub')],wait];
+    case 'suv_xl':return [seats,[IC.bag,t('specXlLuggage'),t('specCargo')],[IC.snow,t('specClimate'),t('specClimateSub')],wait];
+    case 'camry':return [seats,[IC.snow,t('specClimate'),t('specClimateSub')],[IC.plug,t('specCharger'),t('specChargerSub')],wait];
+    default:return [seats,[IC.year,t('specYear'),t('specModelYear')],[IC.shield,t('specCleanSafe'),t('specEfficient')],wait];
+  }
+}
+function conoceHtml(x){
+  var q=qFor(x.key),mob=B2.isMobile();
+  var pk=place2(S.pickup),dr=place2(S.dropoff);
+  var title=t('pt_'+x.app).replace(/\n/g,'<br>');
+  var car=x.vip?'<img class="cv-top" src="'+topImg()+'" alt="" width="312" height="660" decoding="async">':'<img class="cv-side" src="'+tierImg(x.key)+'" alt="" width="640" height="240" decoding="async">';
+  var sp=specs(x).map(function(s){return '<div class="cv-spec"><i>'+s[0]+'</i><div><b>'+esc(s[1])+'</b><span>'+esc(s[2])+'</span></div></div>';}).join('');
+  var pkSub=S.when?dayLabel(S.when)+' · '+t('pickupAt',{t:B2.fmtTime(S.when,zl().lat,zl().lng)}):pk[1];
+  var drSub=S.route?(S.when?t('arriveNote',{t:B2.fmtTime(arriveMs(),zl().lat,zl().lng)})+' · ':'')+dur(S.route.seconds)+' · '+miles(S.route.meters):dr[1];
+  return '<div class="cv'+(x.vip?' cv--vip':'')+'">'+
+    '<div class="cv-body">'+head(t('meet',{tier:tierName(x.key)}),true)+
+      '<div class="cv-hero"><div class="cv-txt"><div class="cv-k">'+esc(t('pk_'+x.app))+'</div><div class="cv-t">'+title+'</div><div class="cv-s">'+esc(t('ps_'+x.app))+'</div></div>'+
+      '<div class="cv-car">'+car+'</div></div>'+
+      '<div class="cv-specs">'+sp+'</div>'+
+      (mob?'<div class="cv-mapwin" aria-hidden="true"></div>':'<div class="b2-card cv-trip"><div class="b2-k b2-k--mute">'+esc(t('yourTrip'))+'</div>'+rail(pk[0],pkSub,dr[0],drSub)+'</div>')+
+    '</div>'+
+    '<div class="cv-bar"><div class="cv-pr"><b>'+(q?esc(qFree(q)?t('free'):money(q.cents)):'—')+'</b><span>'+esc(t('tripPrice'))+'</span></div><button type="button" class="b2-btn" data-a="pick">'+esc(t('selectTier',{tier:tierName(x.key)}))+'</button></div>'+
+  '</div>';
+}
+function topImg(){var s=document.querySelector('script[src*="book2/flow.js"]');var base=s?s.src.replace(/flow\.js.*$/,''):'assets/book2/';return base+'suburban-top.webp';}
+function relRect(r,p){return 'inset('+Math.max(0,r.top-p.top)+'px '+Math.max(0,p.right-r.right)+'px '+Math.max(0,p.bottom-r.bottom)+'px '+Math.max(0,r.left-p.left)+'px round 18px)';}
+var _cvKey=null;
+function openConoce(k,fromEl){
+  var x=TIER[k];if(!x||!pageEl)return;
+  var from=fromEl?fromEl.getBoundingClientRect():null,fromImgEl=fromEl?$('img',fromEl):null,fromImg=fromImgEl?fromImgEl.getBoundingClientRect():null;
+  S.tier=k;S.seen[k]=true;_cvKey=k;
+  renderChoose({instant:true});              /* debajo, la elegida ya es la grande */
+  pageEl.innerHTML=conoceHtml(x);
+  pageEl.hidden=false;
+  document.documentElement.classList.add('b2-cv-open');
+  var pr=pageEl.getBoundingClientRect();
+  $('[data-b2-back]',pageEl).addEventListener('click',function(){closeConoce();});
+  $('[data-a="pick"]',pageEl).addEventListener('click',function(){S.tier=k;closeConoce();});
+  var hero=$('.cv-car img',pageEl),body=$('.cv-body',pageEl),bar=$('.cv-bar',pageEl);
+  var mob=B2.isMobile();
+  if(mob)requestAnimationFrame(fitWindow);
+  /* teléfono: mientras crece la página es opaca; al terminar se esconde la hoja
+     de abajo y la ventana deja ver el mapa */
+  function reveal(){if(mob&&_cvKey===k){B2.panel.classList.add('is-under');pageEl.classList.remove('is-growing');}}
+  if(RM||!from||!pageEl.animate){reveal();return;}
+  if(mob)pageEl.classList.add('is-growing');
+  var E='cubic-bezier(.2,.8,.2,1)';
+  var a=pageEl.animate([{clipPath:relRect(from,pr)},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],{duration:520,easing:E});
+  a.onfinish=reveal;a.oncancel=reveal;
+  $$('.b2-head2,.cv-hero,.cv-specs,.cv-trip',pageEl).forEach(function(el){el.animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:560,easing:'ease-out'});});
+  bar.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,delay:220,easing:'ease-out',fill:'backwards'});
+  if(hero&&fromImg){
+    var hr=hero.getBoundingClientRect();
+    if(x.vip){
+      /* VIP: la SUV de lado se va y entra la foto de arriba */
+      var ghost=fromImgEl.cloneNode();ghost.className='b2-ghost';
+      ghost.style.cssText='left:'+fromImg.left+'px;top:'+fromImg.top+'px;width:'+fromImg.width+'px;height:'+fromImg.height+'px';
+      document.body.appendChild(ghost);
+      ghost.animate([{transform:'none',opacity:1},{transform:'translateX(240px)',opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,0)'}).onfinish=function(){ghost.remove();};
+      hero.animate([{transform:'translateY(60px) scale(.82)',opacity:0},{transform:'none',opacity:1}],{duration:560,delay:200,easing:E,fill:'backwards'});
+    }else{
+      /* las demás: el carro de lado vuela hasta arriba */
+      var dx=fromImg.left-hr.left,dy=fromImg.top-hr.top,sc=fromImg.width/Math.max(1,hr.width);
+      hero.style.transformOrigin='0 0';
+      hero.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')'},{transform:'none'}],{duration:560,easing:E});
+    }
+  }
+}
+/* teléfono: la ruta se encuadra dentro de la ventana del mapa de la página */
+function fitWindow(){
+  var w=$('.cv-mapwin',pageEl);if(!w||!S.route)return;
+  var r=w.getBoundingClientRect(),m=B2.map?B2.map.getContainer().getBoundingClientRect():{top:0,left:0,right:innerWidth,bottom:innerHeight};
+  B2.setFitPadding({top:r.top-m.top+26,left:r.left-m.left+24,right:m.right-r.right+24,bottom:m.bottom-r.bottom+22});
+  B2.fit(S.route.coords,{duration:0});
+}
+function closeConoce(silent){
+  if(!pageEl||pageEl.hidden)return;
+  var k=_cvKey;_cvKey=null;
+  B2.panel.classList.remove('is-under');
+  B2.setFitPadding(null);
+  function end(){pageEl.hidden=true;pageEl.innerHTML='';pageEl.classList.remove('is-growing');document.documentElement.classList.remove('b2-cv-open');}
+  if(silent){end();return;}
+  renderChoose({instant:true});
+  if(S.route)B2.fit(S.route.coords,{duration:RM?0:500});
+  var big=$('.b2-big',B2.panel);
+  if(RM||!big||!pageEl.animate){end();return;}
+  var pr=pageEl.getBoundingClientRect(),br=big.getBoundingClientRect();
+  pageEl.classList.add('is-growing');
+  $('.cv-body',pageEl).animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});
+  $('.cv-bar',pageEl).animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});
+  pageEl.animate([{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{clipPath:relRect(br,pr),opacity:.6}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=end;
+}
+
+/* ── paso 6: día y hora ───────────────────────────────────────────── */
+var LEAD=40,STEP=5,DAYS=30;
+function earliestMs(){var n=Date.now()+LEAD*60000,s=STEP*60000;return Math.ceil(n/s)*s;}
+function renderWhen(next){
+  S.step=6;_render=null;
+  var z=zone(),mode=S.whenMode,routeS=S.route?S.route.seconds:null;
+  if(mode==='arrive'&&!routeS)mode='depart';
+  function minMs(){var e=earliestMs();return mode==='arrive'?Math.ceil((e+routeS*1000)/(STEP*60000))*(STEP*60000):e;}
+  var curMs=mode==='arrive'?(S.whenArrive||null):(S.when||null);
+  if(!curMs||curMs<minMs())curMs=minMs();
+  var sel=B2.parts(curMs,z);   /* {y,m,d,h,mi} */
+  var h='<div class="b2-scroll">'+head(t('whenTitle'),true)+
+    '<div class="b2-tabs" role="tablist"><button type="button" role="tab" data-m="depart" class="'+(mode==='depart'?'on':'')+'">'+esc(t('tabDepart'))+'</button><button type="button" role="tab" data-m="arrive" class="'+(mode==='arrive'?'on':'')+'"'+(routeS?'':' aria-disabled="true"')+'>'+esc(t('tabArrive'))+'</button></div>'+
+    '<div class="b2-wheel"><div class="b2-wcol" data-c="day" tabindex="0"></div><div class="b2-wcol" data-c="hr" tabindex="0"></div><div class="b2-wcol" data-c="mi" tabindex="0"></div><div class="b2-wcol" data-c="ap" tabindex="0"></div></div>'+
+    '<div class="b2-card b2-wsum"></div>'+
+    '<div class="b2-note">'+esc(routeS?t('leadNote'):(t('leadNote')+' '+t('arriveNeedsRoute')))+'</div>'+
+  '</div><div class="b2-foot"><button type="button" class="b2-btn" data-a="ok">'+esc(t('next'))+'</button>'+(S.resOnly===false?'<button type="button" class="b2-link" data-a="now">'+esc(t('pickupNow'))+'</button>':'')+'</div>';
+  var v=B2._setView(h,{back:function(){next();}});
+  var cols={},sum=$('.b2-wsum',v),IH=40;
+  $$('.b2-wcol',v).forEach(function(c){cols[c.getAttribute('data-c')]=c;});
+  /* listas: cada una depende solo de las de su izquierda (día → AM/PM → hora → minuto) */
+  function minP(){return B2.parts(minMs(),z);}
+  function sameDay(a,b){return a.y===b.y&&a.m===b.m&&a.d===b.d;}
+  function dayOpts(){
+    var mp=minP(),out=[],base=Date.UTC(mp.y,mp.m-1,mp.d,12);
+    for(var i=0;i<DAYS;i++){
+      var dd=new Date(base+i*864e5),y=dd.getUTCFullYear(),m=dd.getUTCMonth()+1,d=dd.getUTCDate();
+      var wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dd.getUTCDay()];
+      out.push({y:y,m:m,d:d,label:i===0&&isToday(y,m,d)?t('today'):(isTomorrow(y,m,d)?t('tomorrow'):t('wd_'+wd)+' '+d)});
+    }
+    return out;
+  }
+  function isToday(y,m,d){var n=B2.parts(Date.now(),z);return n.y===y&&n.m===m&&n.d===d;}
+  function isTomorrow(y,m,d){var n=B2.parts(Date.now()+864e5,z);return n.y===y&&n.m===m&&n.d===d;}
+  function apOpts(day){var mp=minP();if(sameDay(day,mp)&&mp.h>=12)return ['PM'];return ['AM','PM'];}
+  function hrOpts(day,ap){
+    var mp=minP(),first=sameDay(day,mp),out=[];
+    for(var h24=(ap==='AM'?0:12);h24<(ap==='AM'?12:24);h24++){if(first&&h24<mp.h)continue;out.push(h24);}
+    return out;
+  }
+  function miOpts(day,h24){var mp=minP(),out=[];for(var m=0;m<60;m+=STEP){if(sameDay(day,mp)&&h24===mp.h&&m<mp.mi)continue;out.push(m);}return out;}
+  var st={days:[],aps:[],hrs:[],mis:[],di:0,ai:0,hi:0,mi:0};
+  function build(col,labels,idx){
+    col.innerHTML='<div class="b2-wpad"></div>'+labels.map(function(l,i){return '<div class="b2-wi" data-i="'+i+'">'+esc(l)+'</div>';}).join('')+'<div class="b2-wpad"></div>';
+    col.scrollTop=idx*IH;mark(col,idx);
+  }
+  function mark(col,idx){var it=col.children;for(var i=1;i<it.length-1;i++){var d=Math.abs(i-1-idx);it[i].className='b2-wi'+(d===0?' on':(d===1?' n':''));}}
+  function fromSel(){ /* arma todas las listas desde el valor elegido */
+    st.days=dayOpts();st.di=Math.max(0,idxOf(st.days,function(d){return d.y===sel.y&&d.m===sel.m&&d.d===sel.d;}));
+    rebuildFrom('day',true);
+  }
+  function idxOf(a,f){for(var i=0;i<a.length;i++)if(f(a[i]))return i;return -1;}
+  function rebuildFrom(c,initial){
+    var day=st.days[st.di];
+    if(c==='day'){
+      if(initial)build(cols.day,st.days.map(function(d){return d.label;}),st.di);
+      var ap=sel.h>=12?'PM':'AM';st.aps=apOpts(day);st.ai=Math.max(0,st.aps.indexOf(ap));
+      build(cols.ap,st.aps,st.ai);c='ap';
+    }
+    if(c==='ap'){
+      st.hrs=hrOpts(day,st.aps[st.ai]);var hi=st.hrs.indexOf(sel.h);
+      if(hi<0){var h12=sel.h%12;hi=idxOf(st.hrs,function(h){return h%12===h12;});}
+      st.hi=Math.max(0,hi);build(cols.hr,st.hrs.map(function(h){return String(h%12||12);}),st.hi);c='hr';
+    }
+    if(c==='hr'){
+      st.mis=miOpts(day,st.hrs[st.hi]);st.mi=Math.max(0,st.mis.indexOf(sel.mi));
+      build(cols.mi,st.mis.map(function(m){return (m<10?'0':'')+m;}),st.mi);
+    }
+    readSel();
+  }
+  function readSel(){
+    var day=st.days[st.di];
+    sel={y:day.y,m:day.m,d:day.d,h:st.hrs[st.hi],mi:st.mis[st.mi]};
+    var ms=B2.wallToUtc(sel.y,sel.m,sel.d,sel.h,sel.mi,z);
+    var pick=mode==='arrive'?ms-routeS*1000:ms,arr=mode==='arrive'?ms:(routeS?ms+routeS*1000:null);
+    var lat=zl().lat,lng=zl().lng;
+    sum.innerHTML=mode==='arrive'
+      ?'<div class="b2-wrow"><span>'+esc(t('arrival'))+'</span><b>'+esc(dayLabel(arr)+' · '+B2.fmtTime(arr,lat,lng))+'</b></div><div class="b2-wrow"><span>'+esc(t('pickup'))+'</span><b>'+esc(B2.fmtTime(pick,lat,lng))+'</b></div>'
+      :'<div class="b2-wrow"><span>'+esc(t('pickup'))+'</span><b>'+esc(dayLabel(pick)+' · '+B2.fmtTime(pick,lat,lng))+'</b></div>'+(arr?'<div class="b2-wrow"><span>'+esc(t('arrivalApprox'))+'</span><b>'+esc(B2.fmtTime(arr,lat,lng))+'</b></div>':'');
+    return {pick:pick,arr:arr};
+  }
+  function settle(c){
+    var col=cols[c],idx=Math.round(col.scrollTop/IH),key={day:'di',ap:'ai',hr:'hi',mi:'mi'}[c],arr={day:st.days,ap:st.aps,hr:st.hrs,mi:st.mis}[c];
+    idx=Math.max(0,Math.min(arr.length-1,idx));
+    if(idx===st[key]){mark(col,idx);return;}
+    st[key]=idx;mark(col,idx);
+    if(c==='day'){var ap=st.aps[st.ai];var d=st.days[st.di];st.aps=apOpts(d);st.ai=Math.max(0,st.aps.indexOf(ap));build(cols.ap,st.aps,st.ai);rebuildFrom('ap');}
+    else if(c==='ap')rebuildFrom('ap');
+    else if(c==='hr'){sel.h=st.hrs[st.hi];rebuildFrom('hr');}
+    else readSel();
+  }
+  Object.keys(cols).forEach(function(c){
+    var col=cols[c],tm=0;
+    if('onscrollend' in window)col.addEventListener('scrollend',function(){settle(c);});
+    else col.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(function(){settle(c);},120);},{passive:true});
+    col.addEventListener('click',function(e){var it=e.target.closest('.b2-wi');if(!it)return;col.scrollTo({top:+it.getAttribute('data-i')*IH,behavior:RM?'auto':'smooth'});});
+    col.addEventListener('keydown',function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();col.scrollBy({top:e.key==='ArrowDown'?IH:-IH,behavior:RM?'auto':'smooth'});}});
+  });
+  fromSel();
+  v.addEventListener('click',function(e){
+    var tb=e.target.closest('[data-m]');
+    if(tb){var m=tb.getAttribute('data-m');if(m==='arrive'&&!routeS){B2.toast(t('arriveNeedsRoute'));return;}if(m!==mode){S.whenMode=m;renderWhen(next);}return;}
+    var a=e.target.closest('[data-a]');if(!a)return;
+    if(a.getAttribute('data-a')==='now'){S.when=null;S.whenWall=null;S.whenArrive=null;next();return;}
+    var r=readSel(),e0=earliestMs();
+    if(r.pick<e0-1000){B2.toast(t('timePassed'),'err');renderWhen(next);return;}
+    S.when=r.pick;S.whenArrive=mode==='arrive'?r.arr:null;
+    /* el reloj de pared que eligió el pasajero en la recogida: eso va al servidor */
+    var wp=B2.parts(r.pick,z);S.whenWall={y:wp.y,m:wp.m,d:wp.d,h:wp.h,mi:wp.mi};
+    next();
+  });
+  if(S.route)showRoute({animate:false});
+}
+
+/* ── paso 7: pago ─────────────────────────────────────────────────── */
+var _stripeP=null,_stripe=null,_payReq=null,_canPay=null,_cardPm=null,_pendingCs=null,_walletCtx=null;
+function loadStripe(){
+  if(_stripeP)return _stripeP;
+  _stripeP=new Promise(function(res,rej){
+    if(window.Stripe){res(window.Stripe);return;}
+    var s=document.createElement('script');s.src='https://js.stripe.com/v3/';s.async=true;
+    s.onload=function(){res(window.Stripe);};s.onerror=function(){_stripeP=null;rej(new Error('stripe'));};
+    document.head.appendChild(s);
+  }).then(function(St){
+    if(!_stripe)_stripe=St(CFG.stripe);
+    if(!_payReq){
+      try{
+        _payReq=_stripe.paymentRequest({country:'US',currency:'usd',total:{label:'Cruise Ride',amount:100},requestPayerName:true,requestPayerEmail:true});
+        /* Apple Pay / Google Pay SOLO si Stripe confirma que este navegador y
+           este dominio pueden pagar (AGENTS.md trampa #2) */
+        _canPay=_payReq.canMakePayment().then(function(r){return r||null;}).catch(function(){return null;});
+        _payReq.on('paymentmethod',onWalletPm);
+        _payReq.on('cancel',function(){S.busy=false;_pendingCs=null;_walletCtx=null;setBusy(false);});
+      }catch(e){_canPay=Promise.resolve(null);}
+    }
+    return _stripe;
+  });
+  return _stripeP;
+}
+function preloadStripe(){
+  var go=function(){loadStripe().catch(function(){});};
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,800);
+}
+/* modo prueba: el MISMO candado que book.html (_vrTestAllowed, ~L9076) */
+function isTestAllowed(){
+  try{var u=JSON.parse(lsGet('vr_au')||'null')||{},em=String(u.email||'').trim().toLowerCase();return em==='josmash31@gmail.com'||em==='applereview@cruiseinride.com';}catch(_){return false;}
+}
+function choosePay(p){
+  S.pay=p;
+  /* como book.html: se recuerda el método elegido en la cuenta (sin esperar) */
+  if(B2.token()&&p.type!=='test')B2.api('/auth/web/set-default-payment',{method:'POST',auth:'user',body:{method_type:p.type,display_name:p.label}}).catch(function(){});
+}
+function renderPay(){
+  S.step=7;_render=function(){renderPay();};
+  var q=qFor(S.tier),pr=qPromo(q),c=selCents();
+  var rows='';
+  if(_cardPm)rows+=payRow('card',payIcon({type:'card',brand:_cardPm.brand}),_cardPm.label,_cardPm.exp?t('expires',{d:_cardPm.exp}):'');
+  rows+='<div data-wallets></div>';
+  if(isTestAllowed())rows+=payRow('test','<span class="b2-brand b2-brand--dark">🧪</span>',t('testPay'),t('testPaySub'));
+  var h='<div class="b2-scroll">'+head(t('payTitle'),true)+
+    (pr?'<div class="b2-card b2-okcard"><b>✓ '+esc(t('promoApplied'))+'</b><div class="b2-sub">'+esc(pr.kind==='free'?t('promoFree'):t('promoThis',{amt:pr.kind==='amount'?moneyShort(pr.off):pr.label.replace('−','')}))+'</div></div>':'')+
+    '<div class="b2-sec">'+esc(t('payMethods'))+'</div>'+
+    '<div class="b2-payl">'+rows+'</div>'+
+    '<button type="button" class="b2-li b2-addcard" data-a="add"><i class="gold">'+IC.plus+'</i><span><b class="gold">'+esc(t('addCard'))+'</b></span></button>'+
+    '<div class="b2-cf" hidden></div>'+
+    '<div class="b2-note">'+esc(t('holdNote'))+'</div>'+
+  '</div><div class="b2-foot"><button type="button" class="b2-btn" data-a="go"'+(S.pay&&q?'':' disabled')+'>'+esc(q?t('reserveCta',{p:qFree(q)?t('free'):money(c)}):t('loading'))+'</button></div>';
+  var v=B2._setView(h,{full:true,back:function(){renderChoose();}});
+  markPay(v);
+  v.addEventListener('click',function(e){
+    var r=e.target.closest('[data-pay]');
+    if(r){
+      var ty=r.getAttribute('data-pay');
+      if(ty==='card'&&_cardPm)choosePay({type:'card',brand:_cardPm.brand,last4:_cardPm.last4,label:_cardPm.label});
+      else if(ty==='apple_pay')choosePay({type:'apple_pay',label:'Apple Pay'});
+      else if(ty==='google_pay')choosePay({type:'google_pay',label:'Google Pay'});
+      else if(ty==='test')choosePay({type:'test',label:t('testPay')});
+      markPay(v);var b=$('[data-a="go"]',v);if(b&&qFor(S.tier))b.disabled=false;
+      return;
+    }
+    var a=e.target.closest('[data-a]');if(!a)return;
+    if(a.getAttribute('data-a')==='add')openCardForm(v);
+    else if(a.getAttribute('data-a')==='go')reserve();
+  });
+  loadStripe().then(function(){return _canPay;}).then(function(r){
+    var w=$('[data-wallets]',v);if(!w||!r)return;
+    var hh='';
+    if(r.applePay)hh+=payRow('apple_pay',payIcon({type:'apple_pay'}),'Apple Pay','');
+    if(r.googlePay)hh+=payRow('google_pay',payIcon({type:'google_pay'}),'Google Pay','');
+    if(hh){w.outerHTML=hh;markPay(v);}
+  }).catch(function(){});
+  if(!q)fetchQuote().then(function(){if(S.step===7)renderPay();}).catch(function(){});
+}
+function payRow(type,icon,label,sub){
+  return '<button type="button" class="b2-li b2-payrow" data-pay="'+type+'"><i class="b2-pi">'+icon+'</i><span><b>'+esc(label)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</span><span class="b2-radio"></span></button>';
+}
+function markPay(v){$$('[data-pay]',v).forEach(function(r){var on=!!(S.pay&&S.pay.type===r.getAttribute('data-pay'));r.classList.toggle('is-on',on);$('.b2-radio',r).classList.toggle('on',on);});}
+var _cf=null;
+function openCardForm(v){
+  var box=$('.b2-cf',v);if(!box)return;
+  box.hidden=false;
+  box.innerHTML='<div class="b2-cf-f"><label>'+esc(t('cardNumber'))+'</label><div class="b2-cf-in" data-cf="num"></div></div>'+
+    '<div class="b2-cf-2"><div class="b2-cf-f"><label>'+esc(t('cardExp'))+'</label><div class="b2-cf-in" data-cf="exp"></div></div><div class="b2-cf-f"><label>CVC</label><div class="b2-cf-in" data-cf="cvc"></div></div></div>'+
+    '<div class="b2-cf-2"><div class="b2-cf-f"><label>'+esc(t('cardZip'))+'</label><input class="b2-cf-in" data-cf="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"></div><div class="b2-cf-f"><label>'+esc(t('cardCountry'))+'</label><select class="b2-cf-in" data-cf="country"><option value="US">United States</option><option value="PR">Puerto Rico</option><option value="CA">Canada</option><option value="MX">México</option></select></div></div>'+
+    '<div class="b2-cf-err" role="alert"></div>'+
+    '<button type="button" class="b2-btn b2-btn--sm" data-cf="add" disabled>'+esc(t('saveCard'))+'</button>';
+  box.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});
+  loadStripe().then(function(stripe){
+    var style={base:{fontSize:'16px',color:'#fff',fontFamily:'Inter, system-ui, sans-serif','::placeholder':{color:'#7d7d88'}},invalid:{color:'#ff6b6b'}};
+    var els=stripe.elements({locale:EN?'en':'es'});
+    var num=els.create('cardNumber',{style:style,showIcon:true}),exp=els.create('cardExpiry',{style:style}),cvc=els.create('cardCvc',{style:style});
+    num.mount($('[data-cf="num"]',box));exp.mount($('[data-cf="exp"]',box));cvc.mount($('[data-cf="cvc"]',box));
+    var ok={num:false,exp:false,cvc:false},zip=$('[data-cf="zip"]',box),add=$('[data-cf="add"]',box),err=$('.b2-cf-err',box);
+    function upd(){add.disabled=!(ok.num&&ok.exp&&ok.cvc&&zip.value.trim().length>=3);}
+    [['num',num],['exp',exp],['cvc',cvc]].forEach(function(p){p[1].on('change',function(ev){ok[p[0]]=!!ev.complete;err.textContent=ev.error?ev.error.message:'';upd();});});
+    zip.addEventListener('input',upd);
+    add.addEventListener('click',function(){
+      add.disabled=true;var old=add.textContent;add.textContent=t('processing');
+      /* igual que book.html: createPaymentMethod con código postal y país */
+      stripe.createPaymentMethod({type:'card',card:num,billing_details:{address:{postal_code:zip.value.trim(),country:$('[data-cf="country"]',box).value}}}).then(function(res){
+        add.textContent=old;
+        if(res.error){err.textContent=res.error.message||t('payErr');upd();return;}
+        var c=res.paymentMethod.card||{},brand=c.brand||'card';
+        var nice=brand==='card'?t('cardWord'):brand.charAt(0).toUpperCase()+brand.slice(1);
+        _cardPm={id:res.paymentMethod.id,brand:brand,last4:c.last4||'',exp:c.exp_month?(('0'+c.exp_month).slice(-2)+'/'+String(c.exp_year).slice(-2)):'',label:nice+' •••• '+(c.last4||'')};
+        choosePay({type:'card',brand:brand,last4:_cardPm.last4,label:_cardPm.label});
+        renderPay();
+      }).catch(function(){add.textContent=old;upd();err.textContent=t('netErr');});
+    });
+    _cf={num:num};
+  }).catch(function(){box.innerHTML='<div class="b2-cf-err">'+esc(t('cardLoadErr'))+'</div>';});
+}
+
+/* ── reservar: mismas llamadas y en el mismo orden que book.html ──── */
+function setBusy(on){
+  var b=$('[data-a="go"]',B2.panel);if(!b)return;
+  b.disabled=!!on;b.textContent=on?t('processing'):ctaLabel();
+}
+function rideData(){
+  var q=qFor(S.tier),free=qFree(q),cents=free?0:((q&&q.cents>0)?q.cents:0);
+  var pp=S.when?(S.whenWall||B2.parts(S.when,zone())):null;
+  var date=pp?pp.y+'-'+('0'+pp.m).slice(-2)+'-'+('0'+pp.d).slice(-2):'',time=pp?('0'+pp.h).slice(-2)+':'+('0'+pp.mi).slice(-2):'';
+  return {cents:cents,is_free:free,quote_id:(q&&qId(q))||null,quote_token:(q&&q.quote_token)||null,vehicle:S.tier,
+    metadata:{trip_type:S.tier.toLowerCase(),pickup:addrOf(S.pickup,'pickup'),dropoff:addrOf(S.dropoff,'dropoff'),payment_method:S.pay?S.pay.type:null,date:date,time:time}};
+}
+/* dirección que viaja al servidor; un extremo aeropuerto se escribe como la
+   app lo escribe: "MIA · Terminal D (North) — American Airlines" */
+function addrOf(p,which){
+  if(!p)return '';
+  var a=S.airport;
+  if(p.airport&&a&&a.code===p.airport&&((which==='dropoff'&&a.side==='to')||(which==='pickup'&&a.side==='from')))
+    return a.code+(a.terminal?' · '+a.terminal:'')+(a.airline?' — '+a.airline:(a.name?' — '+a.name:''));
+  if(p.current)return p.address||'';
+  if(p.kind==='poi'&&p.name&&String(p.address||'').indexOf(p.name)!==0)return p.name+', '+p.address;
+  return p.address||p.name||'';
+}
+function reserve(){
+  if(S.busy)return;
+  if(isDriver()){renderDriverBlock();return;}
+  if(!isMember()){renderAuthGate();return;}
+  var d=rideData();
+  /* antes de CUALQUIER retención: con "solo reservas" no hay viaje para
+     ahora, y una reserva lleva ≥40 min (book.html ~L9904) */
+  if(S.resOnly!==false&&!S.when){B2.toast(t('resOnlyToast'));renderWhen(function(){renderChoose();});return;}
+  if(S.when&&S.when<Date.now()+LEAD*60000-60000){B2.toast(t('leadToast'),'err');renderWhen(function(){renderChoose();});return;}
+  if(!qFor(S.tier)){B2.toast(t('priceErr'),'err');return;}
+  if(d.is_free&&d.quote_id&&d.cents===0){S.pay={type:'free',label:t('free')};createBooking(null);return;}
+  if(d.cents<=0){B2.toast(t('priceErr'),'err');return;}
+  if(!S.pay||(S.pay.type==='card'&&!_cardPm)){renderPay();return;}
+  var ty=S.pay.type;
+  if(ty==='test'){if(!isTestAllowed())return;createBooking(null);return;}
+  if(ty==='card'){payCard(d);return;}
+  if(ty==='apple_pay'||ty==='google_pay'){payWallet(d);return;}
+}
+function intentBody(d){
+  return {amount:d.cents,currency:'usd',description:'Cruise '+d.vehicle+' Ride',metadata:d.metadata,quote_token:d.quote_token,user_token:B2.token()||null};
+}
+function payCard(d){
+  if(!_cardPm){B2.toast(t('addCardFirst'),'err');return;}
+  S.busy=true;setBusy(true);
+  var pi=null;
+  loadStripe().then(function(stripe){
+    return B2.api('/payments/web/create-intent',{method:'POST',body:intentBody(d)}).then(function(data){
+      if(!data||!data.client_secret)throw new Error((data&&data.detail)||'Intent error');
+      return stripe.confirmCardPayment(data.client_secret,{payment_method:_cardPm.id});
+    });
+  }).then(function(res){
+    if(!res)return;
+    if(res.error){S.busy=false;payFailed(res.error);return;}
+    pi=res.paymentIntent.id;
+    createBooking(pi);
+  }).catch(function(e){S.busy=false;payFailed(e);});
+}
+function payWallet(d){
+  if(!_payReq){B2.toast(t('payErr'),'err');return;}
+  S.busy=true;setBusy(true);_pendingCs=null;
+  var lbl='Cruise '+d.vehicle+' Ride',items=[];
+  if(d.metadata.pickup)items.push({label:t('from')+(d.metadata.pickup.length>34?d.metadata.pickup.slice(0,34)+'…':d.metadata.pickup),amount:0});
+  if(d.metadata.dropoff)items.push({label:t('to')+(d.metadata.dropoff.length>34?d.metadata.dropoff.slice(0,34)+'…':d.metadata.dropoff),amount:0});
+  if(S.when){var w=whenLabel(S.when);lbl+=' · '+w;items.push({label:t('when')+w,amount:0});}
+  items.push({label:d.vehicle+' Ride',amount:d.cents});
+  _payReq.update({total:{label:lbl,amount:d.cents},displayItems:items});
+  _walletCtx={d:d};
+  /* show() DENTRO del gesto del click (Safari cancela la hoja tras un await);
+     el intent se pide en paralelo y el handler espera el client_secret */
+  try{var sh=_payReq.show();if(sh&&sh.catch)sh.catch(function(){});}catch(e){S.busy=false;payFailed({message:t('payErr')});return;}
+  B2.api('/payments/web/create-intent',{method:'POST',body:intentBody(d)}).then(function(data){
+    if(!data||!data.client_secret)throw new Error((data&&data.detail)||'Intent error');
+    _pendingCs=data.client_secret;
+  }).catch(function(e){S.busy=false;_walletCtx=null;payFailed(e);});
+}
+function onWalletPm(ev){
+  var tries=0;
+  (function wait(){
+    if(_pendingCs){
+      var cs=_pendingCs;
+      _stripe.confirmCardPayment(cs,{payment_method:ev.paymentMethod.id},{handleActions:false}).then(function(res){
+        if(res.error){ev.complete('fail');S.busy=false;payFailed(res.error);return;}
+        ev.complete('success');
+        var pid=res.paymentIntent.id;
+        if(res.paymentIntent.status==='requires_action'){
+          _stripe.confirmCardPayment(cs).then(function(r2){if(r2.error){S.busy=false;payFailed(r2.error);}else createBooking(pid);}).catch(function(e2){S.busy=false;payFailed(e2);});
+        }else createBooking(pid);
+      }).catch(function(err){try{ev.complete('fail');}catch(_){}S.busy=false;payFailed(err);});
+      return;
+    }
+    if(++tries>40){try{ev.complete('fail');}catch(_){}S.busy=false;payFailed({message:t('payTimeout')});return;}
+    setTimeout(wait,250);
+  })();
+}
+function payFailed(err){
+  setBusy(false);_pendingCs=null;
+  var m=(err&&(err.message||err.code))||t('payErr');
+  B2.toast(m,'err');
+}
+function guest(){try{var g=JSON.parse(lsGet('vr_guest_info')||'null');return g&&typeof g==='object'?g:null;}catch(_){return null;}}
+function createBooking(piId){
+  S.busy=true;setBusy(true);
+  var d=rideData(),gi=guest(),a=S.airport;
+  var body={
+    pickup:{address:d.metadata.pickup,lat:S.pickup?S.pickup.lat:null,lng:S.pickup?S.pickup.lng:null},
+    dropoff:{address:d.metadata.dropoff,lat:S.dropoff?S.dropoff.lat:null,lng:S.dropoff?S.dropoff.lng:null},
+    vehicle_type:d.vehicle,amount_cents:d.cents,currency:'usd',payment_method:S.pay?S.pay.type:null,quote_token:d.quote_token,quote_id:d.quote_id||null,hours:0,
+    scheduled_date:d.metadata.date||null,scheduled_time:d.metadata.time||null,
+    is_airport:!!a,airport_code:a?a.code:null,terminal:a?a.terminal:null,
+    pickup_zone:a?(a.airline||null):null,flight_number:a&&a.flight?a.flight:null,
+    trip_type:'ride',payment_intent_id:piId||null,
+    user_token:B2.token()||null,
+    rider_first_name:gi?gi.first_name:null,rider_last_name:gi?gi.last_name:null,rider_email:gi?gi.email:null,rider_phone:gi?gi.phone:null,
+    contact_name:gi?(gi.first_name+' '+gi.last_name):null,contact_phone:gi?gi.phone:null,
+    notes:a&&a.flight?('Flight: '+a.flight):''
+  };
+  /* Reserva: SIN la clave scheduled_at — el servidor lee fecha + hora como el
+     reloj del lugar de recogida y resuelve la zona él mismo (regla #68/#99).
+     Viaje para ahora: scheduled_at null y sin fecha/hora. */
+  if(!S.when){body.scheduled_at=null;body.scheduled_date=null;body.scheduled_time=null;}
+  B2.api('/bookings/web/create',{method:'POST',body:body}).then(function(data){
+    S.busy=false;
+    if(!data||!data.booking_id)throw Object.assign(new Error((data&&(data.detail||data.error))||'booking_failed'),{status:0});
+    onBooked(data,d);
+  }).catch(function(e){
+    S.busy=false;setBusy(false);
+    var hadPay=!!piId||(S.pay&&S.pay.type!=='test'&&S.pay.type!=='free');
+    if(hadPay)renderBookErr({message:e&&e.message,status:(e&&e.status)||0,pi:piId});
+    else B2.toast((e&&e.message)||t('bookErr'),'err');
+  });
+}
+function onBooked(data,d){
+  var q=qFor(S.tier),hadPromo=!!qPromo(q);
+  var a=S.airport;
+  var srvAt=data&&data.scheduled_at&&isFinite(Date.parse(data.scheduled_at))?Date.parse(data.scheduled_at):null;
+  if(S.when&&srvAt)S.when=srvAt;   /* la hora que resolvió el servidor manda */
+  var rec={id:data.booking_id,ts:Date.now(),scheduled_at:S.when?new Date(S.when).toISOString():null,
+    pickup:d.metadata.pickup,dropoff:d.metadata.dropoff,vehicle:S.tier,tier:TIER[S.tier]?TIER[S.tier].tier:'',
+    dist_mi:S.route?Math.round(S.route.meters/1609.344*10)/10:null,dur_min:S.route?Math.ceil(S.route.seconds/60):null,
+    pickup_lat:S.pickup.lat,pickup_lng:S.pickup.lng,dropoff_lat:S.dropoff.lat,dropoff_lng:S.dropoff.lng};
+  /* mismo formato que book.html: la página vieja también lo reabre */
+  lsSet('vr_active_booking',JSON.stringify(rec));
+  if(hadPromo)lsDel(promoKey()||'_');
+  addRecent(S.pickup);addRecent(S.dropoff);
+  S.quote=null;  /* la cotización usada queda consumida */
+  /* correo de confirmación de reserva (book.html _vrSendSchedConfirm: solo si
+     hay correo de invitado guardado) */
+  var gi=guest();
+  if(S.when&&gi&&gi.email){
+    B2.api('/emails/web/sched-confirm',{method:'POST',body:{to_email:String(gi.email).trim().toLowerCase(),to_name:(gi.first_name||'').trim()||'Guest',vehicle:S.tier,pickup:d.metadata.pickup,dropoff:d.metadata.dropoff,scheduled_when:whenLabel(S.when),price:money(d.cents),booking_id:data.booking_id}}).catch(function(){});
+  }
+  var booking={};for(var k in data)booking[k]=data[k];
+  booking.id=data.booking_id;
+  booking.pickup={lat:S.pickup.lat,lng:S.pickup.lng,address:d.metadata.pickup,name:place2(S.pickup)[0]};
+  booking.dropoff={lat:S.dropoff.lat,lng:S.dropoff.lng,address:d.metadata.dropoff,name:place2(S.dropoff)[0]};
+  booking.scheduled_at=rec.scheduled_at;booking.vehicle_type=S.tier;booking.amount_cents=d.cents;
+  booking.airline=a?a.airline:null;booking.airport_code=a?a.code:null;booking.terminal=a?a.terminal:null;
+  booking.route=S.route?{coords:S.route.coords,meters:S.route.meters,seconds:S.route.seconds}:null;
+  booking.route_coords=S.route?S.route.coords:null;booking.dist_mi=rec.dist_mi;booking.dur_min=rec.dur_min;
+  booking.ts=rec.ts;booking.vehicle=tierName(S.tier);
+  booking.payment_label=S.pay?S.pay.label:null;
+  if(S.when)renderDone(booking);
+  else handoff(booking);
+}
+function renderBookErr(err){
+  var st=err.status||0,why=String(err.message||''),refused=st>=400&&st<500&&why&&why.indexOf('HTTP ')!==0;
+  var msg=t('bookErrMoney');
+  if(refused){
+    var r;
+    if(/solo puedes reservar|only book ahead/i.test(why))r=t('errResOnly');
+    else if(/price changed/i.test(why))r=t('errPrice');
+    else if(/address/i.test(why))r=t('errAddress');
+    else if(/sign in|signed-in/i.test(why))r=t('errSignIn');
+    else if(st===402)r=t('errVerify');
+    else r=t('errGeneric');
+    msg=r+(st===402?'':' '+t('errReleased'));
+  }
+  var h='<div class="b2-scroll">'+head(t('bookErrTitle'),true)+
+    '<div class="b2-empty b2-empty--err"><span class="b2-empty__ic">!</span><b>'+esc(t('bookErrTitle'))+'</b><p>'+esc(msg)+'</p>'+
+    (err.pi?'<div class="b2-ref"><small>'+esc(t('refCode'))+'</small><code>'+esc(err.pi)+'</code></div>':'')+'</div></div>'+
+    '<div class="b2-foot"><a class="b2-btn" href="https://wa.me/18019091813" target="_blank" rel="noopener">'+esc(t('contactSupport'))+'</a><button type="button" class="b2-link" data-b2-back>'+esc(t('close'))+'</button></div>';
+  B2._setView(h,{back:function(){S.quote=null;renderChoose();}});
+}
+
+/* ── paso 8: ¡Viaje reservado! ────────────────────────────────────── */
+function renderDone(b){
+  S.step=8;_render=null;
+  var x=TIER[S.tier]||TIERS[0],pk=place2(S.pickup),dr=place2(S.dropoff),lat=S.pickup.lat,lng=S.pickup.lng;
+  var arr=arriveMs();
+  var h='<div class="b2-scroll b2-done">'+
+    '<div class="b2-okc">'+IC.check+'</div>'+
+    '<h1>'+esc(t('doneTitle'))+'</h1><div class="b2-sub">'+esc(t('doneSub'))+'</div>'+
+    '<div class="b2-bigtime">'+esc(whenLabel(S.when))+'</div>'+(arr?'<div class="b2-sub">'+esc(t('arriveNote',{t:B2.fmtTime(arr,lat,lng)}))+'</div>':'')+
+    '<div class="b2-card">'+rail(pk[0],pk[1],dr[0],dr[1])+'</div>'+
+    '<div class="b2-card b2-donecar"><img src="'+tierImg(x.key)+'" alt="" width="640" height="240" decoding="async"><div><b>'+esc(tierName(x.key))+'</b><div class="b2-sub">'+esc(S.pay?S.pay.label:'')+'</div></div><b class="b2-donep">'+esc(b.amount_cents?money(b.amount_cents):t('free'))+'</b></div>'+
+    '<div class="b2-searching"><span class="b2-dotb"></span><b>'+esc(t('searchingDriver'))+'</b></div>'+
+  '</div><div class="b2-foot"><button type="button" class="b2-btn" data-a="ok">'+esc(t('done'))+'</button><a class="b2-link" href="'+esc(href('profile')+'#scheduled')+'">'+esc(t('myReservations'))+'</a></div>';
+  var v=B2._setView(h,{back:null,half:true});
+  $('[data-a="ok"]',v).addEventListener('click',function(){handoff(b);});
+  showRoute({animate:false});
+}
+
+/* ── volver a empezar ─────────────────────────────────────────────── */
+function resetFlow(){
+  var g=S.gps;
+  S.pickup=g?{lat:g.lat,lng:g.lng,address:g.address||'',sub:g.area||'',state:g.state||null,current:true}:null;
+  S.dropoff=null;S.route=null;S.quote=null;S.quoteErr=false;S.when=null;S.whenWall=null;S.whenArrive=null;S.whenMode='depart';
+  S.airport=null;S.seen={};S.tier='STANDARD';S.busy=false;
+}
+B2._home=function(){_resumed=false;resetFlow();closeConoce(true);B2.setFitPadding(null);renderHome();};
+
+/* el flujo sobrevive al viaje de ida y vuelta a auth (como vr_book_state) */
+function saveFlow(){
+  try{sessionStorage.setItem('b2_flow',JSON.stringify({ts:Date.now(),pickup:S.pickup,dropoff:S.dropoff,airport:S.airport,when:S.when,whenWall:S.whenWall,whenMode:S.whenMode,tier:S.tier}));}catch(_){}
+}
+function restoreFlow(){
+  try{
+    var o=JSON.parse(sessionStorage.getItem('b2_flow')||'null');sessionStorage.removeItem('b2_flow');
+    if(!o||Date.now()-o.ts>6*3600e3||!o.pickup||!o.dropoff)return false;
+    S.pickup=o.pickup;S.dropoff=o.dropoff;S.airport=o.airport||null;S.when=o.when&&o.when>Date.now()+LEAD*60000-60000?o.when:null;S.whenWall=S.when?(o.whenWall||null):null;S.whenMode=o.whenMode||'depart';S.tier=TIER[o.tier]?o.tier:'STANDARD';
+    return true;
+  }catch(_){return false;}
+}
+
+/* ── ubicación actual ─────────────────────────────────────────────── */
+function locate(){
+  if(!navigator.geolocation)return;
+  S.locating=true;
+  navigator.geolocation.getCurrentPosition(function(pos){
+    S.locating=false;
+    var g={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    S.gps=g;lsSet('b2_last_loc',JSON.stringify(g));
+    var first=!S.pickup;
+    if(first)S.pickup={lat:g.lat,lng:g.lng,address:'',sub:'',current:true};
+    reverseGeocode(g.lat,g.lng).then(function(r){
+      if(r){g.address=r.address;g.area=r.area;g.state=r.state;}
+      if(S.pickup&&S.pickup.current){S.pickup.address=g.address||'';S.pickup.sub=g.area||'';S.pickup.state=g.state||null;}
+      if(S.step===1)renderHome();
+    });
+    if(S.step===1)renderHome();
+    checkInstant();
+  },function(){S.locating=false;if(S.step===1)renderHome();},{enableHighAccuracy:false,timeout:9000,maximumAge:120000});
+}
+
+/* ── viaje activo al abrir la página (como book.html ~L6348-6510) ─── */
+function bookingFromLocal(p,d){
+  /* todo lo guardado pasa tal cual (trip.js guarda campos de más) */
+  var b={};for(var k in p)b[k]=p[k];
+  b.id=p.id;b.status=d&&d.status||null;b.server=d||null;b.scheduled_at=p.scheduled_at||null;
+  b.vehicle_type=p.vehicle_type||p.vehicle||null;b.tier=p.tier||null;
+  b.pickup={lat:p.pickup_lat,lng:p.pickup_lng,address:p.pickup||'',name:p.pickup_name||String(p.pickup||'').split(',')[0]};
+  b.dropoff={lat:p.dropoff_lat,lng:p.dropoff_lng,address:p.dropoff||'',name:p.dropoff_name||String(p.dropoff||'').split(',')[0]};
+  if(b.amount_cents==null)b.amount_cents=null;
+  b.resumed=true;
+  return b;
+}
+function readLocal(){try{var p=JSON.parse(lsGet('vr_active_booking')||'null');return p&&p.id?p:null;}catch(_){return null;}}
+var _resumed=false;
+function resume(p,d){if(_resumed)return;_resumed=true;handoff(bookingFromLocal(p,d));}
+/* el viaje pasa a trip.js: este flujo se aparta (ninguna respuesta tardía
+   — GPS, cotización — vuelve a pintar el panel encima del viaje) */
+function handoff(b){
+  S.step=9;_render=null;abortAc();clearTimeout(_qTimer);closeConoce(true);
+  B2.setYou(null);setEta(false);B2.clearRoute('trip');
+  B2.startTrip(b);
+}
+function adoptServer(trip){
+  if(!trip||!trip.booking_id)return false;
+  var st=String(trip.status||'').toLowerCase();
+  if(st==='completed'||st==='cancelled'||st==='canceled')return false;
+  try{var lc=JSON.parse(lsGet('vr_last_cancel')||'null');if(lc&&lc.id&&String(lc.id)===String(trip.booking_id)&&(Date.now()-(lc.ts||0))<10*60000)return false;}catch(_){}
+  var rec={id:trip.booking_id,ts:Date.now(),scheduled_at:trip.scheduled_at||null,pickup:trip.pickup_address||'',dropoff:trip.dropoff_address||'',
+    vehicle:trip.vehicle||trip.vehicle_name||'',tier:trip.tier||'',dist_mi:typeof trip.dist_mi==='number'?trip.dist_mi:null,dur_min:typeof trip.dur_min==='number'?trip.dur_min:null,
+    pickup_lat:typeof trip.pickup_lat==='number'?trip.pickup_lat:null,pickup_lng:typeof trip.pickup_lng==='number'?trip.pickup_lng:null,
+    dropoff_lat:typeof trip.dropoff_lat==='number'?trip.dropoff_lat:null,dropoff_lng:typeof trip.dropoff_lng==='number'?trip.dropoff_lng:null};
+  lsSet('vr_active_booking',JSON.stringify(rec));
+  resume(rec,trip);
+  return true;
+}
+/* cuenta con sesión: el viaje activo puede venir de otro navegador
+   (GET /auth/web/active-trip en Railway, como book.html) */
+function serverActive(){
+  if(!B2.token())return;
+  var local=readLocal();
+  B2.railway('/auth/web/active-trip').then(function(d){
+    if(!d||d.active!==true||!d.trip||!d.trip.booking_id)return;
+    if(S.step===9)return;   /* ya hay un viaje en pantalla */
+    if(local&&String(local.id)===String(d.trip.booking_id))return;
+    adoptServer(d.trip);
+  }).catch(function(){});
+}
+
+/* ── cabecera ─────────────────────────────────────────────────────── */
+function paintHeader(){
+  var a=$('#b2-acct');if(!a)return;
+  var u=B2.user();
+  if(B2.token()&&u){
+    var ini=((u.first_name||'').charAt(0)+(u.last_name||'').charAt(0)).toUpperCase();
+    a.innerHTML=(ini?'<span class="b2-ini">'+esc(ini)+'</span>':'')+esc(t('myAccount'));a.href=href('profile');
+  }else{a.textContent=t('signIn');a.href=href('auth')+'?return='+encodeURIComponent(location.pathname);}
+}
+/* sesión iniciada/cerrada en otra pestaña: se repinta (evento, no sondeo) */
+addEventListener('storage',function(e){if(e.key==='vr_at'||e.key==='vr_au'){paintHeader();S.quote=null;rerender();}});
+/* al volver a la pestaña se revisa que la hora elegida siga siendo válida */
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.step===6&&S.when&&S.when<earliestMs())rerender();});
+
+/* ── arranque ─────────────────────────────────────────────────────── */
+/* Primero trip.js decide si reabre el viaje guardado (B2Trip.resume respeta
+   la marca vr_last_cancel); solo si no, se muestra el paso 1 (o el flujo que
+   volvió de auth). Después, con sesión, se pregunta por un viaje del servidor. */
+function boot(){
+  if(_booted)return;_booted=true;
+  var resumed=false;
+  try{resumed=!!(window.B2Trip&&typeof B2Trip.resume==='function'&&B2Trip.resume());}catch(e){console.warn('[B2] B2Trip.resume',e);}
+  if(resumed){S.step=9;_render=null;_resumed=true;}
+  else if(restoreFlow())toCars();
+  else renderHome();
+  locate();
+  if(!resumed)serverActive();
+}
+var _booted=false;
+paintHeader();
+if(window.B2Trip)boot();
+else{
+  addEventListener('b2trip:ready',boot,{once:true});
+  /* si trip.js no llega, la reserva sigue funcionando */
+  setTimeout(boot,2500);
+}
+/* para trip.js: la misma instancia de Stripe y las fotos de cada carro */
+B2.stripe=function(){return loadStripe();};
+B2.tierImage=function(k){
+  var key=String(k||'').toUpperCase();
+  var alias={VIP:'BLACK',BLACK:'BLACK',SUBURBAN:'BLACK',PREMIUM:'PREMIUM',SUV_XL:'PREMIUM',COMPACT:'COMPACT',COMFORT:'COMPACT',CAMRY:'COMPACT',STANDARD:'STANDARD',FUSION:'STANDARD'};
+  if(key==='ELECTRIC_PRO')return CFG.stat+'/tiers/electric_pro.png';
+  return tierImg(alias[key]||'STANDARD');
+};
+window.B2Flow={state:S,home:B2._home,toCars:toCars};
+})();
