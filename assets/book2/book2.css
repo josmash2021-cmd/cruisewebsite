@@ -143,6 +143,9 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.3px;margin:0}
 .b2-row__t>span{display:block;font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b2-p{font-weight:700;font-size:15px;text-align:right}
 .b2-ex{font-size:9.5px;font-weight:800;letter-spacing:1.6px;color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:2px 5px;margin-left:8px}
+/* el rayo de Electric Pro, al lado del nombre (como la app) */
+.b2-bolt{display:inline-block;margin-left:6px;vertical-align:-1px;line-height:0}
+.b2-big h3 .b2-bolt svg{width:18px;height:18px}
 .b2-sk{display:inline-block;border-radius:8px;background:linear-gradient(90deg,#16161c 0,#22222b 50%,#16161c 100%);background-size:200% 100%;animation:b2sk 1.2s linear infinite}
 .b2-sk--p{width:92px;height:28px}.b2-sk--s{width:58px;height:16px}
 @keyframes b2sk{to{background-position:-200% 0}}

@@ -5,9 +5,11 @@
    B2_IATA: nombre de aerolínea → código, igual que kAirlineIata de la app
    (lib/data/airport_airlines.dart); el logo sale de /static/airlines/{IATA}.png.
    B2_PORTS: entrada principal de cada puerto, de lib/data/cruise_ports.dart.
-   B2_TIERS: las 4 categorías que cotiza /bookings/web/quote (STANDARD, COMPACT,
-   PREMIUM, BLACK). Los datos de cada carro salen del código de la app
-   (tier_page_strings.dart / tier_showcase.dart), nada inventado. */
+   B2_TIERS: las categorías que cotiza /bookings/web/quote (STANDARD, COMPACT,
+   ELECTRIC_PRO, PREMIUM, BLACK). Electric Pro (quoted:true) solo sale si la
+   cotización la trae (servidor 2026-12-16). Los datos de cada carro salen del
+   código de la app (tier_page_strings.dart / tier_showcase.dart / ride_quote.dart:
+   Electric Pro = 5 puestos), nada inventado. */
 (function(){
 'use strict';
 window.B2_AIRPORTS = [
@@ -314,6 +316,7 @@ window.B2_PORTS = [
 window.B2_TIERS = [
   {key:'STANDARD',app:'fusion',  tier:'comfort', img:'standard',seats:4,wait:5},
   {key:'COMPACT', app:'camry',   tier:'comfort', img:'compact', seats:4,wait:5},
+  {key:'ELECTRIC_PRO',app:'electric_pro',tier:'electric_pro',img:'electric_pro',seats:5,wait:5,quoted:true},
   {key:'PREMIUM', app:'suv_xl',  tier:'premium', img:'premium', seats:6,wait:5},
   {key:'BLACK',   app:'suburban',tier:'vip',     img:'vip',     seats:7,wait:10,vip:true}
 ];

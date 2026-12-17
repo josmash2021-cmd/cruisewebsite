@@ -8,9 +8,13 @@
    __vrSchedShow, _pollForDriver): GET /bookings/web/{id}/status (1,5 s en
    vivo, 5 s con la reserva esperando, 2 s buscando), GET|POST …/chat,
    POST …/cancel, …/stops, …/destination, …/rate, …/tip, …/rider-confirmed.
-   El status NO trae código de recogida, estado de la placa, rumbo ni hora de
-   la lectura del GPS: no se inventan (la placa sale neutra salvo que llegue
-   vehicle_plate_state).
+   El status no trae rumbo ni hora de la lectura del GPS: no se inventan. La
+   placa sale del color de su estado con vehicle_plate_state (servidor
+   2026-12-16). El código de recogida y la nota del pasajero solo llegan con
+   prueba de que es SU viaje (POST …/status con user_token o con la llave de
+   la reserva, access_key, que /bookings/web/create devuelve una vez y se
+   guarda en vr_active_booking): se pide así hasta tenerlo, luego el sondeo
+   vuelve al GET de siempre. Sin código queda "Ya estoy con mi conductor".
 
    Movimiento: puerto del motor del panel (live-motion-Cruise2026.js, regla
    #135): cada lectura se pega a la línea del conductor (Mapbox
@@ -80,7 +84,11 @@ es:{
  cxTitle:'Tu viaje fue cancelado',cxBody:'Tu viaje fue cancelado. Te reembolsamos el total automáticamente. Para cualquier duda o pregunta, contacta a soporte.',
  ndTitle:'Sin conductor disponible',ndBody:'Lo sentimos, no encontramos conductor. Te reembolsamos el total. Intenta nuevamente.',
  retry:'Intentar de nuevo',close:'Cerrar',contact:'Contactar soporte',gone:'Esta reserva ya no existe.',
- back:'Atrás',plate:'PLACA',today:'Hoy',tomorrow:'Mañana',min:'min',h:'h',d:'d',pickup:'Recogida',dropoff:'Destino',supportHelp:'Hola, necesito ayuda con mi viaje'
+ back:'Atrás',plate:'PLACA',today:'Hoy',tomorrow:'Mañana',min:'min',h:'h',d:'d',pickup:'Recogida',dropoff:'Destino',supportHelp:'Hola, necesito ayuda con mi viaje',
+ codeTitle:'Código de recogida',codeSub:'Díselo al conductor al subir.',
+ note:'Nota para el conductor',noteEdit:'Editar',noteAdd:'Agregar',noteEmpty:'Agrega una nota para tu conductor',noteHint:'ej. Estoy en la entrada principal',
+ noteSub:'Tu conductor la ve antes de recogerte.',noteSave:'Guardar',noteSaved:'Nota guardada. Tu conductor ya la ve.',
+ noteFail:'No se pudo guardar la nota. Intenta de nuevo.',noteLate:'Tu viaje ya empezó: ya no se puede cambiar la nota.'
 },
 en:{
  resTitle:'Your reservation',booked:'Ride reserved!',bookedSub:'We will let you know when a driver takes it.',
@@ -129,7 +137,11 @@ en:{
  cxTitle:'Your ride was cancelled',cxBody:'Your ride has been cancelled. Your payment has been refunded automatically. For any questions, please contact support.',
  ndTitle:'No driver available',ndBody:'Sorry, we couldn’t find a driver. Your payment was refunded. Please try again.',
  retry:'Try again',close:'Close',contact:'Contact support',gone:'This booking no longer exists.',
- back:'Back',plate:'PLATE',today:'Today',tomorrow:'Tomorrow',min:'min',h:'h',d:'d',pickup:'Pickup',dropoff:'Destination',supportHelp:'Hi, I need help with my ride'
+ back:'Back',plate:'PLATE',today:'Today',tomorrow:'Tomorrow',min:'min',h:'h',d:'d',pickup:'Pickup',dropoff:'Destination',supportHelp:'Hi, I need help with my ride',
+ codeTitle:'Pickup code',codeSub:'Tell it to your driver when you get in.',
+ note:'Note for driver',noteEdit:'Edit',noteAdd:'Add',noteEmpty:'Add a note for your driver',noteHint:"e.g. I'm at the front entrance",
+ noteSub:'Your driver sees it before picking you up.',noteSave:'Save',noteSaved:'Note saved. Your driver can see it.',
+ noteFail:'Could not save the note. Please try again.',noteLate:'Your ride has started: the note can no longer be changed.'
 }};
 var stringsAdded=false;
 function addStrings(){
@@ -394,7 +406,8 @@ function save(){
     pickup_lat:b.pickup.lat,pickup_lng:b.pickup.lng,dropoff_lat:b.dropoff.lat,dropoff_lng:b.dropoff.lng,
     pickup_name:b.pickup.name||'',dropoff_name:b.dropoff.name||'',amount_cents:b.amount_cents!=null?b.amount_cents:null,
     vehicle_type:b.vehicle_type||'',airline:b.airline||'',airport_code:b.airport_code||'',terminal:b.terminal||'',
-    payment_label:b.payment_label||'',arrived_seen:b.arrived_seen||null,intrip_seen:b.intrip_seen||null,done_seen:b.done_seen||null};
+    payment_label:b.payment_label||'',arrived_seen:b.arrived_seen||null,intrip_seen:b.intrip_seen||null,done_seen:b.done_seen||null,
+    access_key:b.access_key||null};
   try{localStorage.setItem(LS_KEY,JSON.stringify(o));}catch(_){}
   try{window.__vrActiveBookingId=b.id;}catch(_){}
 }
@@ -538,7 +551,11 @@ function apply(d){
     b.dropoff={lat:okNum(+d.dropoff_lat)?+d.dropoff_lat:b.dropoff.lat,lng:okNum(+d.dropoff_lng)?+d.dropoff_lng:b.dropoff.lng,address:d.dropoff_address,name:''};b.airline='';b.terminal='';b.airport_code='';S.tripRoute=null;ch=true;
   }
   var hasDrv=!!(d.driver_name||d.driver_phone||d.driver_id);
-  var p=phaseFrom(d);
+  var p=phaseFrom(d),was=S.phase,mine=false;
+  /* solo con prueba de que es SU viaje (POST …/status): se guardan aparte,
+     el GET de cada sondeo no los trae */
+  if(typeof d.pickup_pin==='string'&&d.pickup_pin&&d.pickup_pin!==S.pin){S.pin=d.pickup_pin;mine=true;}
+  if(typeof d.rider_note==='string'&&d.rider_note!==S.note){S.note=d.rider_note;mine=true;}
   if(p==='cxl'){
     if(S.userCancel)return;
     var why=(S.hadDriver||hasDrv)?'cancelled':'nodriver';
@@ -552,6 +569,7 @@ function apply(d){
   if(ch)save();
   if(p==='done'&&!S.hadDriver&&!hasDrv){end();forget();goHome();return;}
   setPhase(p);
+  if(mine&&p===was&&!S.sub)render();
   if(LIVE[p]){
     var la=Number(d.driver_lat),ln=Number(d.driver_lng);
     if(d.driver_lat!=null&&isFinite(la)&&isFinite(ln)&&(la!==0||ln!==0)){
@@ -592,7 +610,7 @@ function render(){
     h=headHtml(T('resTitle'),true)
       +'<div class="b2t-big">'+esc(whenLabel(b.scheduled_at))+'</div><div class="b2t-left" data-k="left"></div>';
     if(p==='assigned')h+='<div class="b2t-sec">'+esc(T('yourDriver'))+'</div>'+drvHtml(d)+'<div class="b2t-sub b2t-mt10">'+esc(T('assignedNote'))+'</div>';
-    h+='<div class="b2t-card b2t-mt16">'+tripRail()+'</div>'+carRowHtml();
+    h+='<div class="b2t-card b2t-mt16">'+tripRail()+'</div>'+carRowHtml()+noteRowHtml();
     if(p==='res')h+='<div class="b2t-searching"><span class="b2t-dot"></span><b>'+esc(T('searching'))+'</b></div>';
     h+=cxHtml();
     f='<button type="button" class="b2t-red" data-a="cancel">'+esc(T('cancelRes'))+'</button><a class="b2t-link" href="terms.html" target="_blank" rel="noopener">'+esc(T('policy'))+'</a>';
@@ -605,7 +623,7 @@ function render(){
   }else if(p==='enroute'){
     h='<span class="b2t-pill b2t-gold"><span class="b2t-dot"></span>'+esc(T('enroute'))+'</span>'
       +'<h1 class="b2t-mt10">'+esc(T('enrouteTitle',{n:firstName(d.driver_name)}))+'</h1><div class="b2t-sub" data-k="etaSub"></div>'
-      +'<div class="b2t-mt16">'+drvHtml(d)+'</div>'
+      +'<div class="b2t-mt16">'+drvHtml(d)+'</div>'+codeHtml()
       +'<div class="b2t-card b2t-mt16">'+tripRail()+'</div>';
     f=actsHtml(['msg','call','share','sup']);
   }else if(p==='arrived'){
@@ -614,7 +632,7 @@ function render(){
       +'<div class="b2t-card b2t-mt16 b2t-wait"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#1c1c24" stroke-width="6"/><circle class="b2t-wfg" data-k="wring" cx="32" cy="32" r="27" fill="none" stroke="#E8C547" stroke-width="6" stroke-dasharray="169.65" stroke-dashoffset="0" transform="rotate(-90 32 32)" stroke-linecap="round"/><text data-k="wtxt" x="32" y="37" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Inter,system-ui,sans-serif"></text></svg>'
       +'<div><b data-k="wtitle"></b><div class="b2t-sub" style="margin:2px 0 0" data-k="wsub"></div></div></div>'
       +'<div class="b2t-mt16">'+drvHtml(d)+'</div>'
-      +'<button type="button" class="b2t-ghost b2t-mt16" data-a="meet">'+esc(T('meet'))+'</button>';
+      +(S.pin?codeHtml():'<button type="button" class="b2t-ghost b2t-mt16" data-a="meet">'+esc(T('meet'))+'</button>');
     f=actsHtml(['msg','call','share','sup']);
   }else if(p==='trip'){
     h='<span class="b2t-pill b2t-gold">'+esc(T('intrip'))+'</span>'
@@ -994,9 +1012,19 @@ function schedulePoll(ms){
 function poll(){
   if(!S||S.ended)return;
   if(String(S.id).indexOf('TEMP-')===0){return;}
-  var g=S.gen;
-  api('/bookings/web/'+bid()+'/status').then(function(d){
+  var g=S.gen,path='/bookings/web/'+bid()+'/status';
+  /* con prueba (token del pasajero o la llave de la reserva) mientras falte el
+     código y siga antes de la recogida; si el servidor no lo da, se vuelve a
+     intentar cada 30 s, nunca en cada sondeo */
+  var asRider=hasProof()&&BEFORE_PICKUP[S.phase]&&!S.pin&&Date.now()-(S.pfAt||0)>=30000;
+  /* si el POST falla (un servidor sin esta ruta contesta 405) el mismo sondeo
+     sigue con el GET de siempre: el viaje nunca se queda sin actualizar */
+  var req=asRider?api(path,{method:'POST',body:proof()}).catch(function(e){
+    S.pfAt=Date.now();if(errStatus(e)===404)throw e;return api(path);
+  }):api(path);
+  req.then(function(d){
     if(!S||S.gen!==g||S.ended)return;
+    if(asRider)S.pfAt=Date.now();
     S.fails=0;if(d)apply(d);
     schedulePoll(cadence());
   }).catch(function(e){
@@ -1026,6 +1054,7 @@ function onClick(e){
   if(act==='share')return doShare();
   if(act==='sup')return openSupport();
   if(act==='meet')return meetDriver(a);
+  if(act==='note')return openNote();
   if(act==='stop'||act==='dest')return openChange(act);
 }
 function confirmBox(text,yes,no,danger){
@@ -1084,6 +1113,52 @@ function meetDriver(btn){
     .catch(function(){
       sendMsg(T('meetChat')).then(function(ok){toast(ok?T('meetSent'):T('meetFail'));if(!ok&&btn){btn.disabled=false;btn.textContent=T('meet');}});
     });
+}
+
+/* ── prueba de que es SU viaje: el token de la cuenta o la llave de la reserva ── */
+var BEFORE_PICKUP={res:1,assigned:1,search:1,enroute:1,arrived:1};
+function proof(){var o={},tk=userToken(),k=S&&S.b?S.b.access_key:null;if(tk)o.user_token=tk;if(k)o.access_key=String(k);return o;}
+function hasProof(){var o=proof();return !!(o.user_token||o.access_key);}
+
+/* ── código de recogida (dibujo aprobado: 4 casillas doradas) ── */
+function codeHtml(){
+  if(!S.pin)return '';
+  var cells=String(S.pin).split('').map(function(c){return '<i>'+esc(c)+'</i>';}).join('');
+  return '<div class="b2t-sec">'+esc(T('codeTitle'))+'</div><div class="b2t-code" role="text" aria-label="'+esc(T('codeTitle')+': '+String(S.pin).split('').join(' '))+'">'+cells+'</div>'
+    +'<div class="b2t-sub b2t-mt10">'+esc(T('codeSub'))+'</div>';
+}
+
+/* ── nota para el conductor: fila "Nota para el conductor · Editar" ── */
+function noteRowHtml(){
+  if(S.note===undefined)return '';   /* hasta que el servidor confirmó que es su viaje */
+  var n=S.note;
+  return '<button type="button" class="b2t-card b2t-note b2t-mt10" data-a="note"><span class="b2t-note__t"><small>'+esc(T('note'))+'</small>'
+    +'<b'+(n?'':' class="b2t-muted"')+'>'+esc(n||T('noteEmpty'))+'</b></span><span class="b2t-note__e">'+esc(n?T('noteEdit'):T('noteAdd'))+'</span></button>';
+}
+function openNote(){
+  S.sub='note';var st={busy:false};
+  var h=headHtml(T('note'),true)+'<div class="b2t-sub b2t-mt10">'+esc(T('noteSub'))+'</div>'
+    +'<textarea class="b2t-input b2t-ta b2t-mt14" data-k="nin" maxlength="60" rows="2" autocomplete="off" placeholder="'+esc(T('noteHint'))+'"></textarea>'
+    +'<div class="b2t-cnt" data-k="ncnt"></div>';
+  var f='<button type="button" class="b2t-btn" data-k="nok">'+esc(T('noteSave'))+'</button>';
+  mount(h,f,closeSub,'b2t-sub-note');
+  var inp=q('nin'),ok=q('nok');
+  inp.value=S.note||'';
+  var cnt=function(){setText('ncnt',inp.value.length+'/60');};
+  inp.addEventListener('input',cnt);cnt();
+  if(!isMob())setTimeout(function(){try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}catch(_){}},150);
+  ok.addEventListener('click',function(){
+    if(st.busy||!S)return;
+    var v=inp.value.replace(/\s+/g,' ').trim().slice(0,60),g=S.gen,body=proof();
+    body.note=v;st.busy=true;ok.disabled=true;
+    api('/bookings/web/'+bid()+'/rider-note',{method:'POST',body:body}).then(function(r){
+      if(!S||S.gen!==g)return;
+      S.note=r&&typeof r.note==='string'?r.note:v;toast(T('noteSaved'));closeSub();
+    }).catch(function(e){
+      if(!S||S.gen!==g)return;
+      st.busy=false;ok.disabled=false;toast(errStatus(e)===409?T('noteLate'):T('noteFail'));
+    });
+  });
 }
 
 /* ── soporte: hoja propia dentro del panel ── */

@@ -136,6 +136,21 @@
 .b2t-pay{margin-top:14px;min-height:120px}
 .b2t-err{color:#ff7a70;font-size:13px;min-height:18px;margin-top:8px}
 
+/* código de recogida: 4 casillas doradas (dibujo aprobado 2026-12-16) */
+.b2t-code{display:flex;gap:10px}
+.b2t-code i{font-style:normal;width:52px;height:58px;border-radius:12px;border:1.5px solid var(--g);background:rgba(232,197,71,.06);
+  display:grid;place-items:center;color:var(--g);font-size:26px;font-weight:800;letter-spacing:0;font-variant-numeric:tabular-nums}
+/* nota para el conductor: fila con "Editar" y su hoja */
+.b2t-note{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.b2t-note__t{flex:1;min-width:0}
+.b2t-note__t small{display:block;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute)}
+.b2t-note__t b{display:block;font-size:14.5px;font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b2t-note__t b.b2t-muted{color:var(--mute);font-weight:500}
+.b2t-note__e{flex:none;color:var(--g);font-weight:700;font-size:13.5px}
+.b2t-note:hover{border-color:rgba(232,197,71,.35)}
+.b2t-ta{display:block;width:100%;height:auto;min-height:76px;padding:12px 14px;line-height:1.4;resize:none}
+.b2t-cnt{text-align:right;font-size:12px;color:var(--mute);margin-top:6px}
+
 /* confirmación propia (nunca un confirm() del navegador) */
 .b2t-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .2s;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 .b2t-modal.b2t-show{opacity:1}
@@ -162,5 +177,6 @@
 .b2t--m .b2t-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px))}
 .b2t--m h1{font-size:22px}
 .b2t--m .b2t-plate{width:104px;height:54px}.b2t--m .b2t-plate b{font-size:18px}
+.b2t--m .b2t-code i{width:48px;height:54px;font-size:24px}
 @media (max-width:420px){.b2t-big{font-size:30px}.b2t-big.b2t-xl{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.b2t-in>*,.b2t-dot,.b2t-searching b{animation:none!important}.b2t-searching b{color:#fff;background:none}}

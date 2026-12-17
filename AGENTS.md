@@ -19,6 +19,8 @@
 
 ## 🧠 Mapa del repo
 
+> **2026-12-17: `/book` es la página NUEVA** (`book.html` / `en/book.html` = shell de 60 líneas + `assets/book2/{core,flow,trip,data,i18n}.js`; lee `?pickup=&pickupLat=&pickupLng=&dropoff=&dropoffLat=&dropoffLng=` de la portada en `prefillFromUrl()` de flow.js). La vieja de 12k líneas quedó como **`book-classic.html`** (respaldo, noindex) — el mapa por líneas de abajo es de ESA. `/book2` redirige a `/book`.
+
 - `index.html` (415 l) + `assets/home.js` (1,734 l) — landing, cotizador con Mapbox, prefill `?pickup=&dropoff=` → /book. WhatsApp FAB.
 - `book.html` (12,376 l) — **EL archivo central**: widget completo (mapa, cotización, pago Stripe, tracking vivo, chat, rating, propinas, schedule).
 - `auth.html` (2,058 l) — login/registro contra Railway directo: `/auth/web/social|check-exists|send-otp|verify-otp|login|complete-login|register|photo|me|trips|profile`. Guarda `vr_at` (token) y `vr_au` (user) en localStorage.

@@ -57,6 +57,8 @@ var IC={
   hourglass:sv('<path d="M7 3h10M7 21h10M8 3v3.5L12 11l4-4.5V3M8 21v-3.5L12 13l4 4.5V21"/>',22),
   snow:sv('<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',22),
   plug:sv('<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0V8zM12 17v4"/>',22),
+  leaf:sv('<path d="M5 19c0-8 5.5-13.5 15-14-.5 9.5-6 15-14 15"/><path d="M5 19c3-4.5 6.2-7.3 9.5-9"/>',22),
+  quiet:sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',22),
   shield:sv('<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/>',22),
   year:sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M8.5 15l2.2 2.2 4.6-4.4"/>',22),
   bolt:'<svg width="14" height="14" viewBox="0 0 24 24" fill="#E8C547" aria-hidden="true"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg>',
@@ -82,6 +84,10 @@ function isDriver(){var u=B2.user();return !!(u&&String(u.role||'').toLowerCase(
 function firstName(){var u=B2.user();if(!u)return '';var n=String(u.first_name||u.name||'').trim();return n.split(/\s+/)[0]||'';}
 function stateOk(st){return !st||SVC.indexOf(st)>=0;}
 function tierName(k){return t('tier_'+k);}
+/* el nombre ya escapado; Electric Pro lleva el rayo dorado al lado (como la app) */
+function tierNameHtml(k){return esc(tierName(k))+(k==='ELECTRIC_PRO'?'<span class="b2-bolt">'+IC.bolt+'</span>':'');}
+/* Electric Pro (quoted:true) solo si la cotización la trae */
+function shownTiers(){return TIERS.filter(function(x){return !x.quoted||!!qFor(x.key);});}
 function tierImg(k){return CFG.stat+'/tiers/'+(TIER[k]?TIER[k].img:'standard')+'.png';}
 
 /* ── el pin del destino: avión si es aeropuerto, barco si es puerto ── */
@@ -198,8 +204,8 @@ function qPromo(q){
   if(kind==='percent'&&pct>0)return {kind:'percent',originalCents:orig,off:off,label:'−'+Math.round(pct)+'%'};
   return null;
 }
-/* la tarjeta de $10 del inicio solo sale si el servidor ya lo dijo en una
-   cotización de ESTA cuenta (no hay otro endpoint web que lo diga) */
+/* lo que dijo la última cotización de ESTA cuenta sobre su promo de monto:
+   respaldo de la tarjeta del Inicio si /auth/web/promotions no responde */
 function promoKey(){var u=B2.user();return u&&u.id?'b2_promo_'+u.id:null;}
 function rememberPromo(){
   var k=promoKey();if(!k||!S.quote)return;
@@ -211,6 +217,34 @@ function knownPromo(){
   var k=promoKey();if(!k||!isMember())return null;
   try{var o=JSON.parse(lsGet(k)||'null');if(o&&o.off>0&&Date.now()-o.ts<30*864e5)return o;}catch(_){}
   return null;
+}
+/* La tarjeta de $10 del Inicio la decide el SERVIDOR para esta cuenta
+   (GET /auth/web/promotions = el /promotions/me?amounts=true de la app,
+   2026-12-16): sale solo si de verdad la tiene. Mientras responde no se
+   pinta nada (sin parpadeo); si la llamada falla queda lo que dijo la última
+   cotización (el respaldo de antes). Una vez por cuenta y por carga. */
+var _promo={uid:null,val:undefined,busy:false,failed:false};
+function loadPromo(){
+  var u=B2.user(),uid=u&&u.id!=null?String(u.id):null;
+  if(!isMember()||!uid){_promo={uid:null,val:undefined,busy:false,failed:false};return;}
+  if(_promo.uid===uid)return;
+  _promo={uid:uid,val:undefined,busy:true,failed:false};
+  B2.railway('/auth/web/promotions?lang='+encodeURIComponent(B2.lang)).then(function(d){
+    if(_promo.uid!==uid)return;
+    var best=null;
+    ((d&&d.promotions)||[]).forEach(function(p){
+      if(p&&p.kind==='amount'&&p.status==='active'&&Number(p.remaining_uses)>0&&Number(p.amount_cents)>0&&(!best||Number(p.amount_cents)>Number(best.amount_cents)))best=p;
+    });
+    _promo.busy=false;_promo.val=best?{off:Number(best.amount_cents)}:null;
+    var k=promoKey();if(k){if(best)lsSet(k,JSON.stringify({off:Number(best.amount_cents),ts:Date.now()}));else lsDel(k);}
+    if(S.step===1)rerender();
+  }).catch(function(){if(_promo.uid!==uid)return;_promo.busy=false;_promo.failed=true;if(S.step===1)rerender();});
+}
+function homePromo(){
+  var u=B2.user();if(!isMember()||!u||_promo.uid!==String(u.id))return null;
+  if(_promo.busy)return null;
+  if(_promo.failed)return knownPromo();
+  return _promo.val||null;
 }
 var _nearAt=0;
 function checkInstant(){
@@ -307,8 +341,9 @@ function rerender(){if(_render)_render();}
 /* ── paso 1: inicio ───────────────────────────────────────────────── */
 function renderHome(){
   S.step=1;_render=renderHome;closeConoce(true);
+  loadPromo();
   var name=firstName(),pk=S.pickup,dr=S.dropoff,p1=place2(pk),d1=place2(dr);
-  var promo=knownPromo();
+  var promo=homePromo();
   var rec=recents().filter(function(r){return !(dr&&Math.abs(r.lat-dr.lat)<1e-4&&Math.abs(r.lng-dr.lng)<1e-4);});
   var whenTxt=S.when?whenLabel(S.when):t('schedule');
   var h='<div class="b2-scroll">'+
@@ -729,7 +764,9 @@ function renderChoose(o){
   if(isDriver()){renderDriverBlock();return;}
   if(!isMember()){renderAuthGate();return;}
   var pk=place2(S.pickup),dr=place2(S.dropoff);
-  var others=TIERS.filter(function(x){return x.key!==S.tier;}),sel=TIER[S.tier];
+  /* una categoría que la cotización ya no trae vuelve a Standard */
+  if(TIER[S.tier]&&TIER[S.tier].quoted&&S.quote&&S.quote.key===quoteKey()&&!qFor(S.tier))S.tier='STANDARD';
+  var others=shownTiers().filter(function(x){return x.key!==S.tier;}),sel=TIER[S.tier];
   var note=S.route?(S.when?t('arriveNote',{t:B2.fmtTime(arriveMs(),zl().lat,zl().lng)})+' · ':'')+dur(S.route.seconds)+' · '+miles(S.route.meters):'';
   var mob=B2.isMobile();
   var h='<div class="b2-scroll">'+
@@ -742,13 +779,13 @@ function renderChoose(o){
     (mob?'':'<div class="b2-sec">'+esc(t('chooseCar'))+'</div>')+
     (S.quoteErr&&!S.quote?'<div class="b2-card b2-qerr"><b>'+esc(t('quoteErr'))+'</b><button type="button" class="b2-link" data-a="retry">'+esc(t('retry'))+'</button></div>':'')+
     '<div class="b2-big'+(sel.vip?' is-vip':'')+'" data-tier="'+sel.key+'">'+
-      '<div class="b2-big__top"><div><div class="b2-k">'+esc(sel.vip?t('exclusive'):t('selected'))+'</div><h3>'+esc(tierName(sel.key))+'</h3>'+
+      '<div class="b2-big__top"><div><div class="b2-k">'+esc(sel.vip?t('exclusive'):t('selected'))+'</div><h3>'+tierNameHtml(sel.key)+'</h3>'+
       '<div class="b2-s">'+esc(t('seats',{n:sel.seats})+(S.when&&S.route?' · '+t('arrives',{t:B2.fmtTime(arriveMs(),zl().lat,zl().lng)}):' · '+t('sub_'+sel.app)))+'</div></div>'+priceBlock(sel.key,true)+'</div>'+
       '<img src="'+tierImg(sel.key)+'" alt="" width="640" height="240" decoding="async">'+
       '<div class="b2-tags"><span class="b2-tag">'+esc(t('freeWaitTag',{n:sel.wait}))+'</span><button type="button" class="b2-tag b2-tag--link" data-a="details">'+esc(t('seeDetails'))+'</button></div>'+
     '</div>'+
     others.map(function(x){
-      return '<button type="button" class="b2-row" data-tier="'+x.key+'"><img src="'+tierImg(x.key)+'" alt="" width="640" height="240" loading="lazy" decoding="async"><span class="b2-row__t"><b>'+esc(tierName(x.key))+(x.vip?'<span class="b2-ex">'+esc(t('exclusive'))+'</span>':'')+'</b><span>'+esc(tierSub(x.key))+'</span></span>'+priceBlock(x.key,false)+'</button>';
+      return '<button type="button" class="b2-row" data-tier="'+x.key+'"><img src="'+tierImg(x.key)+'" alt="" width="640" height="240" loading="lazy" decoding="async"><span class="b2-row__t"><b>'+tierNameHtml(x.key)+(x.vip?'<span class="b2-ex">'+esc(t('exclusive'))+'</span>':'')+'</b><span>'+esc(tierSub(x.key))+'</span></span>'+priceBlock(x.key,false)+'</button>';
     }).join('')+
   '</div>'+
   '<div class="b2-foot">'+
@@ -819,6 +856,7 @@ function specs(x){
     case 'suburban':return [seats,[IC.bag,t('specLargeBags'),t('specCargo')],[IC.verified,t('specChauffeur'),t('specChauffeurSub')],wait];
     case 'suv_xl':return [seats,[IC.bag,t('specXlLuggage'),t('specCargo')],[IC.snow,t('specClimate'),t('specClimateSub')],wait];
     case 'camry':return [seats,[IC.snow,t('specClimate'),t('specClimateSub')],[IC.plug,t('specCharger'),t('specChargerSub')],wait];
+    case 'electric_pro':return [seats,[IC.leaf,t('specZero'),t('specAllElectric')],[IC.quiet,t('specQuiet'),t('specQuietSub')],wait];
     default:return [seats,[IC.year,t('specYear'),t('specModelYear')],[IC.shield,t('specCleanSafe'),t('specEfficient')],wait];
   }
 }
@@ -1284,10 +1322,13 @@ function onBooked(data,d){
   var rec={id:data.booking_id,ts:Date.now(),scheduled_at:S.when?new Date(S.when).toISOString():null,
     pickup:d.metadata.pickup,dropoff:d.metadata.dropoff,vehicle:S.tier,tier:TIER[S.tier]?TIER[S.tier].tier:'',
     dist_mi:S.route?Math.round(S.route.meters/1609.344*10)/10:null,dur_min:S.route?Math.ceil(S.route.seconds/60):null,
-    pickup_lat:S.pickup.lat,pickup_lng:S.pickup.lng,dropoff_lat:S.dropoff.lat,dropoff_lng:S.dropoff.lng};
+    pickup_lat:S.pickup.lat,pickup_lng:S.pickup.lng,dropoff_lat:S.dropoff.lat,dropoff_lng:S.dropoff.lng,
+    /* la llave de ESTA reserva (servidor 2026-12-16): con ella trip.js lee el
+       código de recogida y cambia la nota; solo vive en este navegador */
+    access_key:data.access_key||null};
   /* mismo formato que book.html: la página vieja también lo reabre */
   lsSet('vr_active_booking',JSON.stringify(rec));
-  if(hadPromo)lsDel(promoKey()||'_');
+  if(hadPromo){lsDel(promoKey()||'_');_promo={uid:null,val:undefined,busy:false,failed:false};}
   addRecent(S.pickup);addRecent(S.dropoff);
   S.quote=null;  /* la cotización usada queda consumida */
   /* correo de confirmación de reserva (book.html _vrSendSchedConfirm: solo si
@@ -1460,12 +1501,34 @@ function boot(){
   var resumed=false;
   try{resumed=!!(window.B2Trip&&typeof B2Trip.resume==='function'&&B2Trip.resume());}catch(e){console.warn('[B2] B2Trip.resume',e);}
   if(resumed){S.step=9;_render=null;_resumed=true;}
+  else if(prefillFromUrl()){}
   else if(restoreFlow())toCars();
   else renderHome();
   locate();
   if(!resumed)serverActive();
 }
 var _booted=false;
+/* La portada cotiza y abre /book?pickup=…&pickupLat=…&dropoff=…&dropoffLat=…
+   (home.js goToBooking): se llega directo a elegir carro con esas direcciones,
+   como en la página vieja. Gana sobre un flujo guardado (es lo que el pasajero
+   acaba de pedir) y se limpia de la barra para que recargar no lo repita. */
+function prefillFromUrl(){
+  try{
+    var q=new URLSearchParams(location.search);
+    if(!q.get('pickupLat')||!q.get('dropoffLat'))return false;
+    var pl=+q.get('pickupLat'),pg=+q.get('pickupLng'),dl=+q.get('dropoffLat'),dg=+q.get('dropoffLng');
+    if(![pl,pg,dl,dg].every(isFinite))return false;
+    var mk=function(label,lat,lng){label=String(label||'');var parts=label.split(',');
+      return {lat:lat,lng:lng,address:label,name:parts[0].trim(),sub:parts.slice(1).join(',').trim(),state:stateOfText(label)};};
+    var p=mk(q.get('pickup'),pl,pg),d=mk(q.get('dropoff'),dl,dg);
+    history.replaceState(null,'',location.pathname+location.hash);
+    if(p.state&&!stateOk(p.state)){renderBlocked(p.state);return true;}
+    var a=airportNear(p.lat,p.lng,4);p.airport=a?a.code:null;
+    S.pickup=p;S.route=null;S.quote=null;rezoneWhen();addRecent(p);
+    pickPlace('dropoff',d);
+    return true;
+  }catch(e){console.warn('[B2] prefill',e);return false;}
+}
 paintHeader();
 if(window.B2Trip)boot();
 else{
