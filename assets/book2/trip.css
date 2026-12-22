@@ -195,5 +195,9 @@
   .b2-panel.b2t-sheet.b2t-s-peek .b2t-scroll{overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
   .b2-panel.b2t-sheet.b2t-s-peek:not([data-ph="enroute"]):not([data-ph="arrived"]):not([data-ph="trip"]) .b2t-foot{display:none}
   .b2-panel.b2t-sheet:before{width:44px}
+  /* abierta: queda una franja de mapa con la ruta completa */
+  .b2-panel.b2t-sheet.b2t-s-open{max-height:calc(100% - 168px)}
+  .b2t-tight .b2-pin__lbl{display:none}
+  .b2t-tight .b2-pin__img{transform:scale(.6);transition:transform .3s ease}
 }
 @media (prefers-reduced-motion:reduce){.b2-panel.b2t-sheet{transition:none}}

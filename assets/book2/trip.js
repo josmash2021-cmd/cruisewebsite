@@ -688,6 +688,11 @@ function sheetApply(){
   if(!isMob()){sheetOff(h);return;}
   h.classList.add('b2t-sheet');
   h.classList.toggle('b2t-s-peek',!sheetOpen());
+  /* abierta por el pasajero: deja una franja de mapa arriba y ahí va la ruta
+     completa, con los pines chicos y sin letreros */
+  var band=sheetOpen()&&!S.sub&&S.phase!=='done'&&S.phase!=='cxl';
+  h.classList.toggle('b2t-s-open',band);
+  try{document.documentElement.classList.toggle('b2t-tight',band);}catch(_){}
   h.setAttribute('data-ph',S.phase||'');
   clearTimeout(S.sheetT);
   S.sheetT=setTimeout(function(){if(!S||S.ended)return;if(LIVE[S.phase])wake();else if(!S.sub)fitStatic();},380);
@@ -696,7 +701,7 @@ function sheetSet(open){
   if(!S||!isMob()||S.sub||S.phase==='done'||S.phase==='cxl')return;
   open=!!open;if(!!S.sheet===open)return;S.sheet=open?1:0;sheetApply();
 }
-function sheetOff(h){try{if(h&&h.classList){h.classList.remove('b2t-sheet','b2t-s-peek');h.removeAttribute('data-ph');}}catch(_){}}
+function sheetOff(h){try{document.documentElement.classList.remove('b2t-tight');if(h&&h.classList){h.classList.remove('b2t-sheet','b2t-s-peek','b2t-s-open');h.removeAttribute('data-ph');}}catch(_){}}
 function sheetWire(){
   var h=S&&S.host;if(!h||h.__b2tSheet||!h.addEventListener)return;h.__b2tSheet=true;
   var y0=null,sc0=0;
@@ -888,7 +893,15 @@ function camPad(){
     if(pb&&pb.width>0&&pb.height>0){
       var ix=Math.min(r.right,pb.right)-Math.max(r.left,pb.left),iy=Math.min(r.bottom,pb.bottom)-Math.max(r.top,pb.top);
       if(ix>0&&iy>0){
-        if(pb.top>r.top+r.height*0.25)pad.bottom+=Math.min(r.height*0.7,r.bottom-pb.top);
+        if(mob){
+          /* teléfono: la hoja siempre tapa de su borde de arriba hacia abajo. Con la
+             hoja abierta queda una franja corta de mapa: la ruta COMPLETA se encuadra
+             ahí, con márgenes chicos (dueño 2026-12-22) */
+          var band=pb.top-r.top;
+          pad.bottom+=Math.max(0,r.bottom-pb.top);
+          if(band<300){pad.top=Math.max(26,Math.min(pad.top,band*0.3));pad.bottom=Math.max(0,r.bottom-pb.top)+14;pad.left=pad.right=70;}
+        }
+        else if(pb.top>r.top+r.height*0.25)pad.bottom+=Math.min(r.height*0.7,r.bottom-pb.top);
         else if(pb.left<=r.left+4&&pb.right<r.left+r.width*0.6)pad.left+=Math.min(r.width*0.6,pb.right-r.left);
         else if(pb.right>=r.right-4&&pb.left>r.left+r.width*0.4)pad.right+=Math.min(r.width*0.6,r.right-pb.left);
       }
