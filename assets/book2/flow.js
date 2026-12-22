@@ -37,6 +37,13 @@ var IC={
   plane:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 15.5v-2l-8.5-5.2V3.6a1.4 1.4 0 0 0-2.8 0v4.7L1.7 13.5v2l8.5-2.6v5.4l-2.3 1.7v1.6l3.7-1.1 3.7 1.1v-1.6l-2.3-1.7v-5.4l8.5 2.6z"/></svg>',
   ship:sv('<path d="M3 15l2 5h14l2-5H3z"/><path d="M6 15V9h12v6M9 9V5h6v4"/>',18),
   user:sv('<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4"/>',24),
+  idc:sv('<rect x="3" y="5.5" width="18" height="13" rx="2.4"/><circle cx="8.6" cy="11" r="2.1"/><path d="M5.8 15.6c.5-1.4 1.5-2 2.8-2s2.3.6 2.8 2M14 10h4.2M14 13.2h4.2"/>',24),
+  pass:sv('<rect x="5" y="3" width="14" height="18" rx="2.2"/><circle cx="12" cy="10.2" r="3.1"/><path d="M9 16.6h6"/>',24),
+  face:sv('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10.6" r="2.7"/><path d="M7.6 17c.8-2 2.4-3 4.4-3s3.6 1 4.4 3"/>',24),
+  lock:sv('<rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>',16),
+  cam:sv('<path d="M4 8.5h3l1.6-2.3h6.8L17 8.5h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5z"/><circle cx="12" cy="13.6" r="3.4"/>',20),
+  up:sv('<path d="M12 15.5V5M7.8 9.2L12 5l4.2 4.2M5 19h14"/>',20),
+  idok:sv('<path d="M12 3l7.5 2.8v5.6c0 4.6-3 8-7.5 9.6-4.5-1.6-7.5-5-7.5-9.6V5.8L12 3z"/><path d="M8.6 12.2l2.4 2.4 4.6-4.9"/>',24),
   gift:sv('<rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5"/><path d="M12 9c-1.7-3.8-6.2-4-6.2-1.4C5.8 9 8.6 9 12 9zm0 0c1.7-3.8 6.2-4 6.2-1.4 0 1.4-2.8 1.4-6.2 1.4z"/>',24),
   pin:sv('<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
   shop:sv('<path d="M4 9.5L5.5 4h13L20 9.5M4 9.5h16M4 9.5V20h16V9.5M9.5 20v-5h5v5"/>'),
@@ -775,6 +782,7 @@ function renderChoose(o){
   S.step=4;_render=function(){renderChoose({instant:true});};
   if(isDriver()){renderDriverBlock();return;}
   if(!isMember()){renderAuthGate();return;}
+  if(vfGate(function(){renderChoose({instant:true});}))return;
   var pk=place2(S.pickup),dr=place2(S.dropoff);
   /* una categoría que la cotización ya no trae vuelve a Standard */
   if(TIER[S.tier]&&TIER[S.tier].quoted&&S.quote&&S.quote.key===quoteKey()&&!qFor(S.tier))S.tier='STANDARD';
@@ -844,6 +852,162 @@ function renderAuthGate(){
   /* la ruta se ve igual: solo los precios piden cuenta (como book.html) */
   var hadR=!!S.route;
   getRoute().then(function(){if(S.step===4)showRoute({animate:!hadR});}).catch(function(){});
+}
+/* ═══ verificación de identidad (dueño 2026-12-22: "pida verificación en la
+   web también como en la app") ═══════════════════════════════════════════
+   Después de iniciar sesión y antes de los precios, quien no esté verificado
+   pasa por los mismos pasos y textos de la app
+   (identity_verification_screen.dart): aviso → documento → pautas y foto →
+   selfie → revisión → listo. Decide el SERVIDOR (GET /auth/web/verification);
+   las fotos van a POST /auth/web/verification y /bookings/web/create rechaza
+   a quien no esté verificado, así que este paso no se puede saltar. */
+var VF={known:false,need:false,status:'none',reason:'',doc:null,shots:{},seq:[],i:0,view:'',after:null,timer:0};
+function vfReset(){VF.doc=null;VF.shots={};VF.seq=[];VF.i=0;VF.view='';clearTimeout(VF.timer);VF.timer=0;}
+function vfTake(d){
+  VF.known=true;VF.need=!!(d&&d.needs_verification);
+  VF.status=String((d&&d.verification_status)||'none').toLowerCase();VF.reason=(d&&d.verification_reason)||'';
+}
+/* true = la verificación se queda con la pantalla; `again` repinta el paso que la pidió */
+function vfGate(again){
+  if(VF.known&&!VF.need)return false;
+  VF.after=again;
+  /* la ruta se ve en el mapa igual que en el aviso de iniciar sesión */
+  var hadR=!!S.route;
+  getRoute().then(function(){if(S.step===4&&VF.view)showRoute({animate:!hadR});}).catch(function(){});
+  if(VF.known){vfRoute();return true;}
+  vfBusy(t('vfChecking'),'');
+  B2.railway('/auth/web/verification').then(function(d){
+    vfTake(d);
+    if(VF.need)vfRoute();else{VF.view='';again();}
+  }).catch(function(e){
+    /* sin respuesta no se bloquea a ciegas: sigue, y el servidor es quien rechaza la reserva */
+    if(e&&(e.status===401||e.status===403)){VF.view='';renderAuthGate();return;}
+    VF.known=true;VF.need=false;VF.view='';again();
+  });
+  return true;
+}
+function vfRoute(){if(VF.status==='pending')vfPending();else if(VF.status==='rejected')vfRejected();else vfIntro();}
+function vfLeave(){vfReset();renderHome();}
+function vfView(name,title,body,foot,back){
+  VF.view=name;
+  var h='<div class="b2-scroll">'+head(title,true)+body+'</div>'+(foot?'<div class="b2-foot">'+foot+'</div>':'');
+  return B2._setView(h,{full:B2.isMobile(),back:back||vfLeave});
+}
+function vfBare(ic,cls){return '<span class="b2-empty__ic b2-empty__ic--bare'+(cls?' '+cls:'')+'">'+ic+'</span>';}
+function vfBusy(title,sub){
+  vfView('busy',t('vfHead'),'<div class="b2-empty b2v-mid"><span class="b2v-spin"></span><b>'+esc(title)+'</b>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>',
+    '<button type="button" class="b2-btn" disabled>'+esc(t('vfVerifying'))+'</button>');
+}
+function vfIntro(){
+  vfReset();
+  function row(ic,a,b){return '<div class="b2v-step"><span class="b2v-ic">'+ic+'</span><div><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div></div>';}
+  var v=vfView('intro',t('vfHead'),
+    '<div class="b2-empty b2v-top">'+vfBare(IC.idok)+'<b>'+esc(t('vfTitle'))+'</b><p>'+esc(t('vfSub'))+'</p></div>'+
+    '<div class="b2v-steps">'+row(IC.idc,t('vfStepId'),t('vfStepIdSub'))+row(IC.face,t('vfStepSelfie'),t('vfStepSelfieSub'))+row(IC.clock,t('vfStepReview'),t('vfStepReviewSub'))+'</div>'+
+    '<p class="b2v-lock">'+IC.lock+esc(t('vfSecure'))+'</p>',
+    '<button type="button" class="b2-btn" data-a="go">'+esc(t('vfStart'))+'</button>');
+  $('[data-a="go"]',v).addEventListener('click',vfDocs);
+}
+function vfDocs(){
+  function opt(k,ic,a,b){return '<button type="button" class="b2v-opt" data-doc="'+k+'"><span class="b2v-ic">'+ic+'</span><div><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div>'+IC.chev+'</button>';}
+  var v=vfView('docs',t('vfHead'),
+    '<h2 class="b2v-h">'+esc(t('vfChoose'))+'</h2>'+opt('license',IC.idc,t('vfLicense'),t('vfFrontBack'))+opt('id_card',IC.idc,t('vfGovId'),t('vfFrontOnly'))+opt('passport',IC.pass,t('vfPassport'),t('vfFrontOnly')),
+    '<p class="b2v-note">'+esc(t('vfNameNote'))+'</p>',vfIntro);
+  [].forEach.call(v.querySelectorAll('[data-doc]'),function(b){b.addEventListener('click',function(){
+    VF.doc=b.getAttribute('data-doc');VF.shots={};VF.i=0;
+    VF.seq=VF.doc==='license'?['license_front','license_back','selfie_photo']:['id_photo','selfie_photo'];
+    vfShot();
+  });});
+}
+function vfDots(){var h='<div class="b2v-dots">';for(var k=0;k<VF.seq.length;k++)h+='<i'+(k<=VF.i?' class="on"':'')+'></i>';return h+'</div>';}
+function vfImgBase(){var s=document.querySelector('script[src*="book2/flow.js"]');return (s?s.src.replace(/flow\.js.*$/,''):'assets/book2/')+'verify/';}
+/* una foto del teléfono pesa varios MB: se reduce a 1600 px antes de enviarla */
+function vfRead(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      try{
+        var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        var d=c.toDataURL('image/jpeg',.86);URL.revokeObjectURL(url);res({url:d,b64:d.slice(d.indexOf(',')+1)});
+      }catch(e){URL.revokeObjectURL(url);rej(e);}
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('image'));};
+    im.src=url;
+  });
+}
+function vfShot(){
+  var field=VF.seq[VF.i],selfie=field==='selfie_photo',title,body;
+  function back(){if(VF.i>0){VF.i--;vfShot();}else vfDocs();}
+  if(selfie){
+    title=t('vfSelfieHead');
+    body='<div class="b2v-cam"><div class="b2v-oval"></div><p>'+esc(t('vfSelfieHint'))+'</p></div>'+vfDots();
+  }else{
+    var kind=VF.doc==='license'?'License':VF.doc==='passport'?'Passport':'GovId';
+    title=VF.doc==='license'?t(field==='license_back'?'vfLicenseBack':'vfLicenseFront'):t(VF.doc==='passport'?'vfPassport':'vfGovId');
+    var img='';
+    if(VF.doc==='license'){
+      var fl=/,\s*FL\b|Florida/i.test(String((S.pickup&&S.pickup.address)||''));
+      img='<img class="b2v-photo" src="'+esc(vfImgBase()+(field==='license_back'?'license_back':(fl?'license_fl':'license_al'))+'.jpg?v=20261222a')+'" alt="">';
+    }else img='<div class="b2v-cam b2v-cam--sm"><div class="b2v-idbox"><i></i><span></span><span></span><span class="s"></span></div></div>';
+    body=img+'<h2 class="b2v-h b2v-h2">'+esc(t('vfRules'+kind))+'</h2><ul class="b2v-rules"><li>'+esc(t('vfRule'+kind+'Valid'))+'</li><li>'+esc(t('vfRule'+kind+'Physical'))+'</li><li>'+esc(t('vfRule'+kind+'Corners'))+'</li></ul>'+vfDots();
+  }
+  var foot='<label class="b2-btn b2v-pick">'+IC.cam+'<span>'+esc(t(selfie?'vfTakeSelfie':'vfTakePhoto'))+'</span><input type="file" accept="image/*" capture="'+(selfie?'user':'environment')+'" data-pick></label>'+
+    '<label class="b2v-ghost b2v-pick">'+IC.up+'<span>'+esc(t('vfUpload'))+'</span><input type="file" accept="image/*" data-pick></label>';
+  var v=vfView('shot',title,body,foot,back);
+  [].forEach.call(v.querySelectorAll('[data-pick]'),function(inp){inp.addEventListener('change',function(){
+    var file=inp.files&&inp.files[0];if(!file)return;
+    vfRead(file).then(function(p){vfPreview(field,p);}).catch(function(){inp.value='';B2.toast(t('vfPhotoErr'),'err');});
+  });});
+}
+function vfPreview(field,p){
+  var v=vfView('preview',t('vfCheckPhoto'),'<img class="b2v-prev" src="'+p.url+'" alt="">'+vfDots(),
+    '<button type="button" class="b2-btn" data-a="use">'+esc(t('vfUsePhoto'))+'</button><button type="button" class="b2v-ghost" data-a="redo">'+esc(t('vfRetake'))+'</button>',vfShot);
+  $('[data-a="redo"]',v).addEventListener('click',vfShot);
+  $('[data-a="use"]',v).addEventListener('click',function(){
+    VF.shots[field]=p.b64;
+    if(VF.i<VF.seq.length-1){VF.i++;vfShot();}else vfSend();
+  });
+}
+function vfSend(){
+  vfBusy(t('vfSending'),t('vfEncrypting'));
+  var body={id_document_type:VF.doc};for(var k in VF.shots)body[k]=VF.shots[k];
+  B2.railway('/auth/web/verification',{method:'POST',body:body}).then(function(d){
+    VF.shots={};vfTake(d);
+    if(!VF.need)vfDone();else vfPending();
+  }).catch(function(e){
+    VF.i=VF.seq.length-1;B2.toast((e&&e.status===413)?t('vfTooBig'):t('vfSendErr'),'err');vfShot();
+  });
+}
+/* mientras la pantalla de revisión esté a la vista: cada 3 s al principio, luego cada 8 s */
+function vfPending(){
+  var n=0;
+  vfBusy(t('vfStepReview'),t('vfReviewing'));VF.view='pending';
+  (function tick(){
+    clearTimeout(VF.timer);
+    VF.timer=setTimeout(function(){
+      if(VF.view!=='pending')return;
+      B2.railway('/auth/web/verification').then(function(d){
+        if(VF.view!=='pending')return;
+        vfTake(d);
+        if(!VF.need)vfDone();else if(VF.status==='rejected')vfRejected();else tick();
+      }).catch(function(){if(VF.view==='pending')tick();});
+    },(n++<12)?3000:8000);
+  })();
+}
+function vfDone(){
+  clearTimeout(VF.timer);VF.known=true;VF.need=false;
+  var u=B2.user()||{},name=String(u.first_name||'').trim();
+  var v=vfView('done',t('vfHead'),'<div class="b2-empty b2v-mid">'+vfBare(IC.check,'b2v-ok')+'<b>'+esc(t('vfDoneTitle'))+'</b><p>'+esc(name?t('vfDoneSubName',{n:name}):t('vfDoneSub'))+'</p><p class="b2v-sm">'+esc(t('vfDoneOnce'))+'</p></div>',
+    '<button type="button" class="b2-btn" data-a="go">'+esc(t('vfDoneBtn'))+'</button>');
+  $('[data-a="go"]',v).addEventListener('click',function(){var a=VF.after;vfReset();if(a)a();else renderHome();});
+}
+function vfRejected(){
+  clearTimeout(VF.timer);
+  var v=vfView('rejected',t('vfHead'),'<div class="b2-empty b2-empty--err b2v-mid">'+vfBare(IC.x)+'<b>'+esc(t('vfRejTitle'))+'</b><p>'+esc(t('vfRejSub'))+'</p></div>',
+    '<button type="button" class="b2-btn" data-a="again">'+esc(t('vfRetry'))+'</button><a class="b2v-ghost" href="'+esc(href('contact'))+'">'+esc(t('vfSupport'))+'</a>');
+  $('[data-a="again"]',v).addEventListener('click',function(){VF.status='none';vfDocs();});
 }
 function renderDriverBlock(){
   var h='<div class="b2-scroll">'+head(t('bookTitle'),true)+
@@ -1220,6 +1384,7 @@ function reserve(){
   if(S.busy)return;
   if(isDriver()){renderDriverBlock();return;}
   if(!isMember()){renderAuthGate();return;}
+  if(vfGate(function(){renderChoose({instant:true});}))return;
   var d=rideData();
   /* antes de CUALQUIER retención: con "solo reservas" no hay viaje para
      ahora, y una reserva lleva ≥40 min (book.html ~L9904) */
@@ -1322,6 +1487,7 @@ function createBooking(piId){
     onBooked(data,d);
   }).catch(function(e){
     S.busy=false;setBusy(false);
+    if(e&&e.message==='verification_required'){VF.known=false;vfGate(function(){renderChoose({instant:true});});return;}
     var hadPay=!!piId||(S.pay&&S.pay.type!=='test'&&S.pay.type!=='free');
     if(hadPay)renderBookErr({message:e&&e.message,status:(e&&e.status)||0,pi:piId});
     else B2.toast((e&&e.message)||t('bookErr'),'err');

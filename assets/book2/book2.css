@@ -246,6 +246,36 @@ input.b2-cf-in,select.b2-cf-in{padding:0 12px}
 .b2-empty--err .b2-empty__ic{color:#E88547;border-color:rgba(232,120,71,.4);background:rgba(232,120,71,.1)}
 .b2-empty--err .b2-empty__ic.b2-empty__ic--bare{border:0;background:none}
 .b2-ref{margin-top:16px;padding:10px 14px;background:rgba(232,120,71,.08);border:1px solid rgba(232,120,71,.22);border-radius:10px;word-break:break-all}
+/* ── verificación de identidad (mismos pasos de la app; íconos sueltos) ── */
+.b2v-top{padding-top:14px}.b2v-mid{padding-top:120px}.b2-panel.is-full .b2v-mid{padding-top:22vh}
+.b2v-steps{margin:22px 0 0;display:grid;gap:10px}
+.b2v-step,.b2v-opt{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;width:100%;text-align:left}
+.b2v-opt{margin:0 0 10px;color:#fff}.b2v-opt:hover{background:#101016}.b2v-opt>svg:last-child{margin-left:auto;color:#6b6b76}
+.b2v-ic{width:30px;height:30px;display:grid;place-items:center;color:var(--gold);flex:none}.b2v-ic svg{width:27px;height:27px}
+.b2v-step b,.b2v-opt b{display:block;font-size:15px;font-weight:600}.b2v-step div span,.b2v-opt div span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.b2v-lock{display:flex;gap:8px;align-items:center;justify-content:center;color:#8f8f9a;font-size:12px;margin:18px 0 0;text-align:center}.b2v-lock svg{color:var(--gold)}
+.b2v-h{font-size:19px;font-weight:700;margin:18px 0 16px;line-height:1.3}.b2v-h2{font-size:18px;margin:16px 0 12px}
+.b2v-note{margin:0;text-align:center;color:#8f8f9a;font-size:12.5px;line-height:1.5}
+.b2v-ghost{height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.14);color:#e9e9ef;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;text-decoration:none;cursor:pointer}
+.b2v-pick{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;overflow:hidden}
+.b2v-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.b2v-photo{display:block;width:calc(100% + 48px);max-width:none;margin:12px -24px 0;height:210px;object-fit:cover}
+.b2v-prev{display:block;width:100%;max-height:52vh;object-fit:contain;margin:14px 0 0;border-radius:16px;background:#000;border:1px solid var(--line)}
+.b2v-rules{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.b2v-rules li{position:relative;padding-left:26px;font-size:14px;line-height:1.45;color:#d4d4dc}
+.b2v-rules li:before{content:'';position:absolute;left:4px;top:5px;width:10px;height:6px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+.b2v-cam{margin:16px 0 0;border-radius:20px;background:radial-gradient(120% 90% at 50% 30%,#1b1d27,#0a0a0f 70%);border:1px solid var(--line);height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0 22px}
+.b2v-cam--sm{height:210px}
+.b2v-cam p{margin:0;text-align:center;color:#c9c9d2;font-size:13.5px;line-height:1.5}
+.b2v-idbox{width:250px;height:158px;border-radius:14px;border:2px dashed rgba(232,197,71,.8);position:relative;background:rgba(232,197,71,.04)}
+.b2v-idbox i{position:absolute;left:18px;top:26px;width:62px;height:78px;border-radius:8px;background:rgba(255,255,255,.1)}
+.b2v-idbox span{position:absolute;left:96px;right:20px;height:9px;border-radius:5px;background:rgba(255,255,255,.12);top:34px}.b2v-idbox span+span{top:56px;right:54px}.b2v-idbox span.s{top:120px;left:18px;right:90px;height:7px}
+.b2v-oval{width:170px;height:220px;border-radius:50%;border:2px dashed rgba(232,197,71,.8);background:rgba(232,197,71,.04)}
+.b2v-dots{display:flex;gap:7px;justify-content:center;margin:16px 0 0}.b2v-dots i{width:26px;height:4px;border-radius:3px;background:#24242c}.b2v-dots i.on{background:var(--gold)}
+.b2v-spin{width:60px;height:60px;border-radius:50%;border:3px solid rgba(232,197,71,.18);border-top-color:var(--gold);display:block;margin:0 auto 16px;animation:b2vs 1s linear infinite}@keyframes b2vs{to{transform:rotate(360deg)}}
+.b2v-sm{font-size:12.5px!important;color:#8f8f9a!important}
+.b2v-ok{color:#5FD38A!important}
+@media (max-width:768px){.b2v-photo{width:calc(100% + 32px);margin:8px -16px 0;height:190px}}
 .b2-ref small{display:block;font-size:11px;color:#E88547;margin-bottom:4px}.b2-ref code{font-size:12px}
 
 /* ── mapa: pines, "Tú", rótulos, controles ────────────────────────── */
