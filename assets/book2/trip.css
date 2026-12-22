@@ -169,7 +169,7 @@
 .b2t-car .b2t-carr{width:56px;height:56px;will-change:transform}
 .b2t-car svg{display:block;overflow:visible}
 .b2t-carr{position:relative}
-.b2t-carimg{position:absolute;left:50%;top:50%;height:62px;width:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px rgba(232,197,71,.45)) drop-shadow(0 3px 5px rgba(0,0,0,.6));user-select:none}
+.b2t-carimg{position:absolute;left:50%;top:50%;height:48px;width:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px rgba(232,197,71,.45)) drop-shadow(0 3px 5px rgba(0,0,0,.6));user-select:none}
 .b2t-car.b2t-hide{opacity:0}
 .b2t-mchip{position:absolute;left:50%;top:18px;transform:translate(-50%,-6px);z-index:6;opacity:0;pointer-events:none;
   background:rgba(22,22,28,.88);border:1px solid rgba(255,255,255,.08);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.45);

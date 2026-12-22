@@ -696,12 +696,16 @@ function sheetApply(){
   h.classList.toggle('b2t-s-peek',!sheetOpen());
   /* abierta por el pasajero: deja una franja de mapa arriba y ahí va la ruta
      completa, con los pines chicos y sin letreros */
-  var band=sheetOpen()&&!S.sub&&S.phase!=='done'&&S.phase!=='cxl';
+  /* (dueño 2026-12-22: "cuando se abra el sheet debe verse la ruta completa
+     igual"): también en recibo, Waybill, soporte y al terminar. Las páginas
+     donde se escribe o se elige en el mapa usan toda la pantalla. */
+  var wide=S.sub==='chat'||S.sub==='note'||S.sub==='rc'||S.sub==='tip';
+  var band=sheetOpen()&&!wide&&S.phase!=='cxl';
   h.classList.toggle('b2t-s-open',band);
   try{document.documentElement.classList.toggle('b2t-tight',band);}catch(_){}
   h.setAttribute('data-ph',S.phase||'');
   clearTimeout(S.sheetT);
-  S.sheetT=setTimeout(function(){if(!S||S.ended)return;if(LIVE[S.phase])wake();else if(!S.sub&&!(S.introUntil&&Date.now()<S.introUntil))fitStatic();},380);
+  S.sheetT=setTimeout(function(){if(!S||S.ended)return;if(LIVE[S.phase])wake();else if(!wide&&S.phase!=='cxl'&&!(S.introUntil&&Date.now()<S.introUntil))fitStatic();},380);
 }
 function sheetSet(open){
   if(!S||!isMob()||S.sub||S.phase==='done'||S.phase==='cxl')return;
@@ -899,16 +903,17 @@ function noMotion(){try{return !!(window.matchMedia&&window.matchMedia('(prefers
    dibuja y la vista se endereza. Una vez por viaje abierto. Antes los pines
    salían solos y la línea aparecía después, cuando llegaba la ruta. */
 function introStatic(){
-  var g=S.gen;S.introBusy=true;S.introUntil=Date.now()+3400;
+  /* en el teléfono la hoja tarda un momento en tomar su alto: el encuadre se
+     mide después, si no la recogida quedaba debajo de la hoja */
+  var g=S.gen,wait=isMob()?440:0;S.introBusy=true;S.introUntil=Date.now()+wait+3500;
   try{B2.clearRoute('b2t-trip');}catch(_){}
-  pins(true,true);
-  fitStatic(2200,32);
-  setTimeout(function(){if(!S||S.gen!==g)return;S.introBusy=false;if(!LIVE[S.phase]&&S.phase!=='done')drawTrip('gold');},550);
+  setTimeout(function(){if(!S||S.gen!==g)return;pins(true,true);fitStatic(2200,32);},wait);
+  setTimeout(function(){if(!S||S.gen!==g)return;S.introBusy=false;if(!LIVE[S.phase]&&S.phase!=='done')drawTrip('gold');},wait+550);
   setTimeout(function(){
     if(!S||S.gen!==g||!S.map||LIVE[S.phase])return;
     if(S.userAt&&Date.now()-S.userAt<4000)return;
-    try{S.map.easeTo({pitch:0,duration:900,essential:true});}catch(_){}
-  },2450);
+    fitStatic(900,0);   /* se endereza y queda el encuadre exacto, con la ruta completa */
+  },wait+2450);
 }
 function fitStatic(dur,pitch){
   var m=S.map;if(!m)return;var pts=[];
@@ -932,9 +937,12 @@ function camPad(){
           /* teléfono: la hoja siempre tapa de su borde de arriba hacia abajo. Con la
              hoja abierta queda una franja corta de mapa: la ruta COMPLETA se encuadra
              ahí, con márgenes chicos (dueño 2026-12-22) */
-          var band=pb.top-r.top;
-          pad.bottom+=Math.max(0,r.bottom-pb.top);
-          if(band<300){pad.top=Math.max(26,Math.min(pad.top,band*0.3));pad.bottom=Math.max(0,r.bottom-pb.top)+14;pad.left=pad.right=70;}
+          var band=pb.top-r.top,under=Math.max(0,r.bottom-pb.top);
+          /* debajo del punto van la mitad del pin y sus chevrones (52 px; 32 con
+             los pines chicos de la hoja abierta): nunca bajo la hoja */
+          if(!LIVE[S.phase])pad.bottom=64;
+          pad.bottom+=under;
+          if(band<300){pad.top=Math.max(40,Math.min(pad.top,band*0.3));pad.bottom=under+38;pad.left=pad.right=70;}
         }
         else if(pb.top>r.top+r.height*0.25)pad.bottom+=Math.min(r.height*0.7,r.bottom-pb.top);
         else if(pb.left<=r.left+4&&pb.right<r.left+r.width*0.6)pad.left+=Math.min(r.width*0.6,pb.right-r.left);
