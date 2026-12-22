@@ -679,7 +679,8 @@ function mount(h,f,back,cls){
   S.root=node;
   var host=null;
   S.back=back||null;
-  try{host=B2.setPanel(node,{full:false,back:null});}catch(e){warn('setPanel',e);}
+  /* el chat abre a pantalla completa en el teléfono, como en la app (dueño 2026-12-22) */
+  try{host=B2.setPanel(node,{full:cls==='b2t-sub-chat'&&isMob(),back:null});}catch(e){warn('setPanel',e);}
   S.host=host&&host.nodeType===1?host:node;
   sheetWire();sheetApply();
   updLive();updUnread();
