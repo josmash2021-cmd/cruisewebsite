@@ -503,14 +503,24 @@ function plateHtml(d){
   var cls='b2t-nn',lbl=esc(T('plate'));
   if(st==='FL'||st==='FLORIDA'){cls='b2t-fl';lbl='FLORIDA';}
   else if(st==='AL'||st==='ALABAMA'){cls='b2t-al';lbl='ALABAMA <svg width="8" height="8" viewBox="0 0 10 10"><path d="M5 0l1.5 3.3 3.5.4-2.6 2.4.7 3.5L5 7.9 1.9 9.6l.7-3.5L0 3.7l3.5-.4z" fill="#c8102e"/></svg>';}
-  return '<div class="b2t-plate '+cls+(p.length>7?' b2t-long':'')+'"><small>'+lbl+'</small><b>'+esc(p.toUpperCase())+'</b></div>';
+  return '<div class="b2t-plate '+cls+(p.length>=7?' b2t-long':'')+'"><small>'+lbl+'</small><b>'+esc(p.toUpperCase())+'</b></div>';
+}
+/* La cara dentro del círculo: el servidor dice dónde está en la foto
+   (driver_photo_face = centro cx, cy, alto s y proporción ar, lo mismo que
+   usa el panel) y la foto se acerca para que la cara ocupe ~45 % del círculo.
+   Sin ese dato la foto va centrada. */
+function faceCss(f){
+  if(!f||!(f.s>0)||!(f.ar>0)||!okNum(+f.cx)||!okNum(+f.cy))return '';
+  var k=1/(f.s*2.2);k=Math.min(8,Math.max(k,1,1/f.ar));var H=k*f.ar;
+  var left=Math.min(0,Math.max(1-k,0.5-f.cx*k)),top=Math.min(0,Math.max(1-H,0.46-f.cy*H));
+  return ' class="b2t-face" style="width:'+(k*100).toFixed(2)+'%;left:'+(left*100).toFixed(2)+'%;top:'+(top*100).toFixed(2)+'%"';
 }
 function photoOk(u){return typeof u==='string'&&/^(https:\/\/|data:image\/)/.test(u);}
 function drvHtml(d){
   var r=Number(d.driver_rating),meta=[];
   if(isFinite(r)&&r>0)meta.push('★ '+r.toFixed(1));
   var cl=carLine(d);if(cl)meta.push(cl);
-  var ph=photoOk(d.driver_photo_url)?'<img src="'+esc(d.driver_photo_url)+'" alt="">':IC.silhouette;
+  var ph=photoOk(d.driver_photo_url)?'<span class="b2t-avi"><img src="'+esc(d.driver_photo_url)+'" alt=""'+faceCss(d.driver_photo_face)+'></span>':IC.silhouette;
   return '<div class="b2t-drv" data-k="drv"><div class="b2t-ava">'+ph+'<span class="b2t-okb">✓</span></div>'
     +'<div style="min-width:0"><b>'+esc(shortName(d.driver_name))+'</b><div class="b2t-dmeta">'+esc(meta.join(' · '))+'</div></div>'+plateHtml(d)+'</div>';
 }
