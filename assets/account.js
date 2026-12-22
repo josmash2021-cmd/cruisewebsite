@@ -498,6 +498,8 @@
    ════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
+  /* Oferta retirada (dueño 2026-12-22, "quita la oferta de 10$ off"): la ventana ya no sale. */
+  return;
   var CLOSED = 'cir_promo_popup_closed';
   try {
     if (sessionStorage.getItem(CLOSED) || localStorage.getItem(CLOSED) || localStorage.getItem('vr_at')) return;

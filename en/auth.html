@@ -32,7 +32,7 @@
 <link rel="icon" type="image/png" href="../assets/media/logo-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=Inter:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=Inter:wght@300;400;500;600;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css?v=20260815l">
 <style>  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&display=swap');
   .cruise-auth{
@@ -513,6 +513,33 @@
     box-shadow:inset 6px 6px 12px rgba(0,0,0,.48),inset -3px -3px 8px rgba(255,255,255,.05),inset 0 0 0 1.5px rgba(212,175,55,.30);
   }
   .cruise-auth__avatar-edit{background:#17191f;border:2px solid #d4af37;}
+
+  /* ═══ Entrada como la app (2026-12-22, dueño: "quiero que sea como la app"):
+     fondo navy, título a la izquierda, campo grande con +1, botones con borde
+     y el botón dorado al final. Solo la primera pantalla. ═══ */
+  .cruise-auth:has(.cruise-auth__screen[data-ca-screen="identifier"].is-active){background:#14141A!important;}
+  html:has(.cruise-auth__screen[data-ca-screen="identifier"].is-active),body:has(.cruise-auth__screen[data-ca-screen="identifier"].is-active){background:#14141A!important;}
+  .cruise-auth__screen[data-ca-screen="identifier"] .cruise-auth__form-card{max-width:420px;background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:8px 6px 20px;text-align:left;}
+  .ca-app__title{font-family:'Poppins','Inter',-apple-system,system-ui,sans-serif;font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1.15;color:#fff;margin:0 0 10px;text-align:left;}
+  .ca-app__sub{font-family:'Inter',-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.45;color:rgba(255,255,255,.65);margin:0 0 36px;text-align:left;}
+  .cruise-auth__input.ca-app__field{display:flex;align-items:center;gap:0;height:62px;padding:0 16px;margin:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:none;}
+  .cruise-auth__input.ca-app__field:focus-within{background:rgba(255,255,255,.07);border-color:#E8C547;box-shadow:inset 0 0 0 .6px #E8C547;}
+  .ca-app__cc{display:flex;align-items:center;gap:8px;flex:none;color:#fff;font-size:20px;font-weight:700;}
+  .ca-app__cc[hidden]{display:none;}
+  .ca-app__cc svg{border-radius:3px;display:block;}
+  .ca-app__cc i{display:block;width:1px;height:26px;background:rgba(255,255,255,.18);margin:0 12px 0 4px;}
+  .cruise-auth__input.ca-app__field input{text-align:left!important;font-size:20px!important;font-weight:600;letter-spacing:.5px;color:#fff;caret-color:#E8C547;}
+  .cruise-auth__input.ca-app__field input::placeholder{color:rgba(255,255,255,.3);font-weight:400;}
+  .ca-app__clear{flex:none;width:24px;height:24px;border-radius:50%;border:none;padding:0;margin-left:8px;background:rgba(255,255,255,.45);color:#14141A;display:grid;place-items:center;cursor:pointer;}
+  .ca-app__clear[hidden]{display:none;}
+  .ca-app__or{text-transform:uppercase;display:flex;align-items:center;gap:16px;margin:28px 0;color:rgba(255,255,255,.45);font-size:13px;font-weight:700;letter-spacing:1.5px;}
+  .ca-app__or::before,.ca-app__or::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.16);}
+  .ca-app__out{width:100%;height:58px;border-radius:18px;border:1.4px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-family:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;margin:0 0 12px;padding:0;transition:background 160ms,border-color 160ms;}
+  .ca-app__out:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.55);}
+  .ca-app__link{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px auto 0;background:none;border:none;color:#E8C547;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:8px;}
+  .ca-app__cta{width:100%;height:58px;border-radius:18px;border:none;background:#E8C547;color:#000;font-family:inherit;font-size:18px;font-weight:700;cursor:pointer;margin:24px 0 0;padding:0;transition:background 200ms,color 200ms;}
+  .ca-app__cta:disabled{background:rgba(232,197,71,.25);color:rgba(0,0,0,.45);cursor:default;}
+  .ca-app__terms{font-family:'Inter',-apple-system,system-ui,sans-serif;font-weight:400;margin:16px 0 0;text-align:center;font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.45);}
 </style>
 
 <!-- sesion: la cabecera no puede parpadear como "sin sesion" al refrescar -->
@@ -567,26 +594,28 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
     <!-- ═══════════════════════════════════ IDENTIFIER ═══════════════════════════════════ -->
     <section class="cruise-auth__screen cruise-auth__form-screen is-active" data-ca-screen="identifier">
       <div class="cruise-auth__form-card">
-        <h1 class="cruise-auth__heading">What's your phone number or email?</h1>
-        <div class="cruise-auth__input">
-          <input type="text" data-ca-id-input placeholder="Enter phone number or email" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
+        <h1 class="ca-app__title">Welcome to Cruise</h1>
+        <p class="ca-app__sub">Enter your number or email to sign up or log in.</p>
+        <div class="cruise-auth__input ca-app__field">
+          <span class="ca-app__cc" data-ca-id-cc><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect y="0.00" width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.16" width="28" height="1.54"/><rect y="9.24" width="28" height="1.54"/><rect y="12.32" width="28" height="1.54"/><rect y="15.40" width="28" height="1.54"/><rect y="18.48" width="28" height="1.54"/></g><rect width="12" height="10.78" fill="#3C3B6E"/><g fill="#fff"><circle cx="2.0" cy="1.9" r=".55"/><circle cx="4.7" cy="1.9" r=".55"/><circle cx="7.4" cy="1.9" r=".55"/><circle cx="10.1" cy="1.9" r=".55"/><circle cx="2.0" cy="4.2" r=".55"/><circle cx="4.7" cy="4.2" r=".55"/><circle cx="7.4" cy="4.2" r=".55"/><circle cx="10.1" cy="4.2" r=".55"/><circle cx="2.0" cy="6.5" r=".55"/><circle cx="4.7" cy="6.5" r=".55"/><circle cx="7.4" cy="6.5" r=".55"/><circle cx="10.1" cy="6.5" r=".55"/><circle cx="2.0" cy="8.8" r=".55"/><circle cx="4.7" cy="8.8" r=".55"/><circle cx="7.4" cy="8.8" r=".55"/><circle cx="10.1" cy="8.8" r=".55"/></g></svg><b>+1</b><i></i></span>
+          <input type="text" data-ca-id-input placeholder="(555) 123-4567" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
+          <button type="button" class="ca-app__clear" data-ca-id-clear aria-label="Clear" hidden><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
-        <button type="button" class="cruise-auth__btn cruise-auth__btn--primary" data-ca-id-continue disabled>Continue</button>
-        <div class="cruise-auth__divider"><span>or</span></div>
-        <button type="button" class="cruise-auth__btn cruise-auth__btn--social" data-ca-id-google>
-          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0012 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A11 11 0 001 12c0 1.77.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
-          Continue with Google
-        </button>
-        <button type="button" class="cruise-auth__btn cruise-auth__btn--social" data-ca-id-apple>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+        <div class="ca-app__or"><span>OR</span></div>
+        <button type="button" class="ca-app__out" data-ca-id-apple>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
           Continue with Apple
         </button>
-        <div class="cruise-auth__divider"><span>or</span></div>
-        <button type="button" class="cruise-auth__btn cruise-auth__btn--qr" data-ca-id-qr>
+        <button type="button" class="ca-app__out" data-ca-id-google>
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0012 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A11 11 0 001 12c0 1.77.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+          Continue with Google
+        </button>
+        <button type="button" class="ca-app__link" data-ca-id-qr>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
           Log in with QR code
         </button>
-        <p class="cruise-auth__terms">You consent to receive a verification code by text or Whatsapp. Message and data rates may apply.</p>
+        <button type="button" class="ca-app__cta" data-ca-id-continue data-l-phone="Continue with Phone" data-l-email="Continue with Email" disabled>Continue with Phone</button>
+        <p class="ca-app__terms">You consent to receive a verification code by text or Whatsapp. Message and data rates may apply.</p>
       </div>
     </section>
 
@@ -1164,6 +1193,36 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
       if(idContinue) idContinue.disabled=!ok;
     });
   }
+  /* entrada como la app: +1 y formato (555) 123-4567 mientras se escribe un
+     teléfono, ✕ para borrar, y el botón dice con qué se continúa */
+  (function(){
+    if(!idInput)return;
+    var cc=$('[data-ca-id-cc]'),clr=$('[data-ca-id-clear]');
+    function sync(){
+      var v=idInput.value||'';
+      var mail=/[a-z@]/i.test(v);
+      if(!mail&&v.charAt(0)!=='+'){
+        var d=v.replace(/\D/g,'');
+        if(d.length===11&&d.charAt(0)==='1')d=d.slice(1);
+        if(d.length<=10){
+          var f=d.length>6?'('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6):d.length>3?'('+d.slice(0,3)+') '+d.slice(3):d;
+          if(f!==v){idInput.value=f;v=f;}
+        }
+      }
+      if(cc)cc.hidden=mail||v.charAt(0)==='+';
+      if(clr)clr.hidden=!v;
+      if(idContinue&&!idContinue.disabled||idContinue&&!_isValidIdentifier(v)){
+        idContinue.textContent=idContinue.getAttribute(mail?'data-l-email':'data-l-phone');
+      }
+    }
+    idInput.addEventListener('input',sync);
+    if(clr)clr.addEventListener('click',function(){
+      idInput.value='';
+      try{idInput.dispatchEvent(new Event('input',{bubbles:true}));}catch(_){}
+      idInput.focus();
+    });
+    sync();
+  })();
   if(idContinue){
     idContinue.addEventListener('click',function(){
       var v=(idInput&&idInput.value||'').trim();
@@ -2323,7 +2382,7 @@ main{overflow:hidden!important}
 })();
 </script>
 <a class="wa-fab" href="https://wa.me/18019091813" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
-<script src="../assets/account.js?v=20261115a" defer></script>
+<script src="../assets/account.js?v=20261222a" defer></script>
 <script src="../assets/nav-role.js?v=20261017a" defer></script>
 <!-- idioma: guardar la eleccion manual al tocar el switcher ES/EN -->
 <script>

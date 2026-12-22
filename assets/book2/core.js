@@ -188,7 +188,8 @@ function initMap(){
     container:mapEl,style:'mapbox://styles/mapbox/dark-v11',
     center:c||CFG.center,zoom:c?14:CFG.zoom,
     attributionControl:false,antialias:false,trackResize:false,
-    maxPitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,
+    /* la cámara se inclina sola al dibujar la ruta (dueño 2026-12-22); el dedo nunca inclina */
+    maxPitch:45,dragRotate:false,pitchWithRotate:false,touchPitch:false,
     fadeDuration:120,cooperativeGestures:false,keyboard:false
   });
   map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-right');
@@ -249,7 +250,7 @@ function _addRouteLayers(id,coords,o,animate){
 }
 var _trimRaf=0;
 function _animateTrim(id){
-  var sid='b2r-'+id,ids=[sid+'-glow',sid+'-case',sid+'-line'],st=0,dur=900;
+  var sid='b2r-'+id,ids=[sid+'-glow',sid+'-case',sid+'-line'],st=0,dur=1100;
   cancelAnimationFrame(_trimRaf);
   function frame(now){
     if(!st)st=now;
@@ -283,25 +284,25 @@ var ICON={
   flag:'<path d="M-3.5-31v12M-3.5-31h7.5l-1.6 3 1.6 3h-7.5" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
   ship:'<path d="M-6-23h12l-2 4h-8zM-4-27h8v4h-8zM-1-30h2v3h-2z" fill="#000"/>'
 };
+/* los pines son los de la app, dibujados por la app misma (2026-12-22, dueño:
+   "utiliza los pines que utilizamos en la app"): copa dorada con su ícono sobre
+   dos chevrones. El CENTRO de la imagen es el punto exacto. */
+var _PIN_BASE=(function(){var s=document.querySelector('script[src*="book2/core.js"]');return (s?s.src.replace(/core\.js.*$/,''):'assets/book2/')+'pins/';})();
+var _PIN_FILE={dot:'person',flag:'home',plane:'plane',ship:'ship'};
 function _pinSvg(kind,icon){
-  var fill=kind==='b'?'#fff':'#E8C547',glyph=ICON[icon]||ICON.dot;
-  return '<svg class="b2-pin__svg" width="44" height="58" viewBox="-22 -46 44 58" aria-hidden="true">'+
-    '<path d="M-9 4l9 5 9-5" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'+
-    '<path d="M-9 4l9 5 9-5" fill="none" stroke="#E8C547" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'+
-    '<path d="M-7 9.5l7 4 7-4" fill="none" stroke="#E8C547" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'+
-    '<path d="M0 0C0 0-14-14-14-25a14 14 0 0 1 28 0C14-14 0 0 0 0z" fill="'+fill+'" stroke="#000" stroke-opacity=".55" stroke-width="1.5"/>'+glyph+'</svg>';
+  return '<img class="b2-pin__img" src="'+_PIN_BASE+(_PIN_FILE[icon]||(kind==='b'?'home':'person'))+'.png?v=20261222a" width="53" height="103" alt="" draggable="false">';
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 var PINS={pickup:null,dropoff:null,you:null};
 function _pinMarker(slot,kind){
   var el=document.createElement('div');el.className='b2-pin b2-pin--'+kind;
   el.innerHTML='<div class="b2-pin__lbl" hidden><small></small><b></b></div><div class="b2-pin__body"></div>';
-  /* la punta del pin es el punto exacto; los chevrones quedan debajo */
-  var m=new mapboxgl.Marker({element:el,anchor:'bottom',offset:[0,12]});
+  /* el centro de la imagen (entre los dos chevrones) es el punto exacto */
+  var m=new mapboxgl.Marker({element:el,anchor:'center'});
   PINS[slot]={m:m,el:el,icon:null,on:false};
   return PINS[slot];
 }
-function _setPin(slot,kind,ll,label,kicker,icon){
+function _setPin(slot,kind,ll,label,kicker,icon,delay){
   var p=PINS[slot];
   if(!ll){if(p&&p.on){p.m.remove();p.on=false;}return;}
   if(!p)p=_pinMarker(slot,kind);
@@ -313,8 +314,17 @@ function _setPin(slot,kind,ll,label,kicker,icon){
     lbl.querySelector('b').textContent=label;
     lbl.hidden=false;
   }else lbl.hidden=true;
+  /* un pin nuevo (o que cambió de lugar) cae y se clava; nunca aparece de golpe */
+  var moved=!p.on||!p.ll||Math.abs(p.ll[0]-ll[0])>4e-4||Math.abs(p.ll[1]-ll[1])>4e-4;
+  p.ll=[ll[0],ll[1]];
   p.m.setLngLat(ll);
   if(!p.on){p.m.addTo(map);p.on=true;}
+  if(moved&&!reduceMotion){
+    p.el.classList.remove('is-drop');void p.el.offsetWidth;
+    p.el.style.setProperty('--pin-delay','0ms');
+    p.el.style.setProperty('--lbl-delay',(delay||300)+'ms');
+    p.el.classList.add('is-drop');
+  }
 }
 /* cada rótulo apunta hacia el centro de lo visible: nunca se sale por el
    borde (se decide al poner los pines y al terminar un encuadre) */
@@ -336,10 +346,10 @@ function _ll(x){
 function setPins(o){
   o=o||{};
   return mapReady.then(function(){
-    _setPin('pickup','a',_ll(o.pickup),o.pickupLabel,o.pickupKicker||t('pinPickup'),o.pickupIcon);
+    _setPin('pickup','a',_ll(o.pickup),o.pickupLabel,o.pickupKicker||t('pinPickup'),o.pickupIcon,o.labelDelay);
     /* sin ícono pedido: un rótulo "MIA · …" (código de aeropuerto) lleva el avión */
     var di=o.dropoffIcon||(/^[A-Z]{3}(\s·|\s—|$)/.test(String(o.dropoffLabel||''))?'plane':null);
-    _setPin('dropoff','b',_ll(o.dropoff),o.dropoffLabel,o.dropoffKicker||t('pinDropoff'),di);
+    _setPin('dropoff','b',_ll(o.dropoff),o.dropoffLabel,o.dropoffKicker||t('pinDropoff'),di,o.labelDelay);
     _labelSides();
   });
 }
@@ -359,6 +369,7 @@ function setYou(ll){
 }
 
 /* ── encuadre: la ruta siempre libre del panel / la hoja ─────────────── */
+var _sheetTarget=0;      /* alto final de la hoja mientras se anima (teléfono) */
 var _padOverride=null;  /* {top,right,bottom,left} en px del lienzo (página Conoce del teléfono) */
 /* fresh=true (encuadres, que salen de un toque) mide la hoja ahora mismo;
    sin él se usa lo último que dijo el ResizeObserver (rótulos tras moverse) */
@@ -366,7 +377,7 @@ function _pad(extra,fresh){
   var W=_mapW||mapEl.clientWidth,H=_mapH||mapEl.clientHeight,p;
   if(_padOverride)p={top:_padOverride.top,right:_padOverride.right,bottom:_padOverride.bottom,left:_padOverride.left};
   else if(isMobile()){
-    var sh=panel&&!panel.classList.contains('is-full')?((fresh||!_panelH)?panel.offsetHeight:_panelH):0;
+    var sh=panel&&!panel.classList.contains('is-full')?(_sheetTarget||((fresh||!_panelH)?panel.offsetHeight:_panelH)):0;
     p={top:96,right:40,bottom:sh+36,left:40};
   }else p={top:104,right:100,bottom:76,left:84};
   if(extra){for(var k in extra)p[k]=extra[k];}
@@ -393,7 +404,7 @@ function fit(coords,o){
     }
     var b=new mapboxgl.LngLatBounds(coords[0],coords[0]);
     for(var i=1;i<coords.length;i++)b.extend(coords[i]);
-    map.fitBounds(b,{padding:pad,maxZoom:o.maxZoom||16.2,bearing:0,pitch:0,linear:true,duration:dur,easing:_ease,essential:true});
+    map.fitBounds(b,{padding:pad,maxZoom:o.maxZoom||16.2,bearing:0,pitch:reduceMotion?0:(o.pitch||0),linear:true,duration:dur,easing:_ease,essential:true});
     if(!dur)_labelSides();
   });
 }
@@ -413,6 +424,8 @@ var mBack=document.getElementById('b2-mback');
    cuánto mapa tapa. */
 function _mount(content,o){
   o=o||{};
+  /* teléfono: la hoja cambia de alto deslizándose, nunca de golpe */
+  var h0=(isMobile()&&panel&&!panel.classList.contains('is-full'))?panel.offsetHeight:0;
   var view=document.createElement('div');view.className='b2-view';
   if(typeof content==='string')view.innerHTML=content;else if(content)view.appendChild(content);
   var olds=panel.querySelectorAll('.b2-view:not(.is-leaving)');
@@ -431,6 +444,16 @@ function _mount(content,o){
     view.addEventListener('animationend',function(){view.classList.remove('is-entering');},{once:true});
   }
   panel.appendChild(view);
+  if(h0&&!o.full&&!reduceMotion&&panel.animate){
+    var h1=panel.offsetHeight;
+    if(Math.abs(h1-h0)>6){
+      _sheetTarget=h1;
+      var an=panel.animate([{height:h0+'px'},{height:h1+'px'}],{duration:360,easing:'cubic-bezier(.22,.8,.24,1)'});
+      an.onfinish=an.oncancel=function(){if(_sheetTarget===h1)_sheetTarget=0;};
+      /* la cámara acompaña a la hoja: un solo encuadre hacia el alto final */
+      if(lastFit&&!_padOverride)refit(420);
+    }
+  }
   _back=typeof o.back==='function'?o.back:null;
   /* botón redondo del mapa (teléfono): flecha solo si hay back y la vista no
      trae la suya; el logo solo si flow.js lo pide (logo:true). Con back:null y
@@ -463,7 +486,8 @@ if(window.ResizeObserver&&panel){
     _panelH=bb&&bb.blockSize?bb.blockSize:panel.offsetHeight;
     if(Math.abs(h-_ph)<8){_ph=h;return;}
     _ph=h;
-    if(!isMobile()||!lastFit||userMoved||panel.classList.contains('is-full')||_padOverride)return;
+    /* la ruta se ve completa SIEMPRE (dueño 2026-12-22): también si movieron el mapa */
+    if(!isMobile()||!lastFit||_sheetTarget||panel.classList.contains('is-full')||_padOverride)return;
     cancelAnimationFrame(_phRaf);
     _phRaf=requestAnimationFrame(function(){refit(380);});
   }).observe(panel);
@@ -502,7 +526,7 @@ var B2=window.B2={
   toast:toast,goHome:function(){if(typeof B2._home==='function')B2._home();},
   fmtTime:fmtTime,
   /* extras (no son parte del contrato, pero trip.js puede usarlos) */
-  esc:esc,zoneFor:zoneFor,wallToUtc:wallToUtc,parts:_parts,setYou:setYou,refit:refit,
+  esc:esc,zoneFor:zoneFor,wallToUtc:wallToUtc,parts:_parts,setYou:setYou,refit:refit,fitIsFor:function(c){return !!lastFit&&lastFit.coords===c&&!userMoved;},
   setFitPadding:setFitPadding,goBack:goBack,startTrip:startTrip,mapUi:mapUi,panel:panel,
   reduceMotion:reduceMotion,_home:null
 };

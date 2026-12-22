@@ -36,6 +36,7 @@ var IC={
   cal:sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',18),
   plane:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 15.5v-2l-8.5-5.2V3.6a1.4 1.4 0 0 0-2.8 0v4.7L1.7 13.5v2l8.5-2.6v5.4l-2.3 1.7v1.6l3.7-1.1 3.7 1.1v-1.6l-2.3-1.7v-5.4l8.5 2.6z"/></svg>',
   ship:sv('<path d="M3 15l2 5h14l2-5H3z"/><path d="M6 15V9h12v6M9 9V5h6v4"/>',18),
+  user:sv('<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4"/>',24),
   gift:sv('<rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5"/><path d="M12 9c-1.7-3.8-6.2-4-6.2-1.4C5.8 9 8.6 9 12 9zm0 0c1.7-3.8 6.2-4 6.2-1.4 0 1.4-2.8 1.4-6.2 1.4z"/>',24),
   pin:sv('<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
   shop:sv('<path d="M4 9.5L5.5 4h13L20 9.5M4 9.5h16M4 9.5V20h16V9.5M9.5 20v-5h5v5"/>'),
@@ -292,12 +293,23 @@ function showRoute(opts){
   opts=opts||{};
   if(!S.route){B2.clearRoute('trip');return;}
   B2.setYou(null);
-  B2.drawRoute('trip',S.route.coords,{style:'gold',animate:opts.animate});
+  /* primera vez que se muestra una ruta: la misma secuencia de la app —
+     los pines hacen "pop", UN vuelo de cámara de 2.2 s (un poco inclinado),
+     la línea empieza a dibujarse a los 550 ms, los rótulos salen cuando la
+     línea llega y al final la vista se endereza con la ruta completa */
+  var cine=opts.animate===true&&opts.fit!==false&&!RM;
+  if(cine){
+    var rt=S.route;B2.clearRoute('trip');
+    setTimeout(function(){if(S.route===rt)B2.drawRoute('trip',rt.coords,{style:'gold',animate:true});},550);
+    setTimeout(function(){if(S.route===rt&&B2.fitIsFor(rt.coords))B2.fit(rt.coords,{duration:1100});},2450);
+  }else B2.drawRoute('trip',S.route.coords,{style:'gold',animate:opts.animate});
   var pk=S.pickup,dr=S.dropoff;
-  B2.setPins({pickup:ll(pk),dropoff:ll(dr),
+  /* los pines van en las dos puntas de la ruta: donde empieza y donde termina la línea */
+  var rc=S.route.coords,pA=rc&&rc.length?rc[0]:ll(pk),pB=rc&&rc.length?rc[rc.length-1]:ll(dr);
+  B2.setPins({pickup:pA,dropoff:pB,labelDelay:cine?1650:300,
     pickupLabel:opts.labels===false?null:shortName(pk),pickupKicker:t('pinPickup'),pickupIcon:iconFor(pk),
     dropoffLabel:opts.labels===false?null:shortName(dr),dropoffKicker:t('pinDropoff'),dropoffIcon:iconFor(dr)});
-  if(opts.fit!==false)B2.fit(S.route.coords,{duration:opts.duration});
+  if(opts.fit!==false)B2.fit(S.route.coords,cine?{duration:2200,pitch:32}:{duration:opts.duration});
   setEta(true);
 }
 function showHere(){
@@ -826,11 +838,12 @@ function renderAuthGate(){
   saveFlow();
   var ret=location.pathname+location.search;
   var h='<div class="b2-scroll">'+head(t('signInTitle'),true)+
-    '<div class="b2-empty"><span class="b2-empty__ic">'+IC.gift+'</span><b>'+esc(t('authTitle'))+'</b><p>'+esc(t('authSub'))+'</p></div></div>'+
+    '<div class="b2-empty"><span class="b2-empty__ic b2-empty__ic--bare">'+IC.user+'</span><b>'+esc(t('authTitle'))+'</b><p>'+esc(t('authSub'))+'</p></div></div>'+
     '<div class="b2-foot"><a class="b2-btn" href="'+esc(href('auth')+'?return='+encodeURIComponent(ret))+'">'+esc(t('continue'))+'</a></div>';
   B2._setView(h,{back:function(){renderHome();}});
   /* la ruta se ve igual: solo los precios piden cuenta (como book.html) */
-  getRoute().then(function(){if(S.step===4)showRoute({animate:false});}).catch(function(){});
+  var hadR=!!S.route;
+  getRoute().then(function(){if(S.step===4)showRoute({animate:!hadR});}).catch(function(){});
 }
 function renderDriverBlock(){
   var h='<div class="b2-scroll">'+head(t('bookTitle'),true)+

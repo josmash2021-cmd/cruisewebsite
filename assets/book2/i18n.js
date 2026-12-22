@@ -50,7 +50,7 @@ es:{
   errResOnly:'Por ahora solo se puede reservar: elige el día y la hora de tu viaje.',errPrice:'El precio cambió mientras pagabas. Actualiza la página y vuelve a intentarlo.',
   errAddress:'Falta la dirección de recogida o de destino.',errSignIn:'Inicia sesión y vuelve a cotizar el viaje.',errVerify:'No pudimos verificar tu pago. Intenta de nuevo.',
   errGeneric:'No pudimos crear tu reserva.',errReleased:'No se te cobró nada: la retención en tu tarjeta se liberó.',refCode:'Código de referencia',contactSupport:'Contactar soporte',
-  signInTitle:'Inicia sesión',authTitle:'Regístrate y obtén $10 de descuento en tu primer viaje',authSub:'Inicia sesión o regístrate en un momento: $10 menos en tu primer viaje.',
+  signInTitle:'Inicia sesión',authTitle:'Inicia sesión para ver precios y reservar',authSub:'Entra o crea tu cuenta en un momento. Solo te pedimos verificar tu identidad una vez.',
   driverTitle:'Regístrate como pasajero para poder hacer un viaje',driverSub:'Tu cuenta es de conductor. Para reservar como pasajero, cambia o crea tu cuenta de pasajero.',driverBtn:'Registrar como pasajero',
   doneTitle:'¡Viaje reservado!',doneSub:'Te avisamos cuando un conductor lo tome.',searchingDriver:'Buscando conductor',myReservations:'Ver mis reservas'
 },
@@ -101,7 +101,7 @@ en:{
   errResOnly:'For now you can only book ahead: pick a day and time for your ride.',errPrice:'The price changed while you were paying. Refresh the page and try again.',
   errAddress:'The pickup or drop-off address is missing.',errSignIn:'Sign in and get a new price for your ride.',errVerify:'We could not verify your payment. Please try again.',
   errGeneric:'We could not create your booking.',errReleased:'You were not charged: the hold on your card was released.',refCode:'Reference code',contactSupport:'Contact support',
-  signInTitle:'Log in',authTitle:'Sign up and get $10 off your first ride',authSub:'Log in or sign up in a moment — $10 off your first ride.',
+  signInTitle:'Log in',authTitle:'Log in to see prices and book',authSub:'Log in or create your account in a moment. We only ask you to verify your identity once.',
   driverTitle:'Register as a rider to request a ride',driverSub:'This is a driver account. Switch to or create your rider account to book as a passenger.',driverBtn:'Register as a rider',
   doneTitle:'Ride booked!',doneSub:'We’ll let you know when a driver takes it.',searchingDriver:'Finding a driver',myReservations:'See my reservations'
 }
