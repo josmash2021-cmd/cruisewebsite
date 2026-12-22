@@ -492,9 +492,9 @@ var IC={
 
 /* ══════════════ piezas del panel ══════════════ */
 function railHtml(aName,aSub,bName,bSub){
-  return '<div class="b2t-rail"><div class="b2t-ring"><i></i></div><div class="b2t-pl"><b>'+esc(aName)+'</b>'+(aSub?'<span data-k="puSub">'+esc(aSub)+'</span>':'<span data-k="puSub"></span>')+'</div>'
-    +'<div><div class="b2t-conn"></div></div><div></div>'
-    +'<div class="b2t-ring b2t-w"></div><div class="b2t-pl"><b data-k="drName">'+esc(bName)+'</b><span data-k="drSub">'+esc(bSub||'')+'</span></div></div>';
+  /* la línea va del anillo de arriba al de abajo, centrada en los dos (dueño 2026-12-22: era un palito suelto y corrido) */
+  return '<div class="b2t-rail"><div class="b2t-rc"><div class="b2t-ring"><i></i></div><div class="b2t-conn"></div></div><div class="b2t-pl b2t-pl1"><b>'+esc(aName)+'</b>'+(aSub?'<span data-k="puSub">'+esc(aSub)+'</span>':'<span data-k="puSub"></span>')+'</div>'
+    +'<div class="b2t-rc"><div class="b2t-ring b2t-w"></div></div><div class="b2t-pl"><b data-k="drName">'+esc(bName)+'</b><span data-k="drSub">'+esc(bSub||'')+'</span></div></div>';
 }
 function tripRail(puSub){return railHtml(placeName(S.b.pickup)||T('pickup'),puSub!=null?puSub:placeSub(S.b.pickup),destName()||T('dropoff'),destSub());}
 function plateHtml(d){

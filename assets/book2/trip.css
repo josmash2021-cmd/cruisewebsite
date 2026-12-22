@@ -30,10 +30,12 @@
 
 /* riel recogida → destino (el mismo de la app) */
 .b2t-rail{display:grid;grid-template-columns:22px 1fr;column-gap:12px}
-.b2t-ring{width:16px;height:16px;border-radius:50%;border:3px solid var(--g);display:grid;place-items:center;margin-top:3px}
+.b2t-rc{display:flex;flex-direction:column;align-items:center;min-height:100%}
+.b2t-ring{width:16px;height:16px;border-radius:50%;border:3px solid var(--g);display:grid;place-items:center;margin-top:3px;flex:none}
 .b2t-ring i{width:5px;height:5px;border-radius:50%;background:var(--g)}
 .b2t-ring.b2t-w{border-color:#fff}
-.b2t-conn{width:2px;height:16px;margin:3px auto;background:linear-gradient(var(--g),#fff);border-radius:2px}
+.b2t-conn{flex:1;width:2px;min-height:14px;margin:3px 0 0;background:linear-gradient(var(--g),#fff);border-radius:2px}
+.b2t-pl1{padding-bottom:18px}
 .b2t-pl{min-width:0}
 .b2t-pl b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b2t-pl span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
