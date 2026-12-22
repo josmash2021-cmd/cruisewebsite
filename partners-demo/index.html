@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cruise in Ride Partners</title>
+<script src="pts.js"></script>
+<style>
+@font-face{font-family:Inter;src:url(fonts/Inter-400.ttf);font-weight:400}@font-face{font-family:Inter;src:url(fonts/Inter-500.ttf);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/Inter-600.ttf);font-weight:600}@font-face{font-family:Inter;src:url(fonts/Inter-700.ttf);font-weight:700}@font-face{font-family:Inter;src:url(fonts/Inter-800.ttf);font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0B0B0F;--card:#131318;--card2:#17171d;--line:rgba(255,255,255,.07);--mute:#8C8C96;--text:#EDEDF2;--gold:#E8C547;--green:#5FD38A;--blue:#6FA8FF;--red:#FF6B5E}
+html,body{height:100%}body{background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,select,textarea{font:inherit;color:var(--text)}
+.hide{display:none!important}
+/* demo bar */
+#demo{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;display:flex;gap:6px;align-items:center;background:#1c1c24;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#demo span{font-size:11px;color:var(--mute);padding:0 8px;font-weight:600;letter-spacing:.6px}
+#demo button{padding:8px 12px;border-radius:11px;font-size:12.5px;font-weight:600;color:#cfcfd6}#demo button.on{background:var(--gold);color:#000}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(60% 50% at 70% 20%,rgba(232,197,71,.10),transparent 60%),var(--bg)}
+.lg{width:380px;max-width:92vw}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:3px;font-size:17px}
+.brand i{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-style:normal;font-size:13px}
+.brand small{font-size:11px;letter-spacing:1.6px;color:var(--gold);font-weight:800;margin-left:2px;padding-left:12px;border-left:1px solid rgba(232,197,71,.35)}.brand img{display:block}
+.lg h1{font-size:26px;margin:26px 0 6px;letter-spacing:-.4px}.lg p{color:var(--mute);margin-bottom:22px}
+.fld{display:block;margin-bottom:12px}.fld span{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:500}
+.fld input,.fld select,.fld textarea{width:100%;height:46px;border-radius:12px;background:#121217;border:1px solid rgba(255,255,255,.1);padding:0 14px;outline:none;transition:border-color .2s}
+.fld textarea{height:70px;padding:10px 14px;resize:none}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--gold)}
+.btn{height:48px;border-radius:14px;background:linear-gradient(90deg,#F5D96B,#E3BC3A);color:#000;font-weight:800;width:100%;transition:transform .15s,opacity .2s}.btn:active{transform:scale(.98)}
+.btn.sm{height:38px;width:auto;padding:0 16px;border-radius:11px;font-size:13px}.ghost{height:38px;padding:0 14px;border-radius:11px;border:1px solid rgba(255,255,255,.14);font-weight:600;font-size:13px}
+.ghost.red{color:var(--red);border-color:rgba(255,107,94,.35)}
+.note{font-size:12px;color:var(--mute);margin-top:14px;text-align:center}
+/* shell */
+#app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+nav.side{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.org{margin:16px 4px 14px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.org b{display:block;font-size:13.5px}.org span{font-size:11.5px;color:var(--mute)}
+.nv{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;color:#c9c9d2;font-weight:500;text-align:left;width:100%;transition:background .15s}
+.nv:hover{background:rgba(255,255,255,.04)}.nv.on{background:rgba(232,197,71,.10);color:var(--gold)}.nv svg{width:18px;height:18px;flex:none}
+.nv .ct{margin-left:auto;font-size:11px;background:var(--gold);color:#000;border-radius:9px;padding:1px 7px;font-weight:800}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid var(--line)}.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2a2f45,#151824);display:grid;place-items:center;font-weight:700;font-size:12px;border:1.5px solid rgba(232,197,71,.6)}
+.me b{display:block;font-size:13px}.me span{font-size:11.5px;color:var(--mute)}
+main{padding:22px 28px 90px;min-width:0}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.top h2{font-size:22px;letter-spacing:-.3px}.top .sub{color:var(--mute);font-size:13px}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 11px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(95,211,138,.6);animation:pulse 2s infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,211,138,.55)}70%{box-shadow:0 0 0 9px rgba(95,211,138,0)}100%{box-shadow:0 0 0 0 rgba(95,211,138,0)}}
+.bell{position:relative;width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}.bell i{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi span{font-size:12px;color:var(--mute)}.kpi b{display:block;font-size:26px;font-weight:800;margin-top:4px;letter-spacing:-.5px;transition:color .4s}.kpi b.bump{color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
+.card h3{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}.card h3 small{margin-left:auto;font-weight:500;color:var(--mute);font-size:12px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 8px;border-radius:12px;cursor:pointer;transition:background .2s}.row+.row{border-top:1px solid var(--line)}
+.row:hover{background:rgba(255,255,255,.03)}.row.flash{animation:flash 1.4s}@keyframes flash{0%{background:rgba(232,197,71,.18)}100%{background:transparent}}
+.row b{font-size:14px;display:block}.row .rt{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .tm{text-align:right;font-size:12.5px;color:var(--mute);white-space:nowrap}.row .tm b{color:var(--text);font-size:13.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.c-search{background:rgba(232,197,71,.12);color:var(--gold)}.c-assigned,.c-enroute{background:rgba(111,168,255,.13);color:var(--blue)}.c-arrived{background:rgba(111,168,255,.2);color:#9cc4ff}
+.c-intrip{background:rgba(95,211,138,.13);color:var(--green)}.c-done{background:rgba(255,255,255,.06);color:#b9b9c2}.c-sched{background:rgba(255,255,255,.06);color:#d9d9e0}.c-cancel{background:rgba(255,107,94,.12);color:var(--red)}
+.feed{display:flex;flex-direction:column;gap:2px;max-height:270px;overflow:hidden}.ev{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 4px;font-size:13px;animation:in .45s ease}.ev time{color:var(--mute);font-size:12px}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.map{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0A1128}.map svg{display:block;width:100%;height:100%}
+.mchip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(22,22,28,.92);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:8px 14px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
+.mchip b{display:block;font-size:14.5px}.mchip span{font-size:12px;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{padding:8px 13px;border-radius:11px;font-weight:600;font-size:13px;color:#bdbdc6;background:var(--card);border:1px solid var(--line)}.tabs button.on{background:rgba(232,197,71,.12);color:var(--gold);border-color:rgba(232,197,71,.35)}
+table{width:100%;border-collapse:collapse}th{font-size:11.5px;color:var(--mute);text-align:left;font-weight:600;padding:8px;border-bottom:1px solid var(--line)}td{padding:11px 8px;border-bottom:1px solid var(--line);font-size:13.5px}tr.click{cursor:pointer}tr.click:hover td{background:rgba(255,255,255,.025)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tier{border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:left;background:var(--card2);transition:border-color .2s,transform .15s}.tier:hover{transform:translateY(-2px)}.tier.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,197,71,.1)}
+.tier img{width:100%;height:54px;object-fit:contain}.tier b{display:block;font-size:13.5px;margin-top:4px}.tier span{font-size:12px;color:var(--mute)}.tier em{font-style:normal;font-weight:800;display:block;margin-top:2px}
+.pay{display:flex;gap:10px}.pay label{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--card2)}.pay label.on{border-color:var(--gold)}.pay b{display:block;font-size:13.5px}.pay span{font-size:12px;color:var(--mute)}
+.pay input{display:none}
+.det{display:grid;grid-template-columns:390px 1fr;gap:16px;align-items:start}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0 12px}.steps div{height:5px;border-radius:3px;background:#24242c;transition:background .5s}.steps div.on{background:var(--gold)}
+.sl{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:10.5px;color:var(--mute)}.sl span.on{color:#e8e8ee}
+.drv{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;animation:in .5s}.drv .av{width:48px;height:48px;font-size:15px}
+.plate{width:104px;height:52px;border-radius:8px;background:#fff;color:#0b5d1e;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2.5px solid #0b5d1e}.plate small{font-size:8px;font-weight:800;letter-spacing:1.3px;color:#f39c12}.plate b{font-size:19px;font-weight:800;letter-spacing:1.4px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:13px}.kv span{color:var(--mute)}
+.rail{display:grid;grid-template-columns:20px 1fr;gap:0 10px}.ring{width:14px;height:14px;border-radius:50%;border:3px solid var(--gold);margin-top:3px}.ring.w{border-color:#fff}.conn{width:2px;height:18px;margin:2px auto;background:linear-gradient(var(--gold),#fff)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+#toasts{position:fixed;top:16px;right:16px;z-index:80;display:flex;flex-direction:column;gap:8px}
+.toast{min-width:280px;max-width:360px;background:#1b1b22;border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--gold);border-radius:14px;padding:11px 14px;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:tin .35s ease;transition:opacity .4s,transform .4s}
+.toast b{display:block;font-size:13.5px}.toast span{font-size:12.5px;color:var(--mute)}@keyframes tin{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.perm{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tg{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+.sw{width:40px;height:23px;border-radius:12px;background:#33333c;position:relative;transition:background .2s;flex:none}.sw:after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s}.sw.on{background:var(--gold)}.sw.on:after{transform:translateX(17px)}
+.no li{padding:6px 0;color:#d9d9e0;font-size:13.5px;list-style:none}.no li:before{content:'✕';color:var(--red);font-weight:800;margin-right:8px}
+.yes li{padding:6px 0;color:#d9d9e0;font-size:13.5px;list-style:none}.yes li:before{content:'✓';color:var(--green);font-weight:800;margin-right:8px}
+.badge{font-size:11px;font-weight:700;border-radius:8px;padding:3px 8px;background:rgba(255,255,255,.06)}
+.muted{color:var(--mute)}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.det,.form,.perm{grid-template-columns:1fr}.tiers{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){#app{grid-template-columns:1fr}nav.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.org,.me{display:none}main{padding:16px 14px 100px}}
+.mv .ln{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.mlist{position:absolute;left:14px;top:14px;width:310px;max-height:calc(100% - 28px);overflow:auto;background:rgba(17,17,22,.94);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.mh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13.5px}.mrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}
+.mrow b{display:block;font-size:13px}.mrow span{font-size:12px;color:var(--mute)}.mrow em{font-style:normal;font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap}
+@media (max-width:760px){.mlist{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:42%}}
+.chatw{display:grid;grid-template-columns:320px 1fr;gap:16px;height:calc(100vh - 150px);min-height:480px}.clist{overflow:auto;padding:10px}
+.conv{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:12px}.conv:hover{background:rgba(255,255,255,.03)}.conv.on{background:rgba(232,197,71,.10)}
+.conv .av{width:40px;height:40px;font-size:12.5px}.conv b{display:block;font-size:13.5px}.conv span{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cthread{display:flex;flex-direction:column;padding:0}.cth{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.bub{display:flex}.bub.agency{justify-content:flex-end}.bw{max-width:70%;padding:9px 12px;border-radius:14px;background:#1d1d25;font-size:13.5px;animation:in .3s}.bub.agency .bw{background:rgba(232,197,71,.16)}.bub.driver .bw{background:rgba(111,168,255,.13)}
+.bw b{display:block;font-size:12px;color:var(--gold);margin-bottom:2px}.bub.driver .bw b{color:var(--blue)}.bw time{display:block;font-size:10.5px;color:var(--mute);margin-top:3px;text-align:right}
+.cin{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.cin input{flex:1;height:42px;border-radius:12px;background:#121217;border:1px solid rgba(255,255,255,.1);padding:0 14px;outline:none}.cin input:focus{border-color:var(--gold)}
+@media (max-width:900px){.chatw{grid-template-columns:1fr;height:auto}.cthread{min-height:420px}}
+.nv.old{opacity:.55}.nv .new{margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:.8px;color:#000;background:var(--gold);border-radius:6px;padding:2px 6px}
+.ov{position:fixed;inset:0;z-index:95}.ovbg{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}.ov.in .ovbg{opacity:1}
+.ovbox{position:absolute;background:#121217;border:1px solid rgba(255,255,255,.09);box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s;opacity:0}
+.ov.right .ovbox{top:0;right:0;bottom:0;width:400px;max-width:100%;border-radius:22px 0 0 22px;transform:translateX(30px);overflow:auto}.ov.center .ovbox{left:50%;top:50%;width:760px;max-width:94vw;border-radius:22px;transform:translate(-50%,-46%)}
+.ov.in .ovbox{opacity:1}.ov.right.in .ovbox{transform:none}.ov.center.in .ovbox{transform:translate(-50%,-50%)}
+.x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:#1d1d25;color:#ccc}
+.pf{padding:26px 22px;position:relative}.pfh{display:flex;gap:14px;align-items:center}.pfav{position:relative;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#2a2f45,#151824);display:grid;place-items:center;font-size:22px;font-weight:800;border:2px solid var(--gold)}
+.pfav .ok{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#000;font-size:13px;font-weight:900;display:grid;place-items:center;border:3px solid #121217}
+.pfn{font-size:21px;font-weight:800}.pfs{font-size:12.5px;color:var(--mute);margin-top:4px;display:flex;align-items:center;gap:8px}.lvl{font-size:11px;font-weight:800;color:#000;background:var(--c);border-radius:8px;padding:2px 8px}
+.pfk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.pfk div{background:#17171d;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.pfk b{display:block;font-size:17px}.pfk span{font-size:11.5px;color:var(--mute)}
+.pfsec{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--mute);margin:18px 0 8px;text-transform:uppercase}.pfcar{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;background:#17171d;border:1px solid var(--line);border-radius:14px;padding:10px}
+.pfcar img{width:86px}.pfcar b{display:block;font-size:13.5px}.pfcar span{font-size:12px;color:var(--mute)}.pfp{display:flex;flex-wrap:wrap;gap:8px}.pfp span{border:1px solid rgba(232,197,71,.3);background:rgba(232,197,71,.07);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:600}.pfp em{font-style:normal;color:var(--gold);margin-left:6px}
+.pfa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pfa div{background:#17171d;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.pfa span{display:block;font-size:11.5px;color:var(--mute)}.pfa b{font-size:13.5px}
+.pfn2{font-size:12px;color:var(--mute);margin-top:16px;line-height:1.5}.cth{flex-direction:row!important;align-items:center;gap:8px}.sysm{align-self:center;font-size:12px;color:var(--mute);background:#17171d;border-radius:10px;padding:6px 12px;margin-top:6px}
+.cin.closed{align-items:center;justify-content:space-between}
+.sh{padding:24px;position:relative}.sh h3{font-size:19px}.shg{display:grid;grid-template-columns:1fr 230px;gap:22px;margin-top:16px}.sms{background:#17171d;border:1px solid var(--line);border-radius:16px;padding:12px}.smsh{font-size:11px;color:var(--mute);font-weight:700;letter-spacing:1px;margin-bottom:6px}
+.smsb{background:#2a6df4;color:#fff;border-radius:16px 16px 4px 16px;padding:10px 12px;font-size:13px;line-height:1.45}.smsb u{color:#dfe9ff}.lnk{display:flex;align-items:center;gap:8px;margin-top:10px;background:#0f0f14;border:1px dashed rgba(255,255,255,.15);border-radius:12px;padding:8px 8px 8px 12px;font-size:13px}.lnk span{flex:1;color:var(--gold)}
+.phn{display:flex;flex-direction:column;align-items:center}.phs{width:210px;height:380px;border-radius:30px;border:6px solid #23232b;background:#0A1128;overflow:hidden;display:flex;flex-direction:column}.phb{padding:16px 12px 8px;background:#0B0B0F}.phb b{display:block;letter-spacing:2px;font-size:11px;color:var(--gold)}.phb span{font-size:12px}
+.phm{flex:1;background:url(map_ph.jpg) 62% 70%/360% auto;position:relative}.dot2{position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px rgba(232,197,71,.25)}
+.phc{background:#0B0B0F;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.phc b{font-size:13px}.phc span{font-size:11px;color:var(--mute)}.plate.sm{width:78px;height:36px;margin-top:4px;border-width:2px}.plate.sm b{font-size:13px}.plate.sm small{font-size:6.5px}
+.cap{font-size:11.5px;color:var(--mute);margin-top:8px}
+@media (max-width:760px){.shg{grid-template-columns:1fr}.phn{display:none}}
+.map.sm .mchip{top:8px;padding:5px 11px;border-radius:10px}.map.sm .mchip b{font-size:12.5px}.map.sm .mchip span{display:none}
+.pay.one{grid-template-columns:1fr}.pay.one label{cursor:default}
+.map::after{content:'© Mapbox © OpenStreetMap';position:absolute;right:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);pointer-events:none}
+.side .brand{flex-wrap:wrap;gap:4px 0;min-width:0}.side .brand small{flex-basis:100%;border-left:0;margin-left:0;padding-left:47px;font-size:10.5px;letter-spacing:3.4px;line-height:1}
+.xp{margin:4px 0 14px;padding:14px;border:1px solid rgba(232,197,71,.22);border-radius:14px;background:linear-gradient(180deg,rgba(232,197,71,.05),rgba(232,197,71,0) 70%)}
+.xh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.xh svg{width:20px;height:20px;color:var(--gold);flex:none}.xh b{font-size:14px}.xh span{margin-left:auto;font-size:12px;color:var(--mute);text-align:right}
+.alq{margin-bottom:10px}
+.alg{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px;max-height:244px;overflow:auto;padding:2px 2px 2px 0}
+.al{display:flex;align-items:center;gap:9px;padding:8px 9px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
+.al:hover{border-color:rgba(255,255,255,.2)}.al.on{border-color:var(--gold);background:rgba(232,197,71,.09)}
+.al img,.al .nol{width:30px;height:30px;border-radius:8px;background:#fff;object-fit:contain;flex:none}.al .nol{background:#23232b;color:var(--mute);display:grid;place-items:center}.al .nol svg{width:16px;height:16px}
+.al span{min-width:0}.al b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.al em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.xsel{margin-top:10px;font-size:12.5px;color:var(--gold);font-weight:600}
+.fl2{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:14px}.fl2 .fld{margin:0}.fl2 .ghost{height:46px;padding:0 16px;white-space:nowrap}
+.err{color:var(--red);font-size:12.5px;margin-top:8px}.xs{font-size:12px;margin:10px 0 0;line-height:1.45}
+.flt{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:13px}
+.flh{display:flex;align-items:center;gap:10px}.flh img{width:36px;height:36px;border-radius:9px;background:#fff;object-fit:contain;flex:none}.flh b{display:block;font-size:13.5px}.flh span{display:block;font-size:12px;color:var(--mute)}
+.flh em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}.flh em.ok{background:rgba(95,211,138,.12);color:var(--green)}.flh em.late{background:rgba(255,107,94,.14);color:var(--red)}
+.flr{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:14px}.flr small{display:block;font-size:11px;color:var(--mute);font-weight:600;letter-spacing:.6px}.flr b{font-size:15px;white-space:nowrap}.flr s{color:var(--mute);font-weight:500;font-size:12px;margin-right:5px}
+.fll{position:relative;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 6px,transparent 6px 11px)}.fll i{position:absolute;top:50%;transform:translate(-50%,-50%) rotate(90deg);color:var(--gold);transition:left 1.4s cubic-bezier(.4,0,.2,1)}.fll i svg{width:18px;height:18px;display:block}
+.flt p{margin:12px 0 0;font-size:12.5px;color:#c9c9d2;line-height:1.5}.flt p b{color:var(--gold)}
+.flog{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--mute)}.flog div{display:flex;gap:10px;margin-top:5px}.flog time{color:var(--text);font-weight:600;min-width:64px}
+.tchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.tc{padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.tc.on{border-color:var(--gold);background:rgba(232,197,71,.09);color:var(--gold)}
+.plf{position:relative}.pdd{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#1b1b22;border:1px solid rgba(255,255,255,.1);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.55);z-index:30;overflow:hidden;display:none}.plf.open .pdd{display:block}
+.pdd button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}.pdd button:hover{background:rgba(255,255,255,.05)}.pdd b{display:block;font-size:13px;font-weight:600}.pdd span{display:block;font-size:11.5px;color:var(--mute)}.pdd svg{width:16px;height:16px;color:var(--gold);flex:none}
+.swr{display:flex;justify-content:flex-end;margin:-10px 6px -8px 0;position:relative;z-index:2}.swap{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:#1b1b22;color:var(--gold);cursor:pointer;display:grid;place-items:center}.swap svg{width:17px;height:17px}
+.note1{font-size:12px;color:var(--mute);margin:-4px 0 14px;line-height:1.45}.note1 b{color:var(--text);font-weight:600}
+.tier.off{opacity:.42;cursor:not-allowed;filter:grayscale(1)}.tier.off em{font-size:12px;color:var(--mute)}
+#dProf{white-space:nowrap}
+@media (max-width:760px){.top .live{font-size:0;padding:9px;gap:0}.top .live .dot{margin:0}}
+.ov.center .ovbox{max-height:92vh;overflow:auto}.ov.center.wide .ovbox{width:880px}
+.btabs{display:flex;gap:6px;margin-bottom:14px}.btabs button{padding:9px 14px;border-radius:11px;font-weight:600;font-size:13px;color:#bdbdc6;background:var(--card);border:1px solid var(--line);cursor:pointer}.btabs button.on{background:rgba(232,197,71,.12);color:var(--gold);border-color:rgba(232,197,71,.35)}
+.btab tr.rc{cursor:pointer;transition:background .15s}.btab tr.rc:hover td{background:rgba(232,197,71,.06)}.btab .vr{color:var(--gold);font-weight:600;font-size:12.5px;white-space:nowrap}
+.inv{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:16px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card2);margin-bottom:10px;cursor:pointer;transition:border-color .2s}.inv:hover{border-color:rgba(232,197,71,.4)}
+.inv .ii{width:40px;height:40px;border-radius:11px;background:rgba(232,197,71,.12);color:var(--gold);display:grid;place-items:center}.inv .ii svg{width:20px;height:20px}
+.inv b{display:block;font-size:14px}.inv span{display:block;font-size:12px;color:var(--mute)}.inv .amt{font-size:16px;font-weight:800;text-align:right}
+.pill{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}.pill.paid{background:rgba(95,211,138,.12);color:var(--green)}.pill.open{background:rgba(232,197,71,.13);color:var(--gold)}
+.rcpt{padding:24px 24px 20px;position:relative}.rcpt .x{z-index:3}
+.rch{display:flex;align-items:center;gap:12px;margin-bottom:16px}.rch img{height:30px}.rch .rk{font-size:11px;letter-spacing:2.4px;color:var(--gold);font-weight:800;padding-left:12px;border-left:1px solid rgba(232,197,71,.35)}
+.rtop{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px}.rtop h3{font-size:20px;letter-spacing:-.3px}.rtop .sub{color:var(--mute);font-size:12.5px;margin-top:3px}.rtop .big{font-size:30px;font-weight:800;letter-spacing:-.8px;text-align:right}
+.rmap{height:230px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;background:#0A1128;position:relative}.rmap svg{display:block;width:100%;height:100%}
+.rsec{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card2)}.rsec h4{font-size:11.5px;letter-spacing:1.2px;color:var(--mute);font-weight:700;margin-bottom:10px;text-transform:uppercase}
+.rrail{display:grid;grid-template-columns:16px 1fr auto;gap:2px 10px;align-items:center}.rrail .ring{width:12px;height:12px;border-radius:50%;border:3px solid var(--gold)}.rrail .ring.w{border-color:#fff}.rrail .cn{width:2px;height:18px;background:linear-gradient(var(--gold),#fff);margin-left:5px}.rrail b{font-size:13.5px}.rrail time{font-size:12.5px;color:var(--mute);text-align:right}
+.rkv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px}.rkv span{color:var(--mute)}.rkv b{text-align:right;font-weight:600}
+.rln{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0}.rln span{color:#c9c9d2}.rln.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:16px;font-weight:800}.rln.tot span{color:var(--text)}
+.racts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.racts .link{margin-left:auto;color:var(--gold);font-weight:600;font-size:13px;background:none;border:0;cursor:pointer}
+.invdoc{padding:28px 30px 24px;position:relative}.invh{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}.invh img{height:34px}.invh .t{text-align:right;padding-right:46px}.invh .t h3{font-size:24px;letter-spacing:-.4px}.invh .t div{font-size:12.5px;color:var(--mute);margin-top:4px}
+.inv3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-bottom:16px}.inv3>div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card2)}.inv3 small{display:block;font-size:11px;letter-spacing:1px;color:var(--mute);font-weight:700;text-transform:uppercase;margin-bottom:6px}.inv3 b{display:block;font-size:13.5px}.inv3 span{display:block;font-size:12.5px;color:#c9c9d2}
+.invtot{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-top:14px}.invtot .rsec{margin:0}
+.fab{position:fixed;right:22px;bottom:22px;z-index:80;display:flex;align-items:center;gap:9px;height:50px;padding:0 18px 0 14px;border-radius:999px;background:linear-gradient(90deg,#F5D96B,#E3BC3A);color:#000;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.2);cursor:pointer;transition:transform .18s,opacity .2s}.fab:hover{transform:translateY(-2px)}.fab svg{width:20px;height:20px}.fab.hide{opacity:0;pointer-events:none;transform:translateY(10px)}.fab i{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:#FF6B5E;border:2px solid #E8C547;display:none}.fab.unread i{display:block}
+.sd{display:flex;flex-direction:column;height:100%}.sdh{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}.sdh .lg{width:44px;height:44px;flex:none}.sdh .lg img{width:44px;height:44px;display:block}.sdh b{display:block;font-size:15px}.sdh span{display:block;font-size:12px;color:var(--mute)}.sdh span em{font-style:normal;color:var(--green)}.sdh .x{position:static;margin-left:auto}
+.sdq{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}.sdq button{padding:7px 11px;border-radius:999px;border:1px solid rgba(232,197,71,.3);color:var(--gold);font-size:12px;font-weight:600;background:rgba(232,197,71,.06);cursor:pointer}
+.sd .msgs{flex:1;min-height:0}.sd .cin input{flex:1;height:44px;border-radius:12px;background:#121217;border:1px solid rgba(255,255,255,.1);padding:0 14px;outline:none}.sd .cin input:focus{border-color:var(--gold)}.sd .cin .btn{width:auto;padding:0 18px;height:44px}
+.sd .foot{font-size:11.5px;color:var(--mute);padding:0 16px 14px;line-height:1.4}
+@media (max-width:760px){.fab{bottom:96px;right:14px;padding:0 14px;height:48px}.fab span{display:none}.inv{grid-template-columns:auto 1fr auto}.inv .pill,.inv .dl{display:none}.inv3{grid-template-columns:1fr}.invtot{grid-template-columns:1fr}.invdoc,.rcpt{padding:20px 16px}.rtop .big{font-size:24px}}
+.iphw{width:calc(414px*var(--k));height:calc(868px*var(--k));flex:none;position:relative}
+.iph{position:absolute;left:0;top:0;width:414px;height:868px;border-radius:66px;padding:12px;transform:scale(var(--k));transform-origin:0 0;background:linear-gradient(145deg,#4a4a52 0%,#1c1c21 35%,#2e2e36 70%,#121216 100%);box-shadow:inset 0 0 0 2px #5d5d68,inset 0 0 0 5px #0c0c0f,0 40px 90px rgba(0,0,0,.65)}
+.iph .sb{position:absolute;width:4px;border-radius:3px;background:linear-gradient(90deg,#2a2a31,#55555f)}.iph .sb.a{left:-3px;top:150px;height:34px}.iph .sb.b{left:-3px;top:210px;height:62px}.iph .sb.c{left:-3px;top:286px;height:62px}.iph .sb.d{right:-3px;top:230px;height:96px}
+.iph .scr{position:relative;width:390px;height:844px;border-radius:55px;overflow:hidden;background:#0A1430}
+.iph .di{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000;z-index:9}
+.iph .stb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 46px;font:600 16px -apple-system,'SF Pro Text',Inter,sans-serif;color:#fff;z-index:8;pointer-events:none}.iph .stb svg{height:13px;display:block}.iph .stb .ic{display:flex;gap:6px;align-items:center}
+.iph .saf{position:absolute;left:14px;right:14px;bottom:30px;height:46px;border-radius:24px;background:rgba(44,44,50,.92);box-shadow:0 6px 20px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;gap:7px;font:500 15px -apple-system,Inter,sans-serif;color:#fff;z-index:8}.iph .saf svg{width:12px;height:12px;opacity:.8}
+.iph .hi{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:138px;height:5px;border-radius:3px;background:rgba(255,255,255,.85);z-index:9}
+.trk{position:absolute;inset:0;font-family:Poppins,Inter,-apple-system,sans-serif;color:#fff}.trk .tmap{position:absolute;inset:0}.trk .tmap svg{display:block;width:100%;height:100%}.trk .clbl{display:none}
+.trk .tbr{position:absolute;top:62px;left:14px;z-index:3;padding:6px 12px;border-radius:999px;background:rgba(11,11,15,.85);font-size:11px;font-weight:700;letter-spacing:.14em;color:#E8C547}
+.trk .tsh{position:absolute;left:0;right:0;bottom:0;z-index:4;background:rgba(11,11,15,.95);border-radius:24px 24px 0 0;border-top:1px solid rgba(255,255,255,.07);padding:10px 18px 92px;display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}
+.trk .grab{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin:0 auto}
+.trk .kk{font-size:11px;font-weight:700;letter-spacing:.14em;color:#E8C547;text-transform:uppercase}.trk .tt{font-size:21px;font-weight:700;line-height:1.25;margin-top:3px}.trk .su{font-size:14px;color:#cfcdd6;margin-top:2px}.trk .su b{color:#fff;font-weight:600}
+.trk .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.trk .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#E8C547,#fff);transition:width .5s linear}
+.trk .dv{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}.trk .av2{width:46px;height:46px;border-radius:50%;flex:none;background:#24242c;border:1.5px solid #E8C547;display:grid;place-items:center;font-weight:700;color:#E8C547}
+.trk .who{flex:1;min-width:0}.trk .who .n{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trk .who .n em{font-style:normal;color:#E8C547;font-size:13px;margin-left:5px}.trk .who .c{font-size:13px;color:#bdbbc5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk .plt{flex:none;background:#fff;color:#111;border-radius:7px;padding:4px 9px;font-size:14px;font-weight:700;letter-spacing:.06em}
+.trk .rl{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:12px;font-size:14px}.trk .rg{width:14px;height:14px;border-radius:50%;border:2.5px solid #E8C547;margin-top:4px;display:grid;place-items:center;background:#0A1430}.trk .rg.dot::after{content:"";width:5px;height:5px;border-radius:50%;background:#E8C547}.trk .rg.w{border-color:#fff}.trk .rg.off{opacity:.45}
+.trk .cn2{width:2px;height:16px;margin:2px 0 2px 6px;background:linear-gradient(#E8C547,#fff);opacity:.55}.trk .lb{font-size:11px;color:#8f8d97;letter-spacing:.06em;text-transform:uppercase}.trk .ad{color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk .ft{font-size:12px;color:#8f8d97;text-align:center}.trk .cta{justify-self:center;font-size:14px;font-weight:600;color:#E8C547;border:1px solid rgba(232,197,71,.5);border-radius:999px;padding:8px 18px}
+.trk .dm{width:56px;height:56px;border-radius:50%;background:rgba(111,224,160,.14);color:#6fe0a0;display:grid;place-items:center;font-size:28px;justify-self:center}.trk .ctr{text-align:center}
+.shg2{display:grid;grid-template-columns:1fr auto;gap:26px;align-items:start}.phcap{text-align:center;font-size:12px;color:var(--mute);margin-top:10px}.phcap b{color:var(--gold);font-weight:600}
+.smsb a,.lnk a{color:inherit;text-decoration:underline;cursor:pointer}.lnk a{color:var(--gold);text-decoration:none;flex:1}
+.ov.phonev .ovbox{width:auto;background:transparent;border:0;box-shadow:none;overflow:visible;max-height:none;display:flex;gap:34px;align-items:center}
+.phside{width:260px;color:#ddd}.phside h3{font-size:20px;margin-bottom:6px}.phside p{font-size:13px;color:var(--mute);line-height:1.5;margin-bottom:14px}.phside .ghost{margin-right:6px;margin-bottom:6px}
+.ov.phonev .x{position:fixed;top:18px;right:18px}
+@media (max-width:860px){.shg2{grid-template-columns:1fr}.shg2 .phwrap{justify-self:center}.ov.phonev .ovbox{flex-direction:column;gap:14px}.phside{display:none}}
+</style></head><body>
+<div id="toasts"></div>
+
+<!-- LOGIN -->
+<section id="login">
+  <div class="lg">
+    <div class="brand"><img src="logo.png" alt="Cruise in Ride" style="height:58px"><small>PARTNERS</small></div>
+    <h1>Acceso para agencias</h1>
+    <p>Entra con la cuenta que te dio Cruise para crear y seguir los viajes de tus clientes.</p>
+    <label class="fld"><span>Correo</span><input id="lgMail" value="dispatch@bayfronttravel.com"></label>
+    <label class="fld"><span>Contraseña</span><input type="password" value="••••••••••"></label>
+    <button class="btn" id="lgGo">Entrar</button>
+    <div class="note">Código de 6 dígitos al correo la primera vez en cada computadora · Este acceso no es el panel de Cruise</div>
+  </div>
+</section>
+
+<!-- APP -->
+<section id="app" class="hide">
+  <nav class="side" id="side"></nav>
+  <main id="main"></main>
+</section>
+
+<div id="demo"><span>VER COMO</span><button data-r="dispatcher" class="on">Dispatcher de agencia</button><button data-r="agencyadmin">Admin de agencia</button><button data-r="owner">Cruise (dueño)</button><button data-r="login">Pantalla de login</button></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',trips:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',bill:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="7" r="2.5"/><path d="M16 13c3 0 6 2 6 5"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',agency:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const ST={search:['Buscando conductor','c-search'],assigned:['Conductor asignado','c-assigned'],enroute:['En camino','c-enroute'],arrived:['Llegó','c-arrived'],intrip:['En viaje','c-intrip'],done:['Terminado','c-done'],sched:['Reserva','c-sched'],cancel:['Cancelado','c-cancel']};
+const ORDER=['search','assigned','enroute','arrived','intrip','done'];
+const now=()=>{const d=new Date();return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+const fmt=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const SEED1051=(()=>{const e=earliest(),pk=Math.min(e.min+90,1425);return {id:1051,pax:'Laura V.',phone:'(786) •••-3304',from:'MIA · Terminal D (North) — American Airlines',to:'Fontainebleau Miami Beach',day:e.day,pick:pk,when:`${e.day?'Mañana':'Hoy'} · ${clk(pk)}`,tier:'Premium',price:58.75,status:'sched',drv:{n:'Michael R.',car:'Toyota Camry negro',plate:'MRC·2K7',r:4.93,trips:1240,since:'2024',lvl:'Oro',langs:'Español · English',from:'Venezuela',praise:[['Amable',88],['Carro limpio',71],['Buena ruta',40]]},times:{},flight:{c:'AA',num:'1234',al:'American Airlines',term:'Terminal D (North)',city:'Nueva York',iata:'JFK',pickup:true,land:pk-20,pick:pk,dep:pk+150,status:'ok',log:[]}}})();
+const S={role:'dispatcher',page:'home',tab:'live',sel:null,feed:[],seq:1052,
+  trips:[
+   {id:1049,pax:'Andrea M.',phone:'(305) •••-4410',from:'Four Seasons Brickell',to:'MIA · Terminal D',when:'Hoy · 1:40 PM',tier:'Premium',price:58.75,status:'intrip',drv:{n:'Carlos D.',car:'Chevrolet Traverse negra',plate:'LQX·K82',r:4.95,trips:860,since:'2025',lvl:'Platino',langs:'Español · English',from:'Colombia',praise:[['Amable',141],['Carro limpio',120],['Buena ruta',77]]},prog:.55,times:{search:'1:22 PM',assigned:'1:23 PM',enroute:'1:24 PM',arrived:'1:38 PM',intrip:'1:41 PM'}},
+   {id:1050,pax:'John P.',phone:'(786) •••-1290',from:'Kimpton EPIC Hotel',to:'PortMiami · Terminal B — Norwegian Cruise Line',when:'Mañana · 9:30 AM',tier:'VIP',price:96.10,status:'sched',cruise:{k:'norwegian',n:'Norwegian Cruise Line',term:'B',ship:'Norwegian Encore',pickup:false},drv:{n:'Luis G.',car:'Chevrolet Suburban negra · 2025',plate:'VIP·L25',r:4.98,trips:2104,since:'2023',lvl:'Élite',langs:'Español · English',from:'Venezuela',praise:[['Amable',402],['Manejo suave',351],['Carro limpio',330]]},times:{}},
+   SEED1051,
+   {id:1047,pax:'Sofía R.',phone:'(305) •••-7781',from:'MIA · Terminal J',to:'JW Marriott Marquis',when:'Hoy · 10:05 AM',tier:'Standard',price:31.40,status:'done',drv:{n:'Luis G.',car:'Toyota Camry gris',plate:'MJT·4R9',r:4.9},times:{done:'10:41 AM'}}
+  ]};
+let tier='Standard',payMode='agency';
+S.chat='cruise';S.closed={};
+S.chats={cruise:[{f:'cruise',w:'Cruise',m:'Hola María, ¿en qué te ayudamos?',t:'1:10 PM'},{f:'agency',w:'María G.',m:'El cliente del #1049 lleva 2 maletas grandes extra.',t:'1:12 PM'},{f:'cruise',w:'Cruise',m:'Listo, se lo avisamos al conductor.',t:'1:12 PM'}],
+ 'drv-1049':[{f:'agency',w:'María G.',m:'Hola Carlos, Andrea sale por la puerta principal del lobby.',t:'1:36 PM'},{f:'driver',w:'Carlos D.',m:'Perfecto, ya estoy afuera.',t:'1:37 PM'}],
+ 'drv-1050':[{f:'agency',w:'Kevin R.',m:'Buenos días Luis, John viaja con 3 maletas para el crucero.',t:'12:05 PM'},{f:'driver',w:'Luis G.',m:'Entendido, llevo la Suburban con espacio de sobra.',t:'12:09 PM'}]};
+S.audit=[{t:'1:41 PM',w:'Sistema',m:'#1049 · Andrea M. abordó'},{t:'1:36 PM',w:'María G.',m:'escribió al conductor de #1049'},{t:'12:05 PM',w:'Kevin R.',m:'escribió al conductor de #1050'},{t:'12:02 PM',w:'Kevin R.',m:'reservó #1050 · VIP mañana 9:30 AM'},{t:'8:58 AM',w:'María G.',m:'inició sesión desde Chrome · Miami'}];
+const USER={dispatcher:'María G.',agencyadmin:'María G.',owner:'Dueño'};
+function logAct(m){if(S.role==='owner')return;S.audit.unshift({t:now(),w:USER[S.role],m});S.audit=S.audit.slice(0,80);const a=$('#auditList');if(a&&S.page==='audit')a.insertAdjacentHTML('afterbegin',auditRow(S.audit[0]));}
+const auditRow=e=>`<div class="ev"><time>${e.t}</time><div><b>${e.w}</b> ${e.m} <span class="badge" style="margin-left:6px">Bayfront Travel</span></div></div>`;
+const canDriverChat=t=>!!t.drv&&!['done','cancel'].includes(t.status);
+const PRICES={Standard:34.02,'Electric Pro':39.40,Premium:58.75,VIP:96.10},IMG={Standard:'standard','Electric Pro':'electric_pro',Premium:'premium',VIP:'vip'};
+
+function toast(t,s){const el=document.createElement('div');el.className='toast';el.innerHTML=`<b>${t}</b><span>${s||''}</span>`;$('#toasts').prepend(el);setTimeout(()=>{el.style.opacity=0;el.style.transform='translateX(20px)';setTimeout(()=>el.remove(),400)},4200);}
+function event(t){S.feed.unshift({t:now(),m:t});S.feed=S.feed.slice(0,30);if(S.page==='home'){const f=$('#feed');if(f){f.insertAdjacentHTML('afterbegin',`<div class="ev"><time>${now()}</time><div>${t}</div></div>`);while(f.children.length>9)f.lastChild.remove();}}}
+
+/* ---------- side nav ---------- */
+function side(){
+  const r=S.role;let items;
+  if(r==='owner')items=[['p_home','Inicio','home'],['trips','Viajes','trips'],['p_map','Mapa','map'],['p_res','Reservas','trips'],['p_riders','Pasajeros','team'],['p_drivers','Conductores','team'],['p_verif','Verificación','bill'],['achats','Soporte · Agencias','chat'],['agencies','Agencias','agency'],['audit','Actividad de agencias','bill']];
+  else{items=[['home','Inicio','home'],['trips','Viajes','trips'],['new','Nuevo viaje','plus'],['map','Mapa en vivo','map'],['bill','Facturación','bill']];if(r==='agencyadmin')items.push(['team','Equipo','team']);items.push(['msgs','Mensajes','chat']);}
+  const live=S.trips.filter(t=>['search','assigned','enroute','arrived','intrip'].includes(t.status)).length;
+  $('#side').innerHTML=`<div class="brand" style="padding:2px 2px"><img src="logo.png" alt="Cruise in Ride" style="height:42px"><small>${r==='owner'?'PANEL':'PARTNERS'}</small></div>
+  ${r==='owner'?'<div class="org"><b>Cruise Dispatch — Panel</b><span>Tu panel de siempre · acceso total</span></div>':'<div class="org"><b>Bayfront Travel</b><span>Agencia asociada · Miami</span></div>'}
+  ${items.map(([k,l,i])=>`<button class="nv ${S.page===k?'on':''} ${k.startsWith('p_')?'old':''}" data-p="${k}">${svg(i)}${l}${k==='trips'&&live?`<span class="ct">${live}</span>`:''}${r==='owner'&&['achats','agencies','audit'].includes(k)?'<span class="new">NUEVO</span>':''}</button>`).join('')}
+  <div class="me"><div class="av">${r==='owner'?'JM':'MG'}</div><div><b>${r==='owner'?'Dueño':'María G.'}</b><span>${{dispatcher:'Dispatcher',agencyadmin:'Admin de agencia',owner:'Superadmin'}[r]}</span></div></div>`;
+  document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>go(b.dataset.p));
+}
+const PNAME={home:'el inicio',trips:'la lista de viajes',new:'Nuevo viaje',map:'el mapa en vivo',bill:'la facturación',team:'el equipo',msgs:'los mensajes'};
+function go(p,sel){if(p.startsWith('p_')){toast('Página de siempre del panel','Aquí se muestran las partes nuevas');return;}S.page=p;if(sel!==undefined)S.sel=sel;if(p==='detail')logAct(`abrió el viaje #${S.sel}`);else if(PNAME[p])logAct(`abrió ${PNAME[p]}`);side();render();window.scrollTo(0,0);}
+function head(t,sub){return `<div class="top"><div><h2>${t}</h2><div class="sub">${sub}</div></div><div class="live"><span class="dot"></span>En vivo · <span id="ago">ahora</span></div><button class="bell">${svg('chat')}<i></i></button></div>`}
+function chip(s){const[a,c]=ST[s];return `<span class="chip ${c}">${a}</span>`}
+function tripRow(t){return `<div class="row" data-id="${t.id}"><div>${chip(t.status)}</div><div><b>${t.pax} · #${t.id}</b><div class="rt">${t.from} → ${t.to}</div></div><div class="tm"><b>${t.when}</b><div>${t.drv?t.drv.n:'—'}</div></div></div>`}
+function bindRows(){document.querySelectorAll('[data-id]').forEach(r=>r.onclick=()=>go('detail',+r.dataset.id));}
+
+/* ---------- live map engine: every ride of the agency, on real streets ---------- */
+const MW=2400,MH=1600,LO2PAD=600; /* the farthest picture reaches 600 more above and below */
+function mkPath(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,c,L:c[c.length-1]}}
+const PATH={drv:mkPath(PT.drv),trip:mkPath(PT.trip)};
+function at(P,s){s=Math.max(0,Math.min(P.L,s));let i=1;while(i<P.c.length-1&&P.c[i]<s)i++;const k=(s-P.c[i-1])/((P.c[i]-P.c[i-1])||1);return[P.p[i-1][0]+(P.p[i][0]-P.p[i-1][0])*k,P.p[i-1][1]+(P.p[i][1]-P.p[i-1][1])*k,i]}
+const LIVE=['assigned','enroute','arrived','intrip'];
+function vis(t){if(t.status==='assigned')return{path:'drv',f:0,car:1};if(t.status==='enroute')return{path:'drv',f:t.prog||0,car:1};if(t.status==='arrived')return{path:'drv',f:1,car:1};if(t.status==='intrip')return{path:'trip',f:t.prog||0,car:1};return{path:'trip',f:0,car:0}}
+const pl=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+const grad=(id,a,b)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><stop offset="0" stop-color="#E8C547"/><stop offset="1" stop-color="#fff"/></linearGradient>`;
+const tri=(pts,g,attr)=>`<polyline ${attr} class="ln" points="${pl(pts)}" stroke="#E8C547" stroke-opacity=".28" stroke-width="13" filter="url(#bl)"/><polyline ${attr} class="ln" points="${pl(pts)}" stroke="#06070a" stroke-opacity=".8" stroke-width="8.5"/><polyline ${attr} class="ln" points="${pl(pts)}" stroke="url(#${g})" stroke-width="5.5"/>`;
+const PIN_A='<path d="M-9 4l9 5 9-5" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9 4l9 5 9-5" fill="none" stroke="#E8C547" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0C0 0-14-14-14-25a14 14 0 0 1 28 0C14-14 0 0 0 0z" fill="#E8C547" stroke="#000" stroke-opacity=".55" stroke-width="1.5"/><circle cy="-25" r="4.6" fill="#000"/>';
+const PIN_B='<path d="M-9 4l9 5 9-5" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9 4l9 5 9-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0C0 0-14-14-14-25a14 14 0 0 1 28 0C14-14 0 0 0 0z" fill="#fff" stroke="#000" stroke-opacity=".55" stroke-width="1.5"/><path d="M0-4l-1.6 1.2V1L-6 3.6V5l4.4-1.4V6.4L-3 7.6V8.8L0 8l3 .8V7.6L1.6 6.4V3.6L6 5V3.6L1.6 1V-2.8z" fill="#000" transform="translate(0,-25) scale(.95)"/>';
+const PIN_W=PIN_B.replace(/<path d="M0-4l[^"]*"[^>]*\/>/,'<circle cy="-25" r="4.6" fill="#000"/>');
+const CAR='<circle r="23" fill="#E8C547" opacity=".18"/><circle r="16" fill="#0B1530" stroke="#E8C547" stroke-width="2.8"/><path class="arr" d="M0-9.5L7.5 7.5 0 3.6-7.5 7.5z" fill="#fff"/>';
+function etaText(t){return{assigned:'Asignado',enroute:`Llega en ${Math.max(1,Math.ceil(7*(1-(t.prog||0))))} min`,arrived:'Esperando',intrip:`Destino en ${Math.max(1,Math.ceil(16*(1-(t.prog||0))))} min`}[t.status]||''}
+/* list = the rides this map shows. One ride going to the pickup frames
+   car + pickup; anything else frames the whole trip (both pins). */
+function mapSvg(list,padl,o){o=o||{};
+ const cars=list.filter(t=>vis(t).car),still=list.filter(t=>!vis(t).car);
+ const fit=!list.length?'none':(list.length===1&&['assigned','enroute','arrived'].includes(list[0].status))?'drv':'all';
+ if(!list.length)return `<svg class="mv" data-fit="none" viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid slice"><image class="i0" href="map.jpg" width="${MW}" height="${MH}"/><image class="i1" href="map_lo.jpg" width="${MW}" height="${MH}" style="display:none"/><image class="i2" href="map_lo2.jpg" x="0" y="${-LO2PAD}" width="${MW}" height="${MH+2*LO2PAD}" style="display:none"/></svg>`;
+ const needA=list.some(t=>t.status!=='intrip');
+ let s=`<svg class="mv" data-fit="${fit}" data-padl="${padl||36}" ${o.padt?`data-padt="${o.padt}"`:''} ${o.padb?`data-padb="${o.padb}"`:''} viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid meet"><image class="i0" href="map.jpg" width="${MW}" height="${MH}"/><image class="i1" href="map_lo.jpg" width="${MW}" height="${MH}" style="display:none"/><image class="i2" href="map_lo2.jpg" x="0" y="${-LO2PAD}" width="${MW}" height="${MH+2*LO2PAD}" style="display:none"/>
+ <defs>${grad('gd',PT.drv[0],PT.a)}${grad('gt',PT.a,PT.b)}<filter id="bl"><feGaussianBlur stdDeviation="4"/></filter></defs>
+ <polyline class="ln" points="${pl(PT.trip)}" stroke="#fff" stroke-opacity=".22" stroke-width="4"/>`;
+ if(still.length)s+=tri(PT.trip,'gt','');
+ cars.forEach(t=>{const v=vis(t);s+=tri(PATH[v.path].p,v.path==='drv'?'gd':'gt',`data-line="${t.id}"`);});
+ /* a ride that starts at the airport: the gold pickup pin goes there, a plain white pin at the address */
+ const rev=list.length===1&&!vis(list[0]).car&&/^(MIA|PortMiami)/.test(list[0].from);
+ if(rev){s=s.replace(grad('gt',PT.a,PT.b),grad('gt',PT.b,PT.a));s+=`<g class="pin" data-x="${PT.a[0]}" data-y="${PT.a[1]}">${PIN_W}</g><g class="pin" data-x="${PT.b[0]}" data-y="${PT.b[1]}">${PIN_A}</g>`;}
+ else{if(needA)s+=`<g class="pin" data-x="${PT.a[0]}" data-y="${PT.a[1]}">${PIN_A}</g>`;
+ s+=`<g class="pin" data-x="${PT.b[0]}" data-y="${PT.b[1]}">${PIN_B}</g>`;}
+ cars.forEach(t=>{s+=`<g class="car" data-id="${t.id}">${CAR}</g><g class="clbl" data-id="${t.id}"><rect x="18" y="-44" rx="9" height="27" width="120" fill="#16161c" stroke="rgba(255,255,255,.14)"/><text x="29" y="-26" font-size="12.5" font-weight="700" fill="#fff" font-family="Inter,system-ui,sans-serif"></text></g>`;});
+ return s+'</svg>';
+}
+/* what's left of each ride on this map: the car + the rest of its line + the pin it goes to */
+function activePts(sv){let out=[];sv.querySelectorAll('g.car').forEach(g=>{const t=S.trips.find(x=>x.id==g.dataset.id);if(!t)return;const v=vis(t),P=PATH[v.path],c=at(P,v.f*P.L);
+ out=out.concat([[c[0],c[1]]],P.p.slice(c[2]),[v.path==='drv'?PT.a:PT.b]);});
+ if(!out.length)out=[PT.a].concat(PATH.trip.p.filter((q,i)=>PATH.trip.c[i]<PATH.trip.L*.4));return out;}
+function frameFor(pts,W,H,sv){let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+ const small=H<340,padl=small?24:(+sv.dataset.padl||36),padr=small?24:40,padT=+sv.dataset.padt||(small?56:86),padB=+sv.dataset.padb||(small?22:48);
+ const k0=Math.max((x1-x0)/Math.max(80,W-padl-padr),(y1-y0)/Math.max(80,H-padT-padB));
+ x0-=padl*k0;x1+=padr*k0;y0-=padT*k0;y1+=padB*k0;let w=x1-x0,h=y1-y0;const a=W/H;
+ if(w/h<a){const nw=h*a;x0-=(nw-w)/2;w=nw;}else{const nh=w/a;y0-=(nh-h)/2;h=nh;}
+ /* never blow the picture up more than 1.2x: big blurry street names look like a mistake */
+ if(w<W/1.2){const cx=x0+w/2,cy=y0+h/2;w=W/1.2;h=w/a;x0=cx-w/2;y0=cy-h/2;}
+ /* the rider page: the bottom of the frame sits under the sheet, so only the part above it needs map picture */
+ const vf=sv.dataset.padb?Math.max(.3,(H-(+sv.dataset.padb))/H):1;
+ const sc0=Math.min(1,MW/w,MH/(h*vf)),fits=sc0>.86;
+ /* never frame past the map picture: no empty bands */
+ if(sc0<1){const cx=x0+w/2,cy=y0+h/2;w*=sc0;h*=sc0;x0=cx-w/2;y0=cy-h/2;}
+ x0=Math.max(0,Math.min(MW-w,x0));y0=Math.max(0,Math.min(MH-h*vf,y0));return{x0,y0,w,h,fits};}
+function fitMaps(){document.querySelectorAll('svg.mv').forEach(sv=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+ /* nobody driving one of your rides: the whole city, nothing zoomed */
+ if(sv.dataset.fit==='none'){const a=W/H;let w=Math.min(MW,Math.max(W*1.15,1300)),h=w/a;if(h>MH){h=MH;w=h*a;}const cx=(PT.a[0]+PT.b[0])/2,cy=(PT.a[1]+PT.b[1])/2;const x0=Math.max(0,Math.min(MW-w,cx-w/2)),y0=Math.max(0,Math.min(MH-h,cy-h/2));sv.setAttribute('viewBox',`${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);pickPic(sv,W/w);return;}
+ const all=sv.dataset.fit==='drv'?PT.drv.concat([PT.a]):PT.trip.concat(PT.drv,[PT.a,PT.b]);
+ let f=frameFor(all,W,H,sv);
+ /* a tall phone box can't hold the whole trip: show what's left of the ride instead */
+ if(!f.fits&&sv.querySelector('g.car'))f=frameFor(activePts(sv),W,H,sv);
+ /* the rider page with no car on the map: show the end that matters (the pickup before, where they arrived after) */
+ else if(!f.fits&&sv.dataset.padb){const tk=sv.closest('.trk'),t=tk&&S.trips.find(x=>x.id==tk.dataset.t);if(t){const rev=/^(MIA|PortMiami)/.test(t.from),fin=t.status==='done'||t.status==='cancel',atEnd=fin?!rev:rev,P=PATH.trip;
+  f=frameFor(atEnd?P.p.filter((q,i)=>P.c[i]>P.L*.55).concat([PT.b]):[PT.a].concat(P.p.filter((q,i)=>P.c[i]<P.L*.45)),W,H,sv);}}
+ const {x0,y0,w,h}=f;
+ sv.setAttribute('viewBox',`${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+ pickPic(sv,W/w);
+ const ms=Math.max(.6,Math.min(1,Math.min(W,H*1.7)/720)),k=(w/W)*ms;sv.dataset.k=k;
+ sv.querySelectorAll('.pin').forEach(p=>p.setAttribute('transform',`translate(${p.dataset.x},${p.dataset.y}) scale(${k.toFixed(4)})`));});
+ drawCars(0);}
+addEventListener('resize',fitMaps);
+function drawCars(dt){document.querySelectorAll('svg.mv').forEach(sv=>{const k=+sv.dataset.k||1;
+ sv.querySelectorAll('g.car').forEach(g=>{const t=S.trips.find(x=>x.id==g.dataset.id);if(!t)return;const v=vis(t),P=PATH[v.path],s=v.f*P.L,[x,y,i]=at(P,s),a=at(P,s-8),b=at(P,s+14);
+  const hd=Math.atan2(b[0]-a[0],-(b[1]-a[1]))*180/Math.PI;if(t.rot==null)t.rot=hd;t.rot+=(((hd-t.rot+540)%360)-180)*Math.min(1,dt?dt*8:1);
+  g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(4)})`);g.querySelector('.arr').setAttribute('transform',`rotate(${t.rot.toFixed(1)})`);
+  const rest=pl([[x,y]].concat(P.p.slice(i)));sv.querySelectorAll(`[data-line="${t.id}"]`).forEach(e=>e.setAttribute('points',rest));
+  const lb=sv.querySelector(`g.clbl[data-id="${t.id}"]`);if(lb){lb.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(4)})`);const tx=`#${t.id} · ${etaText(t)}`,te=lb.querySelector('text'),rc=lb.querySelector('rect'),wd=tx.length*7.4+22;if(te.textContent!==tx)te.textContent=tx;const vb=sv.viewBox.baseVal,left=x+(wd+30)*k>vb.x+vb.width;rc.setAttribute('width',wd.toFixed(0));rc.setAttribute('x',left?(-wd-18).toFixed(0):'18');te.setAttribute('x',left?(-wd-7).toFixed(0):'29');}});});
+ document.querySelectorAll('[data-eta]').forEach(e=>{const t=S.trips.find(x=>x.id==e.dataset.eta);if(t){const tx=etaText(t);if(e.textContent!==tx)e.textContent=tx;}});}
+let lastT=performance.now();
+function frame(tm){const dt=Math.min(.1,(tm-lastT)/1000);lastT=tm;
+ S.trips.forEach(t=>{if((t.status==='enroute'||t.status==='intrip')&&t.ps!=null){t.prog=Math.min(1,(tm-t.ps)/t.pd);
+  if(t.prog>=1&&!t.fired){t.fired=1;if(t.status==='enroute'){setStatus(t,'arrived',`${t.drv.n} llegó por ${t.pax}`,'Tu conductor llegó');setTimeout(()=>{t.prog=0;t.ps=performance.now();t.pd=16000;t.fired=0;setStatus(t,'intrip',`${t.pax} ya va en camino al destino`,'En viaje');},5000);}
+   else setStatus(t,'done',`Viaje #${t.id} terminado · ${fmt(t.price)} a la cuenta de la agencia`,'Viaje terminado');}}});
+ drawCars(dt);if(S.page==='detail'){const ch=$('#dChip b'),t=S.trips.find(x=>x.id===S.sel);if(ch&&t){const tx=chipText(t);if(ch.textContent!==tx)ch.textContent=tx;}}
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+
+const bubble=x=>`<div class="bub ${x.f}"><div class="bw">${x.f==='agency'?'':`<b>${x.w}</b>`}${x.m}<time>${x.f==='agency'?x.w+' · ':''}${x.t}</time></div></div>`;
+const REPLIES={drv:['Entendido 👍','Voy en camino, llego en unos minutos.','Perfecto, le aviso cuando esté afuera.'],cruise:['Recibido, ya lo revisamos.','Listo, se lo pasamos al conductor.']};
+function sendMsg(k,x){S.chats[k]=S.chats[k]||[];S.chats[k].push(x);
+ if(x.f==='agency')logAct(k==='cruise'?'escribió a Cruise':`escribió al conductor de #${k.slice(4)}`);
+ if((S.page==='msgs'&&S.chat===k)||(S.page==='achats'&&S.ochat===k)){const box=$('#msgs');if(box){box.insertAdjacentHTML('beforeend',bubble(x));box.scrollTop=box.scrollHeight;}}
+ const dm=$('#dmsgs');if(dm&&k==='cruise'){dm.insertAdjacentHTML('beforeend',bubble(x));dm.scrollTop=dm.scrollHeight;}
+ if(k==='cruise'&&x.f==='cruise'&&!dm){const fb=$('#fab');fb&&fb.classList.add('unread');}
+ if(x.f==='agency'){const isD=k!=='cruise',t=isD?S.trips.find(y=>'drv-'+y.id===k):null;const pool=REPLIES[isD?'drv':'cruise'];
+  setTimeout(()=>{const who=isD?(t&&t.drv?t.drv.n:'Conductor'):'Cruise';sendMsg(k,{f:isD?'driver':'cruise',w:who,m:pool[Math.floor(Math.random()*pool.length)],t:now()});if((S.page!=='msgs'||S.chat!==k)&&!(k==='cruise'&&$('#dmsgs')))toast(`Mensaje de ${who}`,isD?`Viaje #${k.slice(4)}`:'Soporte');},2200);}}
+function overlay(html,cls){closeOv();const o=document.createElement('div');o.id='ov';o.className='ov '+(cls||'');o.innerHTML=`<div class="ovbg"></div><div class="ovbox">${html}</div>`;document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('in'));o.querySelector('.ovbg').onclick=closeOv;o.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeOv);return o;}
+function closeOv(){const o=$('#ov');if(!o)return;o.classList.remove('in');setTimeout(()=>o.remove(),260);}
+const LV={Plata:'#C9CDD6',Oro:'#E8C547',Platino:'#9FE3E0',Élite:'#F5D96B'};
+function showDriver(t){const d=t.drv;if(!d)return;logAct(`vio el perfil del conductor de #${t.id}`);
+ overlay(`<div class="pf"><button class="x" data-close>✕</button>
+ <div class="pfh"><div class="pfav">${d.n.split(' ').map(w=>w[0]).join('')}<span class="ok">✓</span></div><div><div class="pfn">${d.n}</div><div class="pfs"><span class="lvl" style="--c:${LV[d.lvl]||'#E8C547'}">${d.lvl}</span> Conductor de Cruise desde ${d.since}</div></div></div>
+ <div class="pfk"><div><b>★ ${d.r}</b><span>Calificación</span></div><div><b>${d.trips.toLocaleString('en-US')}</b><span>Viajes</span></div><div><b>${new Date().getFullYear()-(+d.since)||1} año${new Date().getFullYear()-(+d.since)===1?'':'s'}</b><span>En Cruise</span></div></div>
+ <div class="pfsec">Su carro</div><div class="pfcar"><img src="img/${/Suburban|Escalade/.test(d.car)?'vip':/Traverse/.test(d.car)?'premium':'standard'}.png"><div><b>${d.car}</b><span>Viaje #${t.id} · ${t.tier}</span></div><div class="plate"><small>FLORIDA</small><b>${d.plate}</b></div></div>
+ <div class="pfsec">Lo que más le dicen los pasajeros</div><div class="pfp">${d.praise.map(([n,c])=>`<span>${n}<em>${c}</em></span>`).join('')}</div>
+ <div class="pfsec">Sobre él</div><div class="pfa"><div><span>Idiomas</span><b>${d.langs}</b></div><div><span>De</span><b>${d.from}</b></div></div>
+ <div class="pfn2">Cruise nunca muestra el teléfono, el apellido ni los documentos de un conductor. Para hablar con él usa este chat.</div>
+ <button class="btn" data-close style="margin-top:14px">Volver al chat</button></div>`,'right');}
+
+/* ---------- the rider's live page (same as cruiseinride.com/track), inside a real phone ---------- */
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
+function trkSheet(t){const n=t.pax,d=t.drv,dest=t.to.split(' — ')[0],st=t.status,p=t.prog||0;
+ let kk=`Viaje de ${n}`,tt='',su='',bar=null,ft='Se actualiza en vivo · el link se apaga al terminar el viaje',done=false,cta=false;
+ if(st==='search'){tt=`Buscando conductor para ${n}`;su='Esta página se actualiza sola.';}
+ else if(st==='sched'){tt=`${n} tiene un viaje reservado`;su=`${t.when}${d?` · lo lleva <b>${d.n}</b>`:''}`;}
+ else if(st==='assigned'||st==='enroute'){const m=Math.max(1,Math.ceil(7*(1-(st==='enroute'?p:0))));tt=`${d.n} va por ${n}`;su=`Llega a la recogida en <b>${m} min</b> · ${clk(nowMin()+m)}`;bar=st==='enroute'?p:0;}
+ else if(st==='arrived'){tt=`${d.n} llegó por ${n}`;su='Esperando en la recogida';bar=1;}
+ else if(st==='intrip'){const m=Math.max(1,Math.ceil(16*(1-p)));tt=`${n} va a ${dest}`;su=`Llega a las <b>${clk(nowMin()+m)}</b> · ${m} min`;bar=p;}
+ else if(st==='done'){done=true;tt=`${n} llegó`;su=`A ${dest}${t.times.done?', a las '+t.times.done:''}`;ft='El viaje terminó: ya no se comparte la ubicación del carro.';cta=true;}
+ else if(st==='cancel'){tt='Este viaje se canceló';ft='Ya no se comparte la ubicación del carro.';cta=true;}
+ const live=['assigned','enroute','arrived','intrip'].includes(st);
+ return `<div class="grab"></div>${done?'<div class="dm">✓</div>':''}<div class="${done?'ctr':''}">${done?'':`<div class="kk">${kk}</div>`}<div class="tt">${tt}</div>${su?`<div class="su">${su}</div>`:''}</div>
+ ${bar!=null?`<div class="bar"><i style="width:${Math.round(bar*100)}%"></i></div>`:''}
+ ${d&&live?`<div class="dv"><div class="av2">${d.n.split(' ').map(w=>w[0]).join('')}</div><div class="who"><div class="n">${d.n}<em>★ ${d.r}</em></div><div class="c">${d.car}</div></div><div class="plt">${d.plate}</div></div>`:''}
+ ${done||st==='cancel'?'':`<div class="rl"><div class="rg dot ${st==='intrip'?'off':''}"></div><div><div class="lb">Recogida</div><div class="ad">${t.from.split(' — ')[0]}</div></div><div><div class="cn2"></div></div><div></div><div class="rg w"></div><div><div class="lb">Destino</div><div class="ad">${dest}</div></div></div>`}
+ <div class="ft">${ft}</div>${cta?'<div class="cta">Pide tu Cruise</div>':''}`;}
+const STB=`<span class="clk"></span><span class="ic"><svg viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" fill="#fff"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4C13.4 1.4 10.8.3 8 .3S2.6 1.4.7 3.2L2 4.6c1.6-1.5 3.7-2.4 6-2.4zm0 3.8c1.3 0 2.5.5 3.4 1.3l1.3-1.4C11.5 4.8 9.8 4.1 8 4.1s-3.5.7-4.7 1.8l1.3 1.4C5.5 6.5 6.7 6 8 6zm0 3.8c.6 0 1.1.2 1.5.6L8 12 6.5 10.4c.4-.4.9-.6 1.5-.6z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#fff"/><rect x="24.5" y="4" width="1.6" height="4" rx=".8" fill="#fff" fill-opacity=".45"/></svg></span>`;
+function phoneHtml(t,k){return `<div class="iphw" style="--k:${k}"><div class="iph"><span class="sb a"></span><span class="sb b"></span><span class="sb c"></span><span class="sb d"></span><div class="scr"><div class="di"></div><div class="stb">${STB}</div>
+ <div class="trk" data-t="${t.id}"><div class="tmap"></div><div class="tbr">CRUISE IN RIDE</div><div class="tsh"></div></div>
+ <div class="saf"><svg viewBox="0 0 12 14" fill="#fff"><path d="M6 0a3.5 3.5 0 0 0-3.5 3.5V6H2a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-.5V3.5A3.5 3.5 0 0 0 6 0zm2 6H4V3.5a2 2 0 1 1 4 0z"/></svg>cruiseinride.com</div><div class="hi"></div></div></div></div>`;}
+/* keeps every phone on screen in step with the ride: text each half second, the map when the ride changes phase */
+
+/* the map picture drawn at the zoom closest to what is on screen: street names keep their size */
+function pickPic(sv,sc){const want=sc>=.7?'i0':sc>=.35?'i1':'i2';if(sv.dataset.pic===want)return;sv.dataset.pic=want;['i0','i1','i2'].forEach(c=>{const im=sv.querySelector('image.'+c);if(im)im.style.display=c===want?'':'none';});}
+/* ---------- the rider's share page, drawn the way cruiseinride.com/track draws it ---------- */
+const RING_G='<circle r="8.2" fill="#0A1430" stroke="#E8C547" stroke-width="3.5"/><circle r="3" fill="#E8C547"/>',RING_W='<circle r="8.2" fill="#0A1430" stroke="#fff" stroke-width="3.5"/>';
+const carKind=t=>/vip|electric|suv/i.test(t.tier)?'suv':/premium|sedan/i.test(t.tier)?'sedan':'economy';
+let trkSeq=0;
+function trkBuild(el,t){const g='tg'+(++trkSeq);el._g=g;el._cam=null;el._b=null;
+ el.querySelector('.tmap').innerHTML=`<svg class="tmv" preserveAspectRatio="none"><image class="i0" href="map.jpg" width="${MW}" height="${MH}"/><image class="i1" href="map_lo.jpg" width="${MW}" height="${MH}" style="display:none"/><image class="i2" href="map_lo2.jpg" x="0" y="${-LO2PAD}" width="${MW}" height="${MH+2*LO2PAD}" style="display:none"/>
+ <defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E8C547"/><stop offset="1" stop-color="#fff"/></linearGradient><filter id="${g}s" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-opacity=".55"/></filter></defs>
+ <polyline class="tcs" fill="none" stroke="#05070F" stroke-opacity=".7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+ <polyline class="tln" fill="none" stroke="url(#${g})" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+ <g class="tds" filter="url(#${g}s)">${RING_W}</g><g class="tpk" filter="url(#${g}s)">${RING_G}</g>
+ <g class="tcar"><image href="img/cars/${carKind(t)}.png" x="-26" y="-26" width="52" height="52"/></g></svg>`;}
+function trkFrame(dt){document.querySelectorAll('.trk').forEach(el=>{const t=S.trips.find(x=>x.id==el.dataset.t),sv=el.querySelector('svg.tmv');if(!t||!sv)return;
+ const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;const sheetH=el.querySelector('.tsh').offsetHeight;
+ const rev=/^(MIA|PortMiami)/.test(t.from),pick=rev?PT.b:PT.a,dest=rev?PT.a:PT.b,st=t.status,live=LIVE.includes(st);
+ let pts,car=null,rest=null;
+ if(live){const v=vis(t),P=PATH[v.path],sp=v.f*P.L,c=at(P,sp),a=at(P,Math.min(P.L,sp+16));car=[c[0],c[1]];rest=[car].concat(P.p.slice(c[2]));
+  if(Math.hypot(a[0]-c[0],a[1]-c[1])>1.5){const b=Math.atan2(a[0]-c[0],-(a[1]-c[1]))*180/Math.PI;el._b=el._b==null?b:el._b+((((b-el._b)%360)+540)%360-180)*Math.min(1,dt*5);}
+  pts=[car,v.path==='drv'?PT.a:PT.b];}
+ else if(st==='done'||st==='cancel')pts=[dest];else pts=[pick,dest];
+ /* like the page: fit the car and where it goes, above the sheet (top 90 + status bar, sides 56, sheet + 70) */
+ const padT=104,padB=sheetH+70,padX=56,aW=Math.max(60,W-2*padX),aH=Math.max(60,H-padT-padB);
+ const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ let k=Math.max((x1-x0)/aW,(y1-y0)/aH,1/1.2);const far=k>1/.35,Y0=far?-LO2PAD:0,Y1=far?MH+LO2PAD:MH;k=Math.min(k,MW/W,(Y1-Y0)/(H-sheetH+24));
+ let vx=(x0+x1)/2-(padX+aW/2)*k,vy=(y0+y1)/2-(padT+aH/2)*k;
+ vx=Math.max(0,Math.min(MW-W*k,vx));vy=Math.max(Y0,Math.min(Y1-(H-sheetH+24)*k,vy));
+ if(!el._cam)el._cam={x:vx,y:vy,k};else{const e=1-Math.exp(-dt*2.2);el._cam.x+=(vx-el._cam.x)*e;el._cam.y+=(vy-el._cam.y)*e;el._cam.k+=(k-el._cam.k)*e;}
+ const c=el._cam;sv.setAttribute('viewBox',`${c.x.toFixed(1)} ${c.y.toFixed(1)} ${(W*c.k).toFixed(1)} ${(H*c.k).toFixed(1)}`);pickPic(sv,1/c.k);
+ const sc=`scale(${c.k.toFixed(4)})`,ln=sv.querySelector('.tln'),cs=sv.querySelector('.tcs'),gr=sv.querySelector('linearGradient');
+ if(rest&&rest.length>1){const pl=rest.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');ln.setAttribute('points',pl);cs.setAttribute('points',pl);const e=rest[rest.length-1];gr.setAttribute('x1',rest[0][0]);gr.setAttribute('y1',rest[0][1]);gr.setAttribute('x2',e[0]);gr.setAttribute('y2',e[1]);}
+ else{ln.setAttribute('points','');cs.setAttribute('points','');}
+ const pk=sv.querySelector('.tpk'),ds=sv.querySelector('.tds'),cr=sv.querySelector('.tcar');
+ const showPick=['search','sched','assigned','enroute','arrived'].includes(st);
+ pk.style.display=showPick?'':'none';pk.setAttribute('transform',`translate(${pick[0]},${pick[1]}) ${sc}`);
+ ds.setAttribute('transform',`translate(${dest[0]},${dest[1]}) ${sc}`);
+ cr.style.display=car?'':'none';if(car)cr.setAttribute('transform',`translate(${car[0].toFixed(1)},${car[1].toFixed(1)}) ${sc} rotate(${(el._b||0).toFixed(1)})`);});}
+let trkLast=performance.now();(function trkLoop(tm){const dt=Math.min(.1,(tm-trkLast)/1000)||0;trkLast=tm;trkFrame(dt);requestAnimationFrame(trkLoop);})(performance.now());
+
+function trkTick(){const c=clk(nowMin()).replace(/ (AM|PM)/,'');document.querySelectorAll('.iph .clk').forEach(e=>{if(e.textContent!==c)e.textContent=c;});
+ document.querySelectorAll('.trk').forEach(el=>{const t=S.trips.find(x=>x.id==el.dataset.t);if(!t)return;const sh=el.querySelector('.tsh'),h=trkSheet(t);let refit=false;
+  if(sh.dataset.h!==h){sh.innerHTML=h;sh.dataset.h=h;}
+  if(!el.querySelector('svg.tmv'))trkBuild(el,t);el.dataset.st=t.status;});}
+setInterval(trkTick,500);
+function trackLink(t){return `cruiseinride.com/t/${(t.id*7919).toString(36)}`;}
+function openTrack(t){logAct(`abrió el enlace de seguimiento de #${t.id}`);const k=Math.min(1,(innerHeight-60)/868);
+ const o=overlay(`<button class="x" data-close>✕</button>${phoneHtml(t,k)}<div class="phside"><h3>Así lo ve ${t.pax}</h3><p>Es la página que abre el enlace en su teléfono: el carro se mueve en vivo, con quién viene, la placa y cuánto falta. No muestra precio, código ni teléfonos, y se apaga sola al terminar el viaje.</p><div style="font-size:12px;color:var(--gold);margin-bottom:12px">${trackLink(t)}</div><button class="ghost" id="tkCopy">Copiar enlace</button><button class="ghost" data-close>Cerrar</button></div>`,'center phonev');
+ o.querySelector('#tkCopy').onclick=()=>toast('Enlace copiado',trackLink(t));trkTick();}
+
+function shareLink(t){const link=trackLink(t);
+ const o=overlay(`<div class="sh"><button class="x" data-close>✕</button><h3>Enviar enlace al pasajero</h3><p class="muted">${t.pax} sigue el viaje en vivo desde su teléfono, sin instalar nada.</p>
+ <div class="shg2"><div><label class="fld"><span>Teléfono del pasajero</span><input value="${t.phone.replace('•••','555')}"></label>
+ <div class="sms"><div class="smsh">Mensaje de texto</div><div class="smsb">Bayfront Travel: tu viaje con Cruise ${t.status==='sched'?'está reservado para '+t.when:'ya está en marcha'}. Síguelo en vivo: <a data-open>${link}</a></div></div>
+ <div class="lnk"><a data-open>${link}</a><button class="ghost" id="shOpen">Abrir</button><button class="ghost" id="shCopy">Copiar</button></div>
+ <div class="muted" style="font-size:12px;margin-top:8px">El enlace se apaga solo al terminar el viaje. No muestra precio, código ni teléfonos.</div>
+ <button class="btn" id="shSend" style="margin-top:14px">Enviar por SMS</button></div>
+ <div class="phwrap">${phoneHtml(t,.6)}<div class="phcap">Lo que ve el pasajero · <b>en vivo</b></div></div></div></div>`,'center wide');
+ trkTick();
+ o.querySelectorAll('[data-open]').forEach(a=>a.onclick=()=>openTrack(t));o.querySelector('#shOpen').onclick=()=>openTrack(t);
+ o.querySelector('#shCopy').onclick=()=>toast('Enlace copiado',link);
+ o.querySelector('#shSend').onclick=()=>{logAct(`envió el enlace de seguimiento de #${t.id} por SMS`);closeOv();toast('Enlace enviado',`${t.pax} lo recibe por SMS`);};}
+/* ---------- pages ---------- */
+function render(){
+ const m=$('#main');const r=S.role;
+ if(S.page==='home'&&r!=='owner'){
+  const live=S.trips.filter(t=>['search','assigned','enroute','arrived','intrip'].includes(t.status));const sched=S.trips.filter(t=>t.status==='sched');const today=S.trips.filter(t=>t.when.startsWith('Hoy'));const spend=S.trips.filter(t=>t.status==='done').reduce((a,t)=>a+t.price,0)+1284.6;
+  m.innerHTML=head('Hola, María','Bayfront Travel · solo ves los viajes de tu agencia')+
+  `<div class="kpis"><div class="kpi"><span>Viajes hoy</span><b id="k1">${today.length}</b></div><div class="kpi"><span>En curso</span><b id="k2">${live.length}</b></div><div class="kpi"><span>Reservas próximas 24 h</span><b id="k3">${sched.length}</b></div><div class="kpi"><span>Este mes (cuenta de la agencia)</span><b id="k4">${fmt(spend)}</b></div></div>
+  <div class="grid2"><div class="card"><h3>Viajes en curso y próximos <small><button class="btn sm" id="hNew">+ Nuevo viaje</button></small></h3><div id="hlist">${[...live,...sched].map(tripRow).join('')||'<p class="muted" style="padding:14px">Sin viajes en curso.</p>'}</div></div>
+  <div style="display:grid;gap:16px"><div class="map sm" style="height:260px">${mapSvg(live.filter(t=>t.status!=='search'))}<div class="mchip"><b>${live.length} viaje${live.length==1?'':'s'} en curso</b><span>Solo los de tu agencia</span></div></div>
+  <div class="card"><h3>Actividad en vivo</h3><div class="feed" id="feed">${S.feed.slice(0,9).map(e=>`<div class="ev"><time>${e.t}</time><div>${e.m}</div></div>`).join('')}</div></div></div></div>`;
+  $('#hNew').onclick=()=>go('new');bindRows();
+ }
+ else if(S.page==='trips'){
+  const groups={live:['search','assigned','enroute','arrived','intrip'],sched:['sched'],done:['done'],cancel:['cancel']};
+  const list=S.trips.filter(t=>groups[S.tab].includes(t.status));
+  m.innerHTML=head('Viajes',r==='owner'?'Todos los viajes · la columna Agencia dice de quién es cada uno':'Solo los viajes de Bayfront Travel')+
+  `<div class="tabs">${[['live','En vivo'],['sched','Reservas'],['done','Terminados'],['cancel','Cancelados']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${l} · ${S.trips.filter(t=>groups[k].includes(t.status)).length}</button>`).join('')}</div>
+  <div class="card"><table><tr><th>#</th><th>Estado</th><th>Pasajero</th><th>Ruta</th><th>Cuándo</th><th>Conductor</th>${r==='owner'?'<th>Agencia</th>':''}<th style="text-align:right">Precio</th></tr>
+  ${list.map(t=>`<tr class="click" data-id="${t.id}"><td>${t.id}</td><td>${chip(t.status)}</td><td>${t.pax}</td><td class="muted">${t.from} → ${t.to}</td><td>${t.when}</td><td>${t.drv?t.drv.n:'—'}</td>${r==='owner'?'<td><span class="badge">Bayfront Travel</span></td>':''}<td style="text-align:right">${fmt(t.price)}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">Nada aquí todavía.</td></tr>'}</table></div>`;
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});bindRows();
+ }
+ else if(S.page==='new'){
+  if(!NF)nfInit();if(tier==='Electric Pro')tier='Standard';
+  const e=earliest();if(NF.day<e.day||(NF.day===e.day&&NF.time<e.min)){NF.day=e.day;NF.time=e.min;}
+  const days=[];for(let d=e.day;d<e.day+14;d++)days.push(d);const ae=airEnd(),pe=portEnd();
+  m.innerHTML=head('Nuevo viaje','Reserva · se cobra a la cuenta de Bayfront Travel')+
+  `<div class="form"><div class="card"><h3>Pasajero</h3><label class="fld"><span>Nombre</span><input id="nPax" value="${NF.pax}"></label><label class="fld"><span>Teléfono (recibe los avisos por SMS)</span><input id="nPh" value="${NF.phone}"></label>
+  <h3 style="margin-top:14px">Ruta</h3>${placeField('from','Recogida')}<div class="swr"><button class="swap" id="nSwap" title="Invertir recogida y destino">${NIC.swap}</button></div>${placeField('to','Destino')}
+  ${ae?airPanel():''}${pe?portPanel():''}
+  <h3 style="margin-top:6px">Cuándo</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="fld"><span>Día</span><select id="nDay">${days.map(d=>`<option value="${d}" ${d===NF.day?'selected':''}>${dayLabel(d)}</option>`).join('')}</select></label><label class="fld"><span>Hora de recogida</span><select id="nTime">${timeOpts(NF.day).map(x=>`<option value="${x}" ${x===NF.time?'selected':''}>${clk(x)}</option>`).join('')}</select></label></div>
+  <div class="note1">Todo es con reserva, mínimo <b>1 hora antes</b>. Lo más pronto ahora: <b>${dayLabel(e.day)} · ${clk(e.min)}</b>.</div>
+  <label class="fld"><span>Nota para el conductor</span><textarea id="nNote">${NF.note}</textarea></label><div id="nErr"></div></div>
+  <div class="card"><h3>Carro</h3><div class="tiers">${Object.keys(PRICES).map(k=>{const off=k==='Electric Pro';return `<button class="tier ${k===tier?'on':''} ${off?'off':''}" ${off?'disabled title="No disponible por ahora"':`data-tier="${k}"`}><img src="img/${IMG[k]}.png"><b>${k}</b><em>${off?'No disponible':fmt(PRICES[k])}</em><span>${k==='VIP'?'7 puestos':k==='Premium'?'6 puestos':'4 puestos'}</span></button>`}).join('')}</div>
+  <h3 style="margin-top:18px">Cómo se paga</h3><div class="pay one"><label class="on"><b>Cuenta de la agencia</b><span>Va a la factura mensual · crédito disponible $3,715.40</span></label></div>
+  <div style="margin-top:18px;display:flex;align-items:center;gap:14px"><div><div class="muted" style="font-size:12px">Total</div><b style="font-size:24px" id="nTotal">${fmt(PRICES[tier])}</b></div><button class="btn" id="nGo" style="flex:1">Reservar · ${dayLabel(NF.day)} ${clk(NF.time)}</button></div>
+  <div class="note" style="text-align:left">Precio cerrado de Cruise. Tu agencia no ve lo que gana el conductor. Cancelar es gratis hasta 1 hora antes.</div></div></div>`;
+  document.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{tier=b.dataset.tier;render()});
+  [['nPax','pax'],['nPh','phone'],['nNote','note']].forEach(([i,k])=>{$('#'+i).oninput=ev=>NF[k]=ev.target.value;});
+  document.querySelectorAll('[data-pl]').forEach(inp=>{const side=inp.dataset.pl,pf=$('#pf-'+side),dd=pf.querySelector('.pdd');
+   const open=()=>{dd.innerHTML=ddHtml(inp.value===NF[side].n?'':inp.value);pf.classList.add('open');dd.querySelectorAll('[data-pick]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();pf.classList.remove('open');NF._pick=Date.now();setPlace(side,PLACES[+b.dataset.pick]);});};
+   inp.onfocus=()=>{inp.select();open();};inp.oninput=open;
+   inp.onblur=()=>{pf.classList.remove('open');if(!inp.isConnected||Date.now()-(NF._pick||0)<400)return;const v=inp.value.trim();if(v&&v!==NF[side].n){const k=placeKind(v);setPlace(side,k==='air'?PLACES[0]:k==='port'?PLACES[1]:{k:'addr',n:v,s:''});}else if(!v)inp.value=NF[side].n;};});
+  $('#nSwap').onclick=()=>{const f=NF.from;NF.from=NF.to;NF.to=f;const had=!!NF.fi;NF.fi=null;render();if(had&&airEnd()&&$('#nFl')){$('#nFl').value=NF.fl;trackFlight();}};
+  document.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{const a=AIRLINES.find(x=>x.n===b.dataset.al);NF.al=a;if(NF.fi&&NF.fi.c!==a.c){NF.fi=null;NF.fl='';}render();});
+  const q=$('#alQ');if(q)q.oninput=()=>{const v=q.value.toLowerCase();document.querySelectorAll('[data-al]').forEach(b=>{const a=AIRLINES.find(x=>x.n===b.dataset.al);b.style.display=(!v||a.n.toLowerCase().includes(v)||a.c.toLowerCase()===v||a.t.toLowerCase().includes(v))?'':'none';});};
+  const tr=$('#nTrack');if(tr){tr.onclick=trackFlight;$('#nFl').oninput=ev=>NF.fl=ev.target.value;$('#nFl').onkeydown=ev=>{if(ev.key==='Enter')trackFlight();};}
+  document.querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>{NF.ce=b.dataset.ce;const l=PM_LINES.find(x=>x.k===NF.ce);NF.ct=l.t.length===1?l.t[0]:null;render();});
+  document.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{NF.ct=b.dataset.ct;render();});
+  const sh=$('#nShip');if(sh)sh.oninput=ev=>NF.ship=ev.target.value;
+  $('#nDay').onchange=ev=>{NF.day=+ev.target.value;const o=timeOpts(NF.day);if(!o.includes(NF.time))NF.time=o[0];if(NF.fi){NF.fi.pick=NF.time;NF.fi.land=NF.time-20;NF.fi.dep=NF.time+150;}render();};
+  $('#nTime').onchange=ev=>{NF.time=+ev.target.value;if(NF.fi){NF.fi.pick=NF.time;NF.fi.land=NF.time-20;NF.fi.dep=NF.time+150;}render();};
+  $('#nGo').onclick=createTrip;
+ }
+ else if(S.page==='detail'){
+  const t=S.trips.find(x=>x.id===S.sel);if(!t)return go('trips');
+  const idx=ORDER.indexOf(t.status);
+  m.innerHTML=head(`Viaje #${t.id}`,`${t.pax} · ${t.when} · ${t.tier}`)+
+  `<div class="det"><div style="display:grid;gap:16px"><div class="card"><div style="display:flex;align-items:center;gap:10px">${chip(t.status)}<span class="muted" style="font-size:12.5px;margin-left:auto">Se actualiza solo</span></div>
+  <div class="steps">${ORDER.map((s,i)=>`<div class="${i<=idx&&idx>=0?'on':''}"></div>`).join('')}</div>
+  <div class="sl">${['Pedido','Asignado','En camino','Llegó','En viaje','Terminado'].map((l,i)=>`<span class="${i<=idx&&idx>=0?'on':''}">${l}<br>${t.times[ORDER[i]]||''}</span>`).join('')}</div></div>
+  ${t.drv?`<div class="card"><h3>Conductor</h3><div class="drv"><div class="av">${t.drv.n.split(' ').map(w=>w[0]).join('')}</div><div><b>${t.drv.n}</b><div class="muted" style="font-size:12.5px">★ ${t.drv.r} · ${t.drv.car}</div></div><div class="plate"><small>FLORIDA</small><b>${t.drv.plate}</b></div></div><div style="display:flex;align-items:center;gap:10px;margin-top:12px"><button class="ghost" id="dProf">Ver perfil</button><span class="muted" style="font-size:12px">Nombre e inicial, carro y placa. Nunca su teléfono.</span></div></div>`:`<div class="card"><h3>Conductor</h3><div style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:var(--gold)"></span><b>${t.status==='sched'?'Un conductor la toma antes de la hora':'Buscando el conductor más cercano…'}</b></div></div>`}
+  <div class="card"><h3>Ruta</h3><div class="rail"><div class="ring"></div><div><b>${t.from}</b><div class="muted" style="font-size:12px">Recogida</div></div><div><div class="conn"></div></div><div></div><div class="ring w"></div><div><b>${t.to}</b><div class="muted" style="font-size:12px">Destino</div></div></div>
+  <div class="kv" style="margin-top:14px"><span>Pasajero</span><b>${t.pax} · ${t.phone}</b><span>Precio</span><b>${fmt(t.price)} · cuenta de la agencia</b><span>Código</span><b>${t.status==='done'||t.status==='cancel'?'—':'4 8 2 7 · se lo das al pasajero'}</b></div></div>
+  ${t.flight?`<div class="card"><h3>Vuelo <small style="font-weight:500;color:var(--mute)">· se sigue en vivo</small></h3>${flightCard(t.flight)}</div>`:''}${t.cruise?`<div class="card"><h3>Crucero</h3><div class="flh">${t.cruise.k==='other'?'':`<img src="img/cl/${t.cruise.k}.png" alt="">`}<div><b>${t.cruise.n}</b><span>PortMiami · Terminal ${t.cruise.term}${t.cruise.ship?' · '+t.cruise.ship:''}</span></div></div><p class="muted xs">El conductor ${t.cruise.pickup?'recoge al pasajero':'deja al pasajero'} en la acera de la Terminal ${t.cruise.term}.</p></div>`:''}
+  <div class="acts">${['search','assigned','sched'].includes(t.status)?'<button class="ghost">Cambiar hora o dirección</button>':''}<button class="ghost" id="dShare">Enviar enlace al pasajero</button><button class="ghost" id="dCruise">Escribir a Cruise</button><button class="ghost" id="dDrv" ${canDriverChat(t)?'':'disabled style="opacity:.45;cursor:not-allowed" title="Se habilita cuando haya un conductor asignado"'}>${canDriverChat(t)?'Escribir al conductor':'Conductor: aún sin asignar'}</button>${['search','assigned','sched'].includes(t.status)?'<button class="ghost red" id="dCancel">Cancelar viaje</button>':''}</div></div>
+  <div class="map" style="height:620px">${mapSvg([t])}<div class="mchip" id="dChip"><b>${chipText(t)}</b><span>${t.drv?t.drv.car+' · '+t.drv.plate:'Cruise está asignando un conductor'}</span></div></div></div>`;
+  const c=$('#dCancel');if(c)c.onclick=()=>{t.status='cancel';t.times.cancel=now();event(`#${t.id} cancelado por María G.`);logAct(`canceló #${t.id}`);toast('Viaje cancelado',`#${t.id} · sin costo`);render();side();};
+  $('#dShare').onclick=()=>shareLink(t);const vp=$('#dProf');if(vp)vp.onclick=()=>showDriver(t);
+  $('#dCruise').onclick=()=>{S.chat='cruise';go('msgs');};
+  if(canDriverChat(t))$('#dDrv').onclick=()=>{S.chat='drv-'+t.id;go('msgs');};
+ }
+ else if(S.page==='map'){
+  const act=S.trips.filter(t=>LIVE.includes(t.status));
+  m.innerHTML=head('Mapa en vivo','Los conductores que llevan viajes de tu agencia, en tiempo real')+`<div class="map" style="height:calc(100vh - 160px);min-height:520px">${mapSvg(act,innerWidth>760?340:36)}
+  <div class="mlist"><div class="mh"><span class="dot"></span><b>Conductores con viaje · ${act.length}</b></div>${act.map(t=>`<div class="mrow" data-id="${t.id}">${chip(t.status)}<div><b>${t.drv?t.drv.n:'—'} · #${t.id}</b><span>${t.pax} · ${t.drv?t.drv.plate:''}</span></div><em data-eta="${t.id}">${etaText(t)}</em></div>`).join('')||'<div class="muted" style="padding:8px 2px">Ningún conductor lleva un viaje tuyo ahora.</div>'}</div></div>`;
+  bindRows();
+ }
+ else if(S.page==='bill'){
+  const rows=billRows(),spent=decSpent();S.btab=S.btab||'trips';
+  const nov=invNov(),dec=invDec();
+  m.innerHTML=head('Facturación','Diciembre 2026 · se factura el día 1 de cada mes')+
+  `<div class="kpis"><div class="kpi"><span>Gastado este mes</span><b>${fmt(spent)}</b></div><div class="kpi"><span>Crédito disponible</span><b>$3,715.40</b></div><div class="kpi"><span>Viajes facturables</span><b>${rows.length+21}</b></div><div class="kpi"><span>Próxima factura</span><b>1 ene</b></div></div>
+  <div class="btabs"><button class="${S.btab==='trips'?'on':''}" data-bt="trips">Viajes y recibos</button><button class="${S.btab==='inv'?'on':''}" data-bt="inv">Facturas</button></div>
+  ${S.btab==='trips'?`<div class="card"><h3>Viajes del mes <small><button class="ghost" id="bCsv">Descargar CSV</button></small></h3><table class="btab"><tr><th>Fecha</th><th>#</th><th>Pasajero</th><th>Ruta</th><th>Carro</th><th style="text-align:right">Monto</th><th></th></tr>${rows.map(r=>`<tr class="rc" data-rc="${r.id}"><td>${r.date} · ${r.time}</td><td>${r.id}</td><td>${r.pax}</td><td class="muted">${r.from.split(' — ')[0]} → ${r.to.split(' — ')[0]}</td><td>${r.tier}</td><td style="text-align:right">${fmt(r.price)}</td><td style="text-align:right"><span class="vr">Ver recibo ›</span></td></tr>`).join('')}<tr><td colspan="7" class="muted">+ 21 viajes anteriores de diciembre · todos con su recibo</td></tr></table></div>`
+  :`<div class="card"><h3>Facturas</h3>
+   <div class="inv" data-inv="dec"><div class="ii">${DOCI}</div><div><b>${dec.name}</b><span>En curso · se emite el ${dec.issued}</span></div><span class="pill open">En curso</span><div class="amt">${fmt(dec.total)}</div><span class="vr dl">Ver ›</span></div>
+   <div class="inv" data-inv="nov"><div class="ii">${DOCI}</div><div><b>${nov.name} · ${nov.no}</b><span>${nov.rows.length} viajes · emitida ${nov.issued}</span></div><span class="pill paid">Pagada</span><div class="amt">${fmt(nov.total)}</div><span class="vr dl">Ver ›</span></div>
+   <div class="note" style="text-align:left">Bayfront Travel trabaja con Cruise desde noviembre 2026. Cada factura tiene el detalle de cada viaje y su recibo.</div></div>`}`;
+  document.querySelectorAll('[data-bt]').forEach(x=>x.onclick=()=>{S.btab=x.dataset.bt;render();});
+  document.querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>showReceipt(rows.find(r=>r.id==x.dataset.rc)));
+  document.querySelectorAll('[data-inv]').forEach(x=>x.onclick=()=>showInvoice(x.dataset.inv==='nov'?nov:dec));
+  const cs=$('#bCsv');if(cs)cs.onclick=()=>toast('Detalle descargado','Diciembre 2026 · CSV');
+ }
+ else if(S.page==='team'){
+  m.innerHTML=head('Equipo','Quién de tu agencia puede entrar')+`<div class="grid2"><div class="card"><h3>Personas</h3><table><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Último acceso</th></tr>
+  <tr><td>María G.</td><td class="muted">dispatch@bayfronttravel.com</td><td><span class="badge">Admin de agencia</span></td><td>Ahora</td></tr><tr><td>Kevin R.</td><td class="muted">kevin@bayfronttravel.com</td><td><span class="badge">Dispatcher</span></td><td>Hace 2 h</td></tr><tr><td>Lucía P.</td><td class="muted">lucia@bayfronttravel.com</td><td><span class="badge">Dispatcher</span></td><td>Ayer</td></tr></table></div>
+  <div class="card"><h3>Invitar a alguien</h3><label class="fld"><span>Correo</span><input placeholder="nombre@bayfronttravel.com"></label><label class="fld"><span>Rol</span><select><option>Dispatcher · crea y sigue viajes</option><option>Admin de agencia · además ve facturación y el equipo</option></select></label><button class="btn" onclick="toast('Invitación enviada','Le llega un correo para crear su contraseña')">Enviar invitación</button></div></div>`;
+ }
+ else if(S.page==='msgs'){
+  const drvChats=S.trips.filter(canDriverChat);if(S.chat!=='cruise'&&!drvChats.some(t=>'drv-'+t.id===S.chat))S.chat='cruise';
+  const conv=[{k:'cruise',n:'Cruise · Soporte',s:'El equipo de Cruise, 24/7'}].concat(drvChats.map(t=>({k:'drv-'+t.id,n:`${t.drv.n} · #${t.id}`,s:`Conductor de ${t.pax} · ${ST[t.status][0]}`})));
+  const msgs=S.chats[S.chat]||[];
+  m.innerHTML=head('Mensajes','Cruise y los conductores de tus viajes · Cruise ve todas estas conversaciones')+`<div class="chatw"><div class="card clist">${conv.map(c=>`<button class="conv ${c.k===S.chat?'on':''}" data-c="${c.k}"><div class="av">${c.k==='cruise'?'C':c.n.split(' ').map(w=>w[0]).slice(0,2).join('')}</div><div><b>${c.n}${S.closed[c.k]?' <span class="badge">Cerrado</span>':''}</b><span>${c.s}</span></div></button>`).join('')}
+  <div class="note" style="text-align:left;margin:10px 6px 0">Puedes escribirle al conductor solo cuando tu viaje ya tiene uno asignado, aunque falte para que empiece. Se cierra al terminar el viaje.</div></div>
+  <div class="card cthread"><div class="cth"><div style="flex:1;min-width:0"><b>${conv.find(c=>c.k===S.chat).n}</b><span class="muted" style="font-size:12px;display:block">${S.chat==='cruise'?'Responde una persona del equipo de Cruise':'Mensajes en vivo con el conductor · el conductor no ve tu teléfono'}</span></div>${S.chat!=='cruise'?'<button class="ghost" id="cProf">Ver perfil</button>':''}${S.closed[S.chat]?'':'<button class="ghost" id="cClose">Cerrar chat</button>'}</div>
+  <div class="msgs" id="msgs">${msgs.map(bubble).join('')}${S.closed[S.chat]?`<div class="sysm">Chat cerrado por ${S.closed[S.chat].w} · ${S.closed[S.chat].t}</div>`:''}</div>${S.closed[S.chat]?`<div class="cin closed"><span class="muted">Este chat está cerrado.</span><button class="btn sm" id="cReopen">${S.chat==='cruise'?'Nuevo chat con Cruise':'Reabrir chat'}</button></div>`:'<div class="cin"><input id="cIn" placeholder="Escribe un mensaje…" autocomplete="off"><button class="btn sm" id="cSend">Enviar</button></div>'}</div></div>`;
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.chat=b.dataset.c;render();});
+  const pb=$('#cProf');if(pb)pb.onclick=()=>showDriver(S.trips.find(x=>'drv-'+x.id===S.chat));
+  const cb=$('#cClose');if(cb)cb.onclick=()=>{S.closed[S.chat]={w:USER[S.role],t:now()};logAct(S.chat==='cruise'?'cerró el chat con Cruise':`cerró el chat con el conductor de #${S.chat.slice(4)}`);toast('Chat cerrado','Cruise sigue viéndolo en su panel');render();};
+  const rb=$('#cReopen');if(rb)rb.onclick=()=>{delete S.closed[S.chat];if(S.chat==='cruise')S.chats.cruise=[{f:'cruise',w:'Cruise',m:'Hola María, ¿en qué te ayudamos?',t:now()}];logAct(S.chat==='cruise'?'abrió un chat nuevo con Cruise':`reabrió el chat con el conductor de #${S.chat.slice(4)}`);render();};
+  const ci=$('#cIn');if(ci){const send=()=>{const v=ci.value.trim();if(!v)return;sendMsg(S.chat,{f:'agency',w:USER[S.role],m:v,t:now()});ci.value='';};$('#cSend').onclick=send;ci.onkeydown=e=>{if(e.key==='Enter')send();};}
+  const box=$('#msgs');box.scrollTop=box.scrollHeight;
+ }
+ else if(S.page==='achats'){
+  const keys=Object.keys(S.chats);if(!S.ochat||!S.chats[S.ochat])S.ochat=keys[0];
+  const label=k=>{if(k==='cruise')return['Bayfront Travel ↔ Cruise','Soporte'];const t=S.trips.find(x=>'drv-'+x.id===k);return[`Bayfront Travel ↔ ${t&&t.drv?t.drv.n:'Conductor'}`,`Viaje #${k.slice(4)}`];};
+  m.innerHTML=head('Soporte · Agencias','Pestaña nueva de Soporte: lo que las agencias se escriben con Cruise y con los conductores')+`<div class="chatw"><div class="card clist">${keys.map(k=>{const[n,sb]=label(k),last=S.chats[k][S.chats[k].length-1];return `<button class="conv ${k===S.ochat?'on':''}" data-oc="${k}"><div class="av">${k==='cruise'?'C':'BT'}</div><div><b>${n}</b><span>${sb} · ${last?last.m.slice(0,38):''}</span></div></button>`}).join('')}</div>
+  <div class="card cthread"><div class="cth"><b>${label(S.ochat)[0]}</b><span class="muted" style="font-size:12px">${S.ochat==='cruise'?'Respondes como Cruise':'Solo lectura · lo escriben la agencia y el conductor'}${S.closed[S.ochat]?` · cerrado por ${S.closed[S.ochat].w} a las ${S.closed[S.ochat].t}`:''}</span></div><div class="msgs" id="msgs">${S.chats[S.ochat].map(bubble).join('')}</div>
+  ${S.ochat==='cruise'?'<div class="cin"><input id="cIn" placeholder="Responder como Cruise…"><button class="btn sm" id="cSend">Enviar</button></div>':''}</div></div>`;
+  document.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{S.ochat=b.dataset.oc;render();});
+  const cs=$('#cSend');if(cs){const send=()=>{const v=$('#cIn').value.trim();if(!v)return;sendMsg('cruise',{f:'cruise',w:'Cruise',m:v,t:now()});$('#cIn').value='';};cs.onclick=send;$('#cIn').onkeydown=e=>{if(e.key==='Enter')send();};}
+  const box=$('#msgs');box.scrollTop=box.scrollHeight;
+ }
+ else if(S.page==='audit'){
+  m.innerHTML=head('Actividad de agencias','Cada cosa que hace y abre una persona de una agencia, en vivo')+`<div class="card"><h3>Bayfront Travel <small>${S.audit.length} acciones hoy</small></h3><div id="auditList" class="feed" style="max-height:none">${S.audit.map(auditRow).join('')}</div></div>`;
+ }
+ else if(S.role==='owner'&&S.page==='home'){ S.page='agencies';return render(); }
+ else if(S.page==='agencies'){
+  m.innerHTML=head('Agencias','Empresas que piden viajes con su propio acceso')+
+  `<div class="card" style="margin-bottom:16px"><table><tr><th>Agencia</th><th>Estado</th><th>Personas</th><th>Viajes este mes</th><th>Gastado</th><th>Crédito</th><th>Precio</th><th></th></tr>
+  <tr><td><b>Bayfront Travel</b><div class="muted" style="font-size:12px">Miami · desde nov 2026</div></td><td><span class="chip c-intrip">Activa</span></td><td>3</td><td>${S.trips.filter(t=>t.status==='done').length+27}</td><td>$1,316.00</td><td>$5,000</td><td>Tarifa Cruise</td><td><button class="ghost" id="aView">Ver como la agencia</button> <button class="ghost" onclick="go('achats')">Chats</button> <button class="ghost" onclick="go('audit')">Actividad</button></td></tr>
+  <tr><td><b>Coral Gables Concierge</b><div class="muted" style="font-size:12px">Coral Gables · desde dic 2026</div></td><td><span class="chip c-search">Invitación enviada</span></td><td>1</td><td>0</td><td>$0.00</td><td>$2,000</td><td>−5 %</td><td></td></tr></table></div>
+  <div class="perm"><div class="card"><h3>Nueva agencia</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="fld"><span>Nombre</span><input placeholder="Nombre de la empresa"></label><label class="fld"><span>Correo del admin de la agencia</span><input placeholder="admin@empresa.com"></label>
+  <label class="fld"><span>Precio</span><select><option>Tarifa Cruise</option><option>Descuento del 5 %</option><option>Descuento del 10 %</option></select></label><label class="fld"><span>Cómo paga</span><input value="Factura mensual (crédito)" readonly></label>
+  <label class="fld"><span>Límite de crédito</span><input value="$2,000"></label><label class="fld"><span>Estados donde pueden pedir</span><select><option>Florida</option><option>Alabama</option><option>Florida y Alabama</option></select></label></div>
+  <h3 style="margin-top:8px">Qué puede hacer</h3>${[['Crear reservas (mínimo 1 hora antes)',1],['Cambiar hora y dirección antes de que salga el conductor',1],['Cancelar sus viajes',1],['Ver el mapa del conductor de SUS viajes',1],['Ver facturación',1],['Pedir VIP (lo apruebas tú, regla #136)',0]].map(([l,on])=>`<div class="tg"><span>${l}</span><button class="sw ${on?'on':''}" onclick="this.classList.toggle('on')"></button></div>`).join('')}
+  <button class="btn" style="margin-top:14px" onclick="toast('Agencia creada','Le llegó al admin un correo para crear su contraseña')">Crear agencia e invitar</button></div>
+  <div class="card"><h3>Lo que una agencia SÍ ve</h3><ul class="yes"><li>Solo los viajes que crea su agencia, en vivo</li><li>Del conductor: nombre e inicial, foto, ★, carro y placa</li><li>El mapa del carro solo mientras va por SU pasajero</li><li>Su precio, su factura y su crédito</li><li>Chat con Cruise, y con el conductor solo cuando su viaje ya tiene uno asignado (también en reservas)</li></ul>
+  <h3 style="margin-top:16px">Lo que NUNCA ve</h3><ul class="no"><li>Viajes de otros pasajeros o de otras agencias</li><li>La flota, el mapa de conductores, Pidiendo ahora, zonas de calor</li><li>Teléfono, apellido o documentos de un conductor</li><li>Lo que gana el conductor, el % ni los pagos</li><li>Verificación, promociones, ajustes ni el panel de Cruise</li></ul>
+  <div class="note" style="text-align:left">Lo decide el servidor, no la pantalla: cada pedido de una agencia lleva su sesión y el servidor solo contesta con sus viajes. Todo chat y todo lo que abre o cambia una persona de la agencia queda en «Chats de agencias» y «Actividad de agencias».</div></div></div>`;
+  $('#aView').onclick=()=>setRole('agencyadmin');
+ }
+}
+function chipText(t){return {search:'Buscando conductor',assigned:'Conductor asignado',enroute:`Llega en ${Math.max(1,Math.ceil(7*(1-(t.prog||0))))} min`,arrived:'Tu pasajero ya puede salir',intrip:`Llega al destino en ${Math.max(1,Math.ceil(16*(1-(t.prog||0))))} min`,done:'Viaje terminado',sched:'Reserva confirmada',cancel:'Viaje cancelado'}[t.status]}
+
+/* ---------- real-time simulation ---------- */
+
+/* ---------- Nuevo viaje: places, airports, ports, flights ---------- */
+const NIC={plane:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>',
+ ship:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.65 2.62.99 4 .99h2v-2h-2zM3.950 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L20 10.62V6c0-1.1-.9-2-2-2h-3V1H9v3H6c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.15.52-.06.78L3.95 19zM6 6h12v3.97L12 8 6 9.970V6z"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>',
+ swap:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/></svg>'};
+const PLACES=[{k:'air',n:'MIA · Miami International Airport',s:'Aeropuerto · Miami'},{k:'port',n:'PortMiami',s:'Puerto de cruceros · Miami'},
+ {k:'addr',n:'Brickell City Centre, 701 S Miami Ave',s:'Miami, FL'},{k:'addr',n:'Four Seasons Brickell, 1435 Brickell Ave',s:'Miami, FL'},
+ {k:'addr',n:'Kimpton EPIC Hotel, 270 Biscayne Blvd Way',s:'Miami, FL'},{k:'addr',n:'Fontainebleau Miami Beach, 4441 Collins Ave',s:'Miami Beach, FL'}];
+const MIA_T=[['Terminal D (North)',[['American Airlines','AA'],['American Eagle','AA'],['British Airways','BA'],['Finnair','AY'],['Iberia','IB']]],
+ ['Terminal E (North)',[['LATAM Airlines','LA'],['Avianca','AV'],['Aeromexico','AM'],['Copa Airlines','CM'],['Air France','AF'],['KLM','KL']]],
+ ['Terminal F (Central)',[['Air Canada','AC'],['Alaska Airlines','AS'],['JetBlue','B6'],['Spirit Airlines','NK']]],
+ ['Terminal G (South)',[['Delta Air Lines','DL'],['United Airlines','UA'],['Southwest Airlines','WN'],['Silver Airways','3M']]],
+ ['Terminal H (South)',[['Caribbean Airlines','BW'],['Bahamasair','UP'],['Frontier Airlines','F9'],['Sun Country','SY']]],
+ ['Terminal J (South)',[['Viva Aerobus','VB'],['Volaris','Y4'],['Charter / Private','']]]];
+const AIRLINES=MIA_T.flatMap(([t,l])=>l.map(([n,c])=>({n,c,t})));
+const PM_LINES=[{k:'royal_caribbean',n:'Royal Caribbean',t:['A']},{k:'carnival',n:'Carnival Cruise Line',t:['D','E','F']},{k:'norwegian',n:'Norwegian Cruise Line',t:['B']},{k:'msc',n:'MSC Cruises',t:['AA']},{k:'virgin',n:'Virgin Voyages',t:['V']},{k:'other',n:'Otra naviera',t:['C','J']}];
+const FROMC={AA:['Nueva York','JFK'],BA:['Londres','LHR'],AY:['Helsinki','HEL'],IB:['Madrid','MAD'],LA:['Lima','LIM'],AV:['Bogotá','BOG'],AM:['Ciudad de México','MEX'],CM:['Panamá','PTY'],AF:['París','CDG'],KL:['Ámsterdam','AMS'],AC:['Toronto','YYZ'],AS:['Seattle','SEA'],B6:['Boston','BOS'],NK:['Detroit','DTW'],DL:['Atlanta','ATL'],UA:['Newark','EWR'],WN:['Baltimore','BWI'],'3M':['Key West','EYW'],BW:['Puerto España','POS'],UP:['Nassau','NAS'],F9:['Denver','DEN'],SY:['Minneapolis','MSP'],VB:['Monterrey','MTY'],Y4:['Guadalajara','GDL']};
+const DAYN=['dom','lun','mar','mié','jue','vie','sáb'],MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function clk(min){min=((min%1440)+1440)%1440;const h=Math.floor(min/60),m=min%60;return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`}
+function dayLabel(d){if(d===0)return 'Hoy';if(d===1)return 'Mañana';const x=new Date();x.setDate(x.getDate()+d);return `${DAYN[x.getDay()]} ${x.getDate()} ${MON[x.getMonth()]}`}
+/* everything is a reservation: the earliest pickup is 1 hour from now, on the next quarter hour */
+function earliest(){const n=new Date();let m=n.getHours()*60+n.getMinutes()+60;m=Math.ceil(m/15)*15;let day=0;if(m>=1440){m-=1440;day=1;}return{day,min:m};}
+function timeOpts(day){const e=earliest();const a=[];for(let m=(day===e.day?e.min:0);m<1440;m+=15)a.push(m);return a;}
+function placeKind(txt){const t=txt.toLowerCase();if(/\bmia\b|airport|aeropuerto/.test(t))return 'air';if(/port ?miami|puerto/.test(t))return 'port';return 'addr';}
+let NF=null;
+function nfInit(){const e=earliest();NF={pax:'Daniela T.',phone:'(305) 555-0187',note:'Ayudar con el equipaje.',from:PLACES[2],to:PLACES[0],al:null,fl:'',fi:null,ce:null,ct:null,ship:'',day:e.day,time:e.min};}
+const airEnd=()=>NF.from.k==='air'?'from':NF.to.k==='air'?'to':null, portEnd=()=>NF.from.k==='port'?'from':NF.to.k==='port'?'to':null;
+function endStr(side){const p=NF[side];if(p.k==='air')return NF.al?`MIA · ${NF.al.t} — ${NF.al.n}`:'MIA · Miami International';
+ if(p.k==='port'){const l=PM_LINES.find(x=>x.k===NF.ce);if(!l)return 'PortMiami';const t=NF.ct||(l.t.length===1?l.t[0]:null);return `PortMiami${t?' · Terminal '+t:''}${l.k==='other'?'':' — '+l.n}`;}return p.n;}
+function flightCard(f){const late=f.status==='late',d=late?f.delay:0;
+ const depT=f.pickup?f.land-165:f.dep,arrT=f.pickup?f.land:f.dep+165;
+ const pos=f.pickup?(late?58:72):6;
+ return `<div class="flt"><div class="flh">${f.c?`<img src="img/al/${f.c}.png" alt="">`:''}<div><b>${f.c} ${f.num} · ${f.al}</b><span>${f.pickup?`Llega de ${f.city} (${f.iata})`:`Sale a ${f.city} (${f.iata})`} · ${f.term}</span></div><em class="${late?'late':'ok'}">${late?`Retrasado ${d} min`:'A tiempo'}</em></div>
+ <div class="flr"><div><small>${f.pickup?f.iata:'MIA'}</small><b>${clk(depT+(f.pickup?d:0))}</b></div><div class="fll"><i style="left:${pos}%">${NIC.plane}</i></div><div style="text-align:right"><small>${f.pickup?'MIA':f.iata}</small><b>${late&&f.pickup?`<s>${clk(arrT)}</s>`:''}${clk(arrT+(f.pickup?d:0))}</b></div></div>
+ <p>${f.pickup?(late?`La recogida pasó sola a las <b>${clk(f.pick+d)}</b>. ${f.who||'El conductor'} ya recibió el aviso.`:`Aterriza a las <b>${clk(f.land)}</b> y la recogida es a las <b>${clk(f.pick)}</b>. Si el vuelo se retrasa, la recogida se mueve sola y al conductor le llega el aviso al instante.`):`El vuelo sale a las <b>${clk(f.dep)}</b>. El conductor ve la hora de salida y cualquier cambio.`}</p>
+ ${f.log&&f.log.length?`<div class="flog">${f.log.map(([t,m])=>`<div><time>${t}</time><span>${m}</span></div>`).join('')}</div>`:''}</div>`;}
+function airPanel(){const side=airEnd(),pk=side==='from';
+ return `<div class="xp"><div class="xh">${NIC.plane}<b>${pk?'Recogida en el aeropuerto':'Va al aeropuerto'}</b><span>MIA · Miami International</span></div>
+ <label class="fld alq"><span>¿Con qué aerolínea ${pk?'llega':'viaja'}? <em style="font-style:normal;color:var(--mute)">· la terminal sale sola</em></span><input id="alQ" placeholder="Buscar aerolínea"></label>
+ <div class="alg">${AIRLINES.map(a=>`<button class="al ${NF.al&&NF.al.n===a.n?'on':''}" data-al="${a.n}">${a.c?`<img src="img/al/${a.c}.png" alt="">`:`<i class="nol">${NIC.plane}</i>`}<span><b>${a.n}</b><em>${a.t}</em></span></button>`).join('')}</div>
+ ${NF.al?`<div class="xsel">✓ ${NF.al.n} · ${NF.al.t}</div>`:''}
+ <div class="fl2"><label class="fld"><span>Número de vuelo (opcional)</span><input id="nFl" placeholder="AA 1234" value="${NF.fl}"></label><button class="ghost" id="nTrack">${NF.fi?'Actualizar':'Seguir vuelo'}</button></div><div id="flErr"></div>
+ ${NF.fi?flightCard(NF.fi):`<p class="muted xs">${pk?'Con el número seguimos el vuelo en vivo: si se retrasa, la recogida se mueve sola y al conductor le llega el aviso al instante.':'Con el número el conductor ve la hora de salida y cualquier cambio.'}</p>`}</div>`;}
+function portPanel(){const side=portEnd(),pk=side==='from',l=PM_LINES.find(x=>x.k===NF.ce);
+ return `<div class="xp"><div class="xh">${NIC.ship}<b>${pk?'Recogida en el puerto':'Va al puerto de cruceros'}</b><span>PortMiami</span></div>
+ <div class="fld" style="margin-bottom:8px"><span>¿Con qué naviera ${pk?'llega':'viaja'}?</span></div>
+ <div class="alg">${PM_LINES.map(x=>`<button class="al ${NF.ce===x.k?'on':''}" data-ce="${x.k}">${x.k==='other'?`<i class="nol">${NIC.ship}</i>`:`<img src="img/cl/${x.k}.png" alt="">`}<span><b>${x.n}</b><em>${x.t.length>1?'Terminales '+x.t.join(', '):'Terminal '+x.t[0]}</em></span></button>`).join('')}</div>
+ ${l&&l.t.length>1?`<div class="fld" style="margin-top:12px"><span>¿Qué terminal dice su pase de abordar?</span><div class="tchips">${l.t.map(t=>`<button class="tc ${NF.ct===t?'on':''}" data-ct="${t}">Terminal ${t}</button>`).join('')}</div></div>`:''}
+ ${l&&NF.ct?`<div class="xsel">✓ ${endStr(side)}</div>`:''}
+ <label class="fld" style="margin-top:12px"><span>Barco (opcional)</span><input id="nShip" placeholder="${l&&l.k==='carnival'?'Carnival Celebration':'Nombre del barco'}" value="${NF.ship}"></label>
+ <p class="muted xs">El conductor lo ${pk?'recoge':'deja'} en la acera de esa terminal. Si no se sabe la terminal, va a la entrada principal del puerto.</p></div>`;}
+function placeField(side,label){return `<label class="fld"><span>${label}</span><div class="plf" id="pf-${side}"><input data-pl="${side}" value="${NF[side].n}" autocomplete="off"><div class="pdd"></div></div></label>`}
+function ddHtml(q){q=q.toLowerCase().trim();const l=PLACES.filter(p=>!q||p.n.toLowerCase().includes(q)||p.s.toLowerCase().includes(q)||(p.k==='air'&&/aero|airp|mia/.test(q))||(p.k==='port'&&/puert|port|crucer/.test(q)));
+ return (l.length?l:PLACES).map(p=>`<button data-pick="${PLACES.indexOf(p)}">${NIC[p.k==='air'?'plane':p.k==='port'?'ship':'pin']}<div><b>${p.n}</b><span>${p.s}</span></div></button>`).join('');}
+function setPlace(side,p){const was=NF[side].k;NF[side]=p;if(p.k!==was){if(was==='air'||p.k==='air'){NF.al=null;NF.fl='';NF.fi=null;}if(was==='port'||p.k==='port'){NF.ce=null;NF.ct=null;NF.ship='';}}render();}
+function trackFlight(){const v=($('#nFl').value||'').trim().toUpperCase().replace(/\s+/g,' ');NF.fl=v;const m=v.match(/^([A-Z0-9]{2})\s?(\d{1,4})$/);
+ const err=t=>{$('#flErr').innerHTML=`<div class="err">${t}</div>`};
+ if(!m)return err('Escribe la aerolínea y el número, por ejemplo AA 1234.');
+ const al=(NF.al&&NF.al.c===m[1])?NF.al:AIRLINES.find(a=>a.c===m[1]);if(!al)return err(`No hay una aerolínea con el código ${m[1]} en MIA.`);
+ const pk=airEnd()==='from',fc=FROMC[m[1]]||['Nueva York','JFK'];NF.al=al;
+ NF.fi={c:m[1],num:m[2],al:al.n,term:al.t,city:fc[0],iata:fc[1],pickup:pk,land:NF.time-20,pick:NF.time,dep:NF.time+150,status:'ok',log:[]};
+ logAct(`siguió el vuelo ${m[1]} ${m[2]}`);render();}
+
+
+/* ---------- billing: every receipt and every invoice ---------- */
+const DOCI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
+const CHATI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.1A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>';
+const DEC=[
+ {id:1046,date:'21 dic',time:'6:10 PM',pax:'Héctor L.',from:'Four Seasons Brickell',to:'MIA · Terminal E — Avianca',tier:'Premium',price:62.40,min:27,wait:0,drv:{n:'Carlos D.',car:'Chevrolet Traverse negra',plate:'LQX·K82'},by:'Kevin R.'},
+ {id:1044,date:'21 dic',time:'9:30 AM',pax:'Mariana C.',from:'Kimpton EPIC Hotel',to:'PortMiami · Terminal E — Carnival Cruise Line',tier:'VIP',price:96.10,min:14,wait:4.80,drv:{n:'Luis G.',car:'Chevrolet Suburban negra',plate:'VIP·L25'},by:'María G.'},
+ {id:1041,date:'20 dic',time:'4:45 PM',pax:'Daniel F.',from:'MIA · Terminal D (North) — American Airlines',to:'Fontainebleau Miami Beach',tier:'Standard',price:36.85,min:29,wait:0,drv:{n:'Michael R.',car:'Toyota Camry negro',plate:'MRC·2K7'},by:'María G.'},
+ {id:1038,date:'19 dic',time:'7:15 AM',pax:'Ana P.',from:'Brickell City Centre',to:'MIA · Terminal G (South) — Delta Air Lines',tier:'Standard',price:33.75,min:22,wait:0,drv:{n:'José M.',car:'Honda Accord gris',plate:'JMA·71L'},by:'Kevin R.'},
+ {id:1035,date:'18 dic',time:'11:20 AM',pax:'Robert K.',from:'PortMiami · Terminal B — Norwegian Cruise Line',to:'Four Seasons Brickell',tier:'Premium',price:55.10,min:18,wait:3.20,drv:{n:'Carlos D.',car:'Chevrolet Traverse negra',plate:'LQX·K82'},by:'María G.'},
+ {id:1031,date:'17 dic',time:'5:05 PM',pax:'Lucía G.',from:'Fontainebleau Miami Beach',to:'MIA · Terminal F (Central) — JetBlue',tier:'Standard',price:41.10,min:33,wait:0,drv:{n:'José M.',car:'Honda Accord gris',plate:'JMA·71L'},by:'María G.'}];
+const NOVT=[['2 nov','Standard',34.02,0],['4 nov','Premium',58.75,0],['6 nov','Standard',31.40,0],['9 nov','VIP',96.10,4.80],['11 nov','Standard',36.85,0],['13 nov','Premium',62.40,0],['16 nov','Standard',29.90,0],['18 nov','Standard',41.10,3.20],['21 nov','Premium',55.10,0],['24 nov','Standard',33.75,0],['27 nov','Premium',66.85,0],['29 nov','Standard',38.20,0]];
+const NOV_PAX=['Andrea M.','John P.','Sofía R.','Mariana C.','Héctor L.','Ana P.','Daniel F.','Lucía G.','Robert K.','Laura V.','Peter S.','Camila T.'];
+const TPOS={Standard:[2.75,.30],'Electric Pro':[3.00,.32],Premium:[4.50,.45],VIP:[7.00,.70]};
+function rowOf(t){return {id:t.id,date:'Hoy',time:t.times.done||'—',pax:t.pax,from:t.from,to:t.to,tier:t.tier,price:t.price,min:16+t.id%17,wait:0,drv:t.drv,by:'María G.'};}
+function billRows(){return S.trips.filter(t=>t.status==='done').map(rowOf).concat(DEC);}
+function fareLines(r){const[b,pm]=TPOS[r.tier]||TPOS.Standard,tm=+(r.min*pm).toFixed(2),w=r.wait||0,ds=+(r.price-b-tm-w).toFixed(2),mi=(ds/2.2).toFixed(1);
+ return {mi,lines:[['Tarifa base',b],[`Distancia · ${mi} mi`,ds],[`Tiempo · ${r.min} min`,tm]].concat(w?[[`Espera después de los minutos gratis`,w]]:[])};}
+function addMin(tm,m){const x=tm.match(/(\d+):(\d+) (AM|PM)/);if(!x)return '—';let h=+x[1]%12+(x[3]==='PM'?12:0);return clk(h*60+(+x[2])+m);}
+function showReceipt(r){const f=fareLines(r);logAct(`abrió el recibo del viaje #${r.id}`);
+ const o=overlay(`<div class="rcpt"><button class="x" data-close>✕</button>
+ <div class="rch"><img src="logo.png" alt="Cruise in Ride"><span class="rk">RECIBO</span></div>
+ <div class="rtop"><div><h3>Viaje #${r.id}</h3><div class="sub">${r.date==='Hoy'?'Hoy, 22 dic 2026':r.date+' 2026'} · ${r.tier}</div></div><div><div class="big">${fmt(r.price)}</div><div class="sub" style="text-align:right"><span class="pill paid">Cuenta de la agencia</span></div></div></div>
+ ${/MIA/.test(r.from+r.to)?`<div class="rmap">${mapSvg([{...r,status:'done',times:{}}])}</div>`:''}
+ <div class="rsec"><h4>Ruta</h4><div class="rrail"><div class="ring"></div><b>${r.from}</b><time>${r.time}</time><div class="cn"></div><div></div><div></div><div class="ring w"></div><b>${r.to}</b><time>${addMin(r.time,r.min)}</time></div></div>
+ <div class="rsec"><h4>Detalles</h4><div class="rkv"><span>Pasajero</span><b>${r.pax}</b><span>Conductor</span><b>${r.drv?r.drv.n+' · '+r.drv.car+' · '+r.drv.plate:'—'}</b><span>Distancia y tiempo</span><b>${f.mi} mi · ${r.min} min</b><span>Reservado por</span><b>${r.by} · Bayfront Travel</b></div></div>
+ <div class="rsec"><h4>Cobro</h4>${f.lines.map(([l,v])=>`<div class="rln"><span>${l}</span><b>${fmt(v)}</b></div>`).join('')}<div class="rln tot"><span>Total</span><b>${fmt(r.price)}</b></div><div class="muted" style="font-size:12px;margin-top:8px">Cobrado a la cuenta de Bayfront Travel · va en la factura de ${r.date.includes('nov')?'noviembre':'diciembre'} 2026.</div></div>
+ <div class="racts"><button class="ghost" id="rPdf">Descargar PDF</button><button class="ghost" id="rSend">Enviar al pasajero</button><button class="link" id="rSup">¿Algo no cuadra? Escribir a soporte</button></div></div>`,'center');
+ setTimeout(fitMaps,40);
+ o.querySelector('#rPdf').onclick=()=>{toast('Recibo descargado',`Viaje #${r.id} · PDF`);logAct(`descargó el recibo de #${r.id}`);};
+ o.querySelector('#rSend').onclick=()=>{toast('Recibo enviado',`${r.pax} lo recibe por SMS y correo`);logAct(`envió el recibo de #${r.id} al pasajero`);};
+ o.querySelector('#rSup').onclick=()=>openSupport(`Sobre el recibo del viaje #${r.id}: `);}
+function invNov(){const rows=NOVT.map(([d,tier,price,w],i)=>({id:1001+i*2,date:d,pax:NOV_PAX[i],tier,price,wait:w}));
+ const byTier={};rows.forEach(r=>{byTier[r.tier]=byTier[r.tier]||{n:0,v:0};byTier[r.tier].n++;byTier[r.tier].v+=r.price-r.wait;});
+ const wait=rows.reduce((a,r)=>a+r.wait,0),canc=5,total=rows.reduce((a,r)=>a+r.price,0)+canc;
+ return {no:'INV-2026-11',name:'Noviembre 2026',period:'1 – 30 nov 2026',issued:'1 dic 2026',due:'16 dic 2026',paid:'8 dic 2026 · transferencia ACH ••4421',rows,byTier,wait,canc,total};}
+function decSpent(){return billRows().reduce((a,r)=>a+r.price,0)+1012.4;}
+function invDec(){const rows=billRows();
+ return {no:'Borrador',name:'Diciembre 2026',period:'1 – 31 dic 2026',issued:'1 ene 2027',due:'16 ene 2027',paid:null,rows,extra:21,total:decSpent(),draft:true};}
+function showInvoice(v){logAct(`abrió la factura ${v.name}`);
+ const tiers=v.byTier?Object.entries(v.byTier):[];
+ const o=overlay(`<div class="invdoc"><button class="x" data-close>✕</button>
+ <div class="invh"><img src="logo.png" alt="Cruise in Ride"><div class="t"><h3>Factura ${v.draft?'(en curso)':v.no}</h3><div>${v.name} · ${v.period}</div><div style="margin-top:8px"><span class="pill ${v.paid?'paid':'open'}">${v.paid?'Pagada':'En curso'}</span></div></div></div>
+ <div class="inv3"><div><small>Facturado a</small><b>Bayfront Travel LLC</b><span>Brickell Ave, Miami, FL</span><span>facturas@bayfronttravel.com</span></div><div><small>${v.draft?'Se emite':'Emitida'}</small><b>${v.issued}</b><span>Vence ${v.due}</span></div><div><small>${v.paid?'Pagada':'Pago'}</small><b>${v.paid?v.paid.split(' · ')[0]:'Al emitirse'}</b><span>${v.paid?v.paid.split(' · ')[1]:'Transferencia o tarjeta'}</span></div></div>
+ <div class="rsec"><h4>Viajes · ${v.rows.length+(v.extra||0)}</h4><table class="btab"><tr><th>Fecha</th><th>#</th><th>Pasajero</th><th>Carro</th><th style="text-align:right">Monto</th></tr>${v.rows.map(r=>`<tr><td>${r.date}</td><td>${r.id}</td><td>${r.pax}</td><td>${r.tier}</td><td style="text-align:right">${fmt(r.price)}</td></tr>`).join('')}${v.extra?`<tr><td colspan="5" class="muted">+ ${v.extra} viajes anteriores de diciembre · ${fmt(v.total-v.rows.reduce((a,r)=>a+r.price,0))}</td></tr>`:''}</table></div>
+ <div class="invtot"><div class="rsec"><h4>Resumen</h4>${tiers.length?tiers.map(([k,x])=>`<div class="rln"><span>${k} · ${x.n} viaje${x.n>1?'s':''}</span><b>${fmt(x.v)}</b></div>`).join('')+`<div class="rln"><span>Espera después de los minutos gratis</span><b>${fmt(v.wait)}</b></div><div class="rln"><span>Cancelación tardía · 1</span><b>${fmt(v.canc)}</b></div>`:`<div class="rln"><span>${v.rows.length+(v.extra||0)} viajes hasta hoy</span><b>${fmt(v.total)}</b></div><div class="muted" style="font-size:12px">Se cierra el 31 dic. Lo que se sume después aparece aquí solo.</div>`}</div>
+ <div class="rsec"><h4>Total</h4><div style="font-size:30px;font-weight:800;letter-spacing:-.8px">${fmt(v.total)}</div><div class="muted" style="font-size:12px;margin-top:6px">${v.paid?'Pagada · gracias':'Hasta hoy · crédito disponible $3,715.40'}</div></div></div>
+ <div class="racts" style="margin-top:14px"><button class="ghost" id="iPdf">Descargar PDF</button><button class="ghost" id="iCsv">Descargar CSV</button><button class="ghost" id="iMail">Enviar por correo</button><button class="link" id="iSup">Escribir a soporte sobre esta factura</button></div></div>`,'center wide');
+ o.querySelector('#iPdf').onclick=()=>toast('Factura descargada',`${v.name} · PDF`);o.querySelector('#iCsv').onclick=()=>toast('Detalle descargado',`${v.name} · CSV`);
+ o.querySelector('#iMail').onclick=()=>toast('Factura enviada','facturas@bayfronttravel.com');
+ o.querySelector('#iSup').onclick=()=>openSupport(`Sobre la factura de ${v.name}: `);}
+/* ---------- Cruise support, one tap from anywhere ---------- */
+function openSupport(prefill){if(S.role==='owner')return;S.unread=0;const fab=$('#fab');fab&&fab.classList.remove('unread');logAct('abrió el chat con soporte de Cruise');
+ const closed=S.closed.cruise,msgs=S.chats.cruise||[];
+ const o=overlay(`<div class="sd"><div class="sdh"><div class="lg"><img src="img/logo_mark.png" alt="Cruise"></div><div><b>Soporte Cruise</b><span><em>●</em> En línea · responde una persona, normalmente en 2 min</span></div><button class="x" data-close>✕</button></div>
+ ${closed?'':`<div class="sdq">${['Un viaje','Una factura','Cambiar una reserva','Otra cosa'].map(q=>`<button data-q="${q}">${q}</button>`).join('')}</div>`}
+ <div class="msgs" id="dmsgs">${msgs.map(bubble).join('')}${closed?`<div class="sysm">Chat cerrado por ${closed.w} · ${closed.t}</div>`:''}</div>
+ ${closed?'<div class="cin closed"><span class="muted">Este chat está cerrado.</span><button class="btn sm" id="dNew">Nuevo chat con Cruise</button></div>':`<div class="cin"><input id="dIn" placeholder="Escribe tu mensaje…" autocomplete="off"><button class="btn sm" id="dSend">Enviar</button></div>`}
+ <div class="foot">Esta conversación también está en Mensajes, y el equipo de Cruise la ve en su panel.</div></div>`,'right');
+ const box=o.querySelector('#dmsgs');box.scrollTop=box.scrollHeight;
+ const nb=o.querySelector('#dNew');if(nb)nb.onclick=()=>{delete S.closed.cruise;S.chats.cruise=[{f:'cruise',w:'Cruise',m:'Hola María, ¿en qué te ayudamos?',t:now()}];logAct('abrió un chat nuevo con Cruise');openSupport(prefill);};
+ const inp=o.querySelector('#dIn');if(inp){if(prefill)inp.value=prefill;setTimeout(()=>{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);},300);
+  const send=()=>{const v=inp.value.trim();if(!v)return;sendMsg('cruise',{f:'agency',w:USER[S.role],m:v,t:now()});inp.value='';};
+  o.querySelector('#dSend').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send();};
+  o.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const m={'Un viaje':'Tengo una pregunta sobre el viaje #','Una factura':'Tengo una pregunta sobre la factura de ','Cambiar una reserva':'Quiero cambiar la reserva #','Otra cosa':''}[b.dataset.q];inp.value=m;inp.focus();});}}
+function fabSync(){let f=$('#fab');if(!f){f=document.createElement('button');f.id='fab';f.className='fab hide';f.innerHTML=`${CHATI}<span>Soporte Cruise</span><i></i>`;f.onclick=()=>openSupport();document.body.appendChild(f);}
+ f.classList.toggle('hide',!(S.role==='dispatcher'||S.role==='agencyadmin')||$('#app').classList.contains('hide'));}
+document.addEventListener('click',e=>{if(e.target.closest('.bell')&&S.role!=='owner')openSupport();});
+
+function createTrip(){const e=earliest(),err=t=>{$('#nErr').innerHTML=`<div class="err" style="margin-top:-4px">${t}</div>`;};
+ if(NF.day===e.day&&NF.time<e.min)return err('La recogida tiene que ser al menos 1 hora después de ahora.');
+ if(airEnd()&&!NF.al)return err('Elige la aerolínea del pasajero: así sale la terminal.');
+ if(portEnd()&&!NF.ce)return err('Elige la naviera del pasajero.');
+ if(portEnd()&&!NF.ct)return err('Elige la terminal de su pase de abordar.');
+ const id=S.seq++,pl=PM_LINES.find(x=>x.k===NF.ce);
+ const t={id,pax:NF.pax||'Pasajero',phone:'(305) •••-'+(NF.phone.replace(/\D/g,'').slice(-4)||'0187'),from:endStr('from'),to:endStr('to'),day:NF.day,pick:NF.time,when:`${dayLabel(NF.day)} · ${clk(NF.time)}`,tier,price:PRICES[tier],status:'sched',drv:null,prog:0,times:{},
+  flight:NF.fi?{...NF.fi,log:[]}:null,cruise:pl?{k:pl.k,n:pl.n,term:NF.ct,ship:NF.ship.trim(),pickup:portEnd()==='from'}:null,note:NF.note};
+ S.trips.unshift(t);event(`María G. reservó #${id} para ${t.pax} · ${t.when}`);logAct(`reservó #${id} · ${t.tier} · ${t.when} · ${t.from.split(',')[0]} → ${t.to.split('—')[0].trim()}`);toast('Reserva confirmada',`#${id} · ${t.when}`);NF=null;go('detail',id);runResv(t);}
+/* demo: a driver takes the reservation, then the tracked flight runs late and the pickup moves on its own */
+const DRV_M={n:'Michael R.',car:'Toyota Camry negro',plate:'MRC·2K7',r:4.93,trips:1240,since:'2024',lvl:'Oro',langs:'Español · English',from:'Venezuela',praise:[['Amable',88],['Carro limpio',71],['Buena ruta',40]]};
+function refreshFor(t){if(S.page==='detail'&&S.sel===t.id||S.page==='trips'||S.page==='home')render();side();}
+function runResv(t){setTimeout(()=>{if(t.status!=='sched')return;t.drv={...DRV_M};t.times.assigned=now();event(`${t.drv.n} tomó la reserva #${t.id}`);toast('Conductor asignado',`#${t.id} · ${t.drv.n} · ${t.when}`);refreshFor(t);
+  if(t.flight&&t.flight.pickup)setTimeout(()=>flightLate(t,25),7000);},5000);}
+function flightLate(t,mins){if(!t)return;const f=t.flight;if(!f||t.status!=='sched'||f.status==='late')return;f.status='late';f.delay=mins;f.who=t.drv?t.drv.n:null;
+ const np=clk(f.pick+mins);t.when=`${dayLabel(t.day||0)} · ${np}`;
+ f.log=[[now(),`Vuelo ${f.c} ${f.num} retrasado ${mins} min · aterriza ${clk(f.land+mins)}`],[now(),`Recogida movida a las ${np}`],[now(),t.drv?`${t.drv.n} recibió el aviso en su app`:'El conductor lo verá al tomar la reserva']];
+ event(`Vuelo ${f.c} ${f.num} de ${t.pax} (#${t.id}) retrasado ${mins} min · recogida ${np}`);toast(`Vuelo ${f.c} ${f.num} retrasado ${mins} min`,`#${t.id} · recogida a las ${np}${t.drv?' · '+t.drv.n+' ya fue avisado':''}`);
+ if(S.chats['drv-'+t.id])S.chats['drv-'+t.id].push({f:'system',w:'Cruise',m:`Vuelo retrasado ${mins} min. Nueva hora de recogida: ${np}.`,t:now()});refreshFor(t);}
+function setStatus(t,s,msg,tt){t.status=s;t.times[s]=now();event(msg);toast(tt||ST[s][0],`#${t.id} · ${t.pax}`);
+ const r=document.querySelector(`.row[data-id="${t.id}"]`);if(r){r.outerHTML=tripRow(t);bindRows();const n=document.querySelector(`.row[data-id="${t.id}"]`);n&&n.classList.add('flash');}
+ if(S.page==='detail'&&S.sel===t.id||S.page==='map'||S.page==='trips')render();side();bumpK();}
+function bumpK(){if(S.page!=='home')return;const live=S.trips.filter(t=>['search','assigned','enroute','arrived','intrip'].includes(t.status)).length;const k=$('#k2');if(k&&k.textContent!=String(live)){k.textContent=live;k.classList.add('bump');setTimeout(()=>k.classList.remove('bump'),900);}}
+function runTrip(t){
+ setTimeout(()=>{t.drv={n:'Michael R.',car:'Toyota Camry negro · 2024',plate:'CRZ·M24',r:4.97,trips:1240,since:'2024',lvl:'Oro',langs:'English · Español',from:'Miami',praise:[['Amable',212],['Carro limpio',188],['Manejo suave',140]]};setStatus(t,'assigned',`Michael R. aceptó el viaje #${t.id}`,'Conductor asignado');},3500);
+ setTimeout(()=>{t.prog=0;t.ps=performance.now();t.pd=22000;t.fired=0;t.rot=null;setStatus(t,'enroute',`Michael R. va en camino a ${t.from.split(',')[0]}`,'En camino');},8000);
+}
+setInterval(()=>{const a=$('#ago');if(a)a.textContent='actualizado hace 1 s'},1000);
+// background life: the seeded in-trip ride finishes on its own
+{const t=S.trips.find(x=>x.id===1049);t.pd=480000;t.ps=performance.now()-.4*480000;}
+
+/* ---------- roles / demo bar ---------- */
+function setRole(r){setTimeout(fabSync,0);document.querySelectorAll('#demo button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
+ if(r==='login'){$('#login').classList.remove('hide');$('#app').classList.add('hide');return;}
+ $('#login').classList.add('hide');$('#app').classList.remove('hide');S.role=r;if(r==='owner'){if(!['agencies','achats','audit','trips','detail'].includes(S.page))S.page='agencies';}else if(['agencies','achats','audit'].includes(S.page)||(r==='dispatcher'&&S.page==='team'))S.page='home';side();render();}
+document.querySelectorAll('#demo button').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
+$('#lgGo').onclick=()=>{toast('Bienvenida, María','Bayfront Travel · Dispatcher');setRole('dispatcher');logAct('inició sesión desde Chrome · Miami');if(!S.lateArmed){S.lateArmed=1;setTimeout(()=>flightLate(S.trips.find(x=>x.id===1051),25),20000);}};
+S.feed=[{t:'1:41 PM',m:'Andrea M. (#1049) ya va en camino a MIA'},{t:'1:38 PM',m:'Carlos D. llegó por Andrea M. (#1049)'},{t:'12:02 PM',m:'Kevin R. reservó #1050 para mañana 9:30 AM'},{t:'10:41 AM',m:'Viaje #1047 terminado · $31.40'}];
+const _render=render;render=function(){_render();fitMaps();};
+setRole('login');
+</script></body></html>
