@@ -49,14 +49,14 @@ es:{
  keep:'No, mantener',yesCancel:'Sí, cancelar',
  resCancelled:'Reserva cancelada. Retención liberada.',rideCancelled:'Viaje cancelado. Retención liberada.',
  cancelFail:'No se pudo cancelar. Intenta de nuevo.',cancelStarted:'Tu viaje ya empezó: ya no se puede cancelar.',
- enroute:'EN CAMINO',enrouteTitle:'{n} va en camino',arrivesIn:'Llega en {m} min',pickupAt:'recogida {t}',
- chipEta:'Tu conductor llega en {m} min',chipAt:'Llega a las {t}',
+ enroute:'EN CAMINO',enrouteTitle:'{n} va en camino',arrivesIn:'Llega en {m}',pickupAt:'recogida {t}',
+ chipEta:'Tu conductor llega en {m}',chipAt:'Llega a las {t}',
  arrived:'LLEGÓ',arrivedTitle:'Tu conductor llegó',waitsAt:'Te espera en {p}',
  freeWait:'Espera gratis',freeWaitSub:'{m} min sin costo para ti',driverWaiting:'Tu conductor te está esperando',
  waitDone:'Sal cuanto antes, tu conductor sigue esperando',
  early:'LLEGÓ TEMPRANO',earlyTitle:'Tu recogida es a las {t}',earlyNote:'Sal a esa hora. No se cobra nada por esperarte antes.',
  meet:'Ya estoy con mi conductor',meetSent:'Le avisamos a tu conductor.',meetFail:'No se pudo avisar al conductor. Llámalo.',
- intrip:'EN VIAJE',goingTo:'Vas a {p}',arriveAt:'Llegas a las {t} · {m} min',chipTrip:'Llegas en {m} min',chipTripAt:'A las {t}',
+ intrip:'EN VIAJE',goingTo:'Vas a {p}',arriveAt:'Llegas a las {t} · {m}',chipTrip:'Llegas en {m}',chipTripAt:'A las {t}',
  pickedAt:'Recogido a las {t}',addStop:'+ Agregar parada',changeDest:'Cambiar destino',
  msg:'Mensaje',call:'Llamar',share:'Compartir',support:'Soporte',
  doneTitle:'Llegaste a {p}',thanks:'Gracias por viajar con Cruise',total:'Total',howWas:'¿Cómo te fue con {n}?',
@@ -102,14 +102,14 @@ en:{
  keep:'No, keep it',yesCancel:'Yes, cancel',
  resCancelled:'Reservation cancelled. Hold released.',rideCancelled:'Ride cancelled. Hold released.',
  cancelFail:'Could not cancel. Please try again.',cancelStarted:'Your ride has already started and can no longer be cancelled.',
- enroute:'ON THE WAY',enrouteTitle:'{n} is on the way',arrivesIn:'Arrives in {m} min',pickupAt:'pickup {t}',
- chipEta:'Your driver arrives in {m} min',chipAt:'Arrives at {t}',
+ enroute:'ON THE WAY',enrouteTitle:'{n} is on the way',arrivesIn:'Arrives in {m}',pickupAt:'pickup {t}',
+ chipEta:'Your driver arrives in {m}',chipAt:'Arrives at {t}',
  arrived:'ARRIVED',arrivedTitle:'Your driver has arrived',waitsAt:'Waiting for you at {p}',
  freeWait:'Free wait',freeWaitSub:'{m} min at no cost to you',driverWaiting:'Your driver is waiting for you',
  waitDone:'Head out now, your driver is still waiting',
  early:'ARRIVED EARLY',earlyTitle:'Your pickup is at {t}',earlyNote:'Head out at that time. Nothing is charged for waiting before then.',
  meet:"I'm with my driver",meetSent:'We let your driver know.',meetFail:'Could not reach your driver. Please call them.',
- intrip:'ON TRIP',goingTo:'Heading to {p}',arriveAt:'Arrive at {t} · {m} min',chipTrip:'Arriving in {m} min',chipTripAt:'At {t}',
+ intrip:'ON TRIP',goingTo:'Heading to {p}',arriveAt:'Arrive at {t} · {m}',chipTrip:'Arriving in {m}',chipTripAt:'At {t}',
  pickedAt:'Picked up at {t}',addStop:'+ Add stop',changeDest:'Change destination',
  msg:'Message',call:'Call',share:'Share',support:'Support',
  doneTitle:'You arrived at {p}',thanks:'Thanks for riding with Cruise',total:'Total',howWas:'How was your ride with {n}?',
@@ -435,6 +435,8 @@ function dayLabel(d){
 }
 function whenLabel(d){return dayLabel(d)+' · '+clock(d);}
 function money(c){return '$'+(Math.round(c)/100).toFixed(2);}
+/* minutos para leer: pasada 1 hora se cuenta en horas (dueño 2026-12-22: nunca "162 min") */
+function minsTxt(m){m=Math.max(0,Math.round(m));if(m<60)return m+' '+T('min');var h=Math.floor(m/60),mm=m%60;return h+' '+T('h')+(mm?' '+mm+' '+T('min'):'');}
 function spanLeft(ms){
   if(ms<=0)return '0 '+T('min');
   var m=Math.ceil(ms/60000);if(m<60)return m+' '+T('min');
@@ -629,7 +631,7 @@ function render(){
   }else if(p==='arrived'){
     h='<span class="b2t-pill b2t-green"><span class="b2t-dot"></span>'+esc(T('arrived'))+'</span>'
       +'<h1 class="b2t-mt10">'+esc(T('arrivedTitle'))+'</h1><div class="b2t-sub">'+esc(T('waitsAt',{p:placeName(b.pickup)||T('pickup')}))+'</div>'
-      +'<div class="b2t-card b2t-mt16 b2t-wait"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#1c1c24" stroke-width="6"/><circle class="b2t-wfg" data-k="wring" cx="32" cy="32" r="27" fill="none" stroke="#E8C547" stroke-width="6" stroke-dasharray="169.65" stroke-dashoffset="0" transform="rotate(-90 32 32)" stroke-linecap="round"/><text data-k="wtxt" x="32" y="37" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Inter,system-ui,sans-serif"></text></svg>'
+      +'<div class="b2t-card b2t-mt16 b2t-wait"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#1c1c24" stroke-width="6"/><circle class="b2t-wfg" data-k="wring" cx="32" cy="32" r="27" fill="none" stroke="#E8C547" stroke-width="6" stroke-dasharray="169.65" stroke-dashoffset="0" transform="rotate(-90 32 32)" stroke-linecap="round"/><text data-k="wtxt" x="32" y="37" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Inter,system-ui,sans-serif"></text><text data-k="wtxt2" x="32" y="45" text-anchor="middle" fill="#fff" fill-opacity=".8" font-size="10.5" font-weight="700" font-family="Inter,system-ui,sans-serif"></text></svg>'
       +'<div><b data-k="wtitle"></b><div class="b2t-sub" style="margin:2px 0 0" data-k="wsub"></div></div></div>'
       +'<div class="b2t-mt16">'+drvHtml(d)+'</div>'
       +(S.pin?codeHtml():'<button type="button" class="b2t-ghost b2t-mt16" data-a="meet">'+esc(T('meet'))+'</button>');
@@ -692,13 +694,13 @@ function updLive(){
     var sec=etaSecs();
     var m=sec==null?null:Math.max(1,Math.ceil(sec/60));
     if(p==='enroute'){
-      var sub=m==null?'':T('arrivesIn',{m:m});
+      var sub=m==null?'':T('arrivesIn',{m:minsTxt(m)});
       if(isReservation()&&b.scheduled_at)sub+=(sub?' · ':'')+T('pickupAt',{t:clock(b.scheduled_at)});
       setText('etaSub',sub);
-      chipSet(m==null?'':T('chipEta',{m:m}),m==null?'':T('chipAt',{t:clock(now+sec*1000)}));
+      chipSet(m==null?'':T('chipEta',{m:minsTxt(m)}),m==null?'':T('chipAt',{t:clock(now+sec*1000)}));
     }else{
-      setText('etaSub',m==null?'':T('arriveAt',{t:clock(now+sec*1000),m:m}));
-      chipSet(m==null?'':T('chipTrip',{m:m}),m==null?'':T('chipTripAt',{t:clock(now+sec*1000)}));
+      setText('etaSub',m==null?'':T('arriveAt',{t:clock(now+sec*1000),m:minsTxt(m)}));
+      chipSet(m==null?'':T('chipTrip',{m:minsTxt(m)}),m==null?'':T('chipTripAt',{t:clock(now+sec*1000)}));
       var pr=q('prog');if(pr){var rem=S.trk.remainingM(),tot=S.tripLen;var f2=(rem!=null&&tot>0)?Math.max(0.02,Math.min(1,1-rem/tot)):null;if(f2!=null)pr.style.width=(f2*100).toFixed(1)+'%';}
     }
   }
@@ -709,13 +711,17 @@ function updLive(){
       /* llegó antes de la hora: la espera cuenta desde la hora de recogida (#57) */
       var left=sched.getTime()-now,span=Math.max(60000,sched.getTime()-seen);
       setText('wtitle',T('earlyTitle',{t:clock(sched)}));setText('wsub',T('earlyNote'));
-      setText('wtxt',Math.ceil(left/60000)+' '+T('min'));
+      /* pasada 1 hora se cuenta en horas: "2 h" y debajo "42 min", nunca "162 min" (dueño 2026-12-22) */
+      var ml=Math.ceil(left/60000),wt=q('wtxt');
+      if(ml>=60){setText('wtxt',Math.floor(ml/60)+' '+T('h'));setText('wtxt2',(ml%60)+' '+T('min'));if(wt)wt.setAttribute('y','31');}
+      else{setText('wtxt',ml+' '+T('min'));setText('wtxt2','');if(wt)wt.setAttribute('y','37');}
       if(ring)ring.style.strokeDashoffset=(C*(1-Math.max(0,Math.min(1,left/span)))).toFixed(2);
     }else{
       var start=Math.max(seen,sched?sched.getTime():0),free=(isVip()?10:5)*60000,rest=Math.max(0,start+free-now);
       if(rest>0){setText('wtitle',T('freeWait'));setText('wsub',T('freeWaitSub',{m:isVip()?10:5}));}
       else{setText('wtitle',T('driverWaiting'));setText('wsub',T('waitDone'));}
       var mm=Math.floor(rest/60000),ss=Math.floor(rest/1000)%60;setText('wtxt',mm+':'+(ss<10?'0':'')+ss);
+      setText('wtxt2','');var wt2=q('wtxt');if(wt2)wt2.setAttribute('y','37');
       if(ring)ring.style.strokeDashoffset=(C*(1-rest/free)).toFixed(2);
     }
     chipSet(T('arrivedTitle'),[carLine(S.d).split(' · ')[0],S.d.vehicle_plate].filter(Boolean).join(' · '));
