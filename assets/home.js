@@ -276,7 +276,7 @@
     var el = document.getElementById('hRideMap');
     if (!el || typeof mapboxgl === 'undefined') return;
     rideMapInit = true;
-    mapboxgl.accessToken = 'pk.eyJ1Ijoicm95YWxwdXJwbGVjb3JwIiwiYSI6ImNtbHk4cmpsNjExamwzZm9sOGFobXZoZTMifQ.YNkz-m3W7noKKDKbwn9y3w';
+    mapboxgl.accessToken = 'pk.eyJ1Ijoiam9zbWFzaDMzIiwiYSI6ImNtcmt5YTZpazAxMjcyd3E1aDFoeTQ5dHgifQ.EsikYLhcdCRwxDNDwe9ALg';
     /* arranque dinámico: tu ubicación (si hay GPS) o la ciudad seleccionada,
        y como destino el aeropuerto de referencia de esa ciudad */
     var FALLBACK_CITY = { coords: [-86.8104, 33.5186], hub: [-86.7535, 33.5629], hubName: ['Aeropuerto Internacional de Birmingham-Shuttlesworth', 'Birmingham-Shuttlesworth International Airport'] };
@@ -1144,7 +1144,7 @@
   }
 
   /* token de Mapbox del comparador */
-  var MAPBOX_TOKEN = 'pk.eyJ1Ijoicm95YWxwdXJwbGVjb3JwIiwiYSI6ImNtbHk4cmpsNjExamwzZm9sOGFobXZoZTMifQ.YNkz-m3W7noKKDKbwn9y3w';
+  var MAPBOX_TOKEN = 'pk.eyJ1Ijoiam9zbWFzaDMzIiwiYSI6ImNtcmt5YTZpazAxMjcyd3E1aDFoeTQ5dHgifQ.EsikYLhcdCRwxDNDwe9ALg';
 
   /* ---- comparador de viaje (seccion "Compara tus opciones de viaje") -------
      Geocoding + Directions de Mapbox con el mismo token del mapa. Las tarifas,

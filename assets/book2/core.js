@@ -13,7 +13,7 @@
 'use strict';
 
 var CFG={
-  mapbox:'pk.eyJ1Ijoicm95YWxwdXJwbGVjb3JwIiwiYSI6ImNtbHk4cmpsNjExamwzZm9sOGFobXZoZTMifQ.YNkz-m3W7noKKDKbwn9y3w',
+  mapbox:'pk.eyJ1Ijoiam9zbWFzaDMzIiwiYSI6ImNtcmt5YTZpazAxMjcyd3E1aDFoeTQ5dHgifQ.EsikYLhcdCRwxDNDwe9ALg',
   stripe:'pk_live_51T8W4JIO4JMEXI8bqM5p5Q16jeIRiaiOmp1zgAiISQFx0v67Sl2HvGAOdNRC00JfCqwgF6T2VD9J6bjXjucmA3SG00Rwg6MHdk',
   api:'https://cruise-api-proxy.cruise-api.workers.dev',
   key:'5dd56c3389b34d950d6c8391754b7541a854b88263343495fae21c7f93e335ad',

@@ -226,7 +226,7 @@
   }
 
   /* ── sugerencias de dirección (Mapbox geocode v6, mismo token que home) ── */
-  var MAPBOX_TOKEN = 'pk.eyJ1Ijoicm95YWxwdXJwbGVjb3JwIiwiYSI6ImNtbHk4cmpsNjExamwzZm9sOGFobXZoZTMifQ.YNkz-m3W7noKKDKbwn9y3w';
+  var MAPBOX_TOKEN = 'pk.eyJ1Ijoiam9zbWFzaDMzIiwiYSI6ImNtcmt5YTZpazAxMjcyd3E1aDFoeTQ5dHgifQ.EsikYLhcdCRwxDNDwe9ALg';
   var shA1 = document.getElementById('sh-a1');
   var sugBox = document.getElementById('sh-suggest');
   var sugTimer = null;
