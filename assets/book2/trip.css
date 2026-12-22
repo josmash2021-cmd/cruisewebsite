@@ -259,7 +259,9 @@
   .b2-panel.b2t-sheet .b2t-scroll{scrollbar-width:none}
   .b2-panel.b2t-sheet .b2t-scroll::-webkit-scrollbar{display:none}
   .b2-panel.b2t-sheet.b2t-s-peek{max-height:312px}
-  .b2-panel.b2t-sheet.b2t-s-peek[data-ph="arrived"],.b2-panel.b2t-sheet.b2t-s-peek[data-ph="trip"]{max-height:340px}
+  .b2-panel.b2t-sheet.b2t-s-peek[data-ph="trip"]{max-height:340px}
+  /* llegó: la tarjeta de la hora y el conductor entran completos */
+  .b2-panel.b2t-sheet.b2t-s-peek[data-ph="arrived"]{max-height:424px}
   /* en camino: el código de recogida entra completo */
   .b2-panel.b2t-sheet.b2t-s-peek[data-ph="enroute"]{max-height:396px}
   .b2-panel.b2t-sheet.b2t-s-peek .b2t-scroll{overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}

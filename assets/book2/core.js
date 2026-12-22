@@ -390,9 +390,13 @@ function _pad(extra,fresh){
   return p;
 }
 function _ease(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;}
+/* con un viaje abierto la cámara es de trip.js: un encuadre viejo de la
+   pantalla de reservar (un punto, zoom 15) no debe volver cada vez que la
+   hoja cambia de alto — dejaba el mapa del viaje mirando a otro lado */
+function _tripOwnsCamera(){try{return !!(window.B2Trip&&B2Trip.active&&B2Trip.active());}catch(_){return false;}}
 function fit(coords,o){
   o=o||{};
-  if(!coords||!coords.length)return Promise.resolve();
+  if(!coords||!coords.length||_tripOwnsCamera())return Promise.resolve();
   lastFit={coords:coords,o:o};userMoved=false;_rcShow(false);
   return mapReady.then(function(){
     if(!lastFit||lastFit.coords!==coords)return;
@@ -431,7 +435,7 @@ function _rcShow(on){
 }
 function recentered(){userMoved=false;_rcShow(false);}
 function refit(dur){
-  if(!lastFit)return;
+  if(!lastFit||_tripOwnsCamera())return;
   var o={};for(var k in lastFit.o)o[k]=lastFit.o[k];
   o.duration=dur==null?450:dur;
   fit(lastFit.coords,o);
