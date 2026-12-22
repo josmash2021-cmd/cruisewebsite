@@ -187,6 +187,36 @@
 @media (max-width:420px){.b2t-big{font-size:30px}.b2t-big.b2t-xl{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.b2t-in>*,.b2t-dot,.b2t-searching b{animation:none!important}.b2t-searching b{color:#fff;background:none}}
 
+/* chat con el conductor, como el de la app */
+.b2t-chd{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.b2t-ava.b2t-ava--sm{width:40px;height:40px;flex:none;border-width:1.5px}
+.b2t-ava.b2t-ava--sm .b2t-okb{width:15px;height:15px;font-size:9px;right:-2px;bottom:-2px;border-width:1.5px}
+.b2t-chn{flex:1;min-width:0}
+.b2t-chn b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b2t-chn span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute);margin-top:1px}
+.b2t-ondot{width:6px;height:6px;border-radius:50%;background:#4CAF50;flex:none}
+.b2t-chcall{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:#1C1C24!important;border:1px solid rgba(232,197,71,.3)!important;color:var(--g)!important}
+.b2t-chcall svg{width:18px;height:18px}
+.b2t-sub-chat .b2t-scroll{display:flex;flex-direction:column}
+.b2t-sub-chat .b2t-msgs{flex:1;justify-content:flex-end;padding-top:12px}
+.b2t-brow{display:flex;align-items:flex-end;gap:7px;align-self:flex-start;max-width:86%}
+.b2t-brow .b2t-bub{max-width:100%}
+.b2t-bav{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(232,197,71,.15);color:var(--g);font-size:10px;font-weight:800}
+.b2t-sub-chat .b2t-bub{padding:10px 14px;border-radius:18px;box-shadow:0 4px 10px rgba(0,0,0,.35);animation:b2tbub .22s ease-out both}
+.b2t-sub-chat .b2t-bub.b2t-me{background:var(--g);border-bottom-right-radius:4px}
+.b2t-sub-chat .b2t-bub.b2t-dr{background:#1C1C24;border:1px solid rgba(255,255,255,.04);border-bottom-left-radius:4px;color:#fff}
+.b2t-bub span{display:block}
+.b2t-bub small{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px}
+.b2t-ck{font-style:normal;font-size:10px;letter-spacing:-2px;padding-right:2px}
+.b2t-ck.b2t-read{color:#0b74c9;opacity:1}
+.b2t-empty--chat{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px 14px;color:rgba(255,255,255,.3);font-size:13px}
+.b2t-empty--chat svg{color:rgba(255,255,255,.13)}
+.b2t-sub-chat .b2t-input{height:46px;border-radius:23px;background:#1C1C24;border:1px solid rgba(255,255,255,.08);padding:0 18px}
+.b2t-sub-chat .b2t-input:focus{border-color:rgba(232,197,71,.55)}
+.b2t-sub-chat .b2t-send{width:46px;height:46px;border-radius:50%;box-shadow:0 4px 12px rgba(232,197,71,.25)}
+@keyframes b2tbub{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.b2t-sub-chat .b2t-bub{animation:none}}
+
 /* recibo y Waybill del viaje */
 .b2t-docs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .b2t-doc{height:44px;border-radius:13px;border:1px solid var(--line)!important;background:var(--card)!important;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:600!important;color:#fff}

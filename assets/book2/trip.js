@@ -67,7 +67,7 @@ es:{
  tipPayTitle:'Paga la propina',tipPay:'Pagar {a}',tipPaying:'Cobrando…',
  st1:'Malo',st2:'Regular',st3:'Bien',st4:'Muy bien',st5:'¡Excelente!',
  c_friendly:'Amable',c_clean:'Carro limpio',c_smooth:'Manejo suave',c_route:'Buena ruta',c_music:'Buena música',
- chatPh:'Escribe un mensaje…',chatEmpty:'Sin mensajes todavía. Escríbele a tu conductor.',sendFail:'No se envió el mensaje. Intenta de nuevo.',online:'En línea',
+ chatStart:'Escribe para empezar la conversación',chatCall:'Llamar',chatPh:'Escribe un mensaje…',chatEmpty:'Sin mensajes todavía. Escríbele a tu conductor.',sendFail:'No se envió el mensaje. Intenta de nuevo.',online:'En línea',
  noPhone:'El conductor aún no compartió su teléfono.',
  shareTxt:'Voy en camino con CruiseInRide.',shareOk:'Datos del viaje copiados.',driverW:'Conductor',
  supTitle:'Seguridad y soporte',supContact:'Contactar soporte',supContactSub:'Te contestamos por WhatsApp',
@@ -123,7 +123,7 @@ en:{
  tipPayTitle:'Pay the tip',tipPay:'Pay {a}',tipPaying:'Charging…',
  st1:'Poor',st2:'Below average',st3:'Average',st4:'Great',st5:'Excellent!',
  c_friendly:'Friendly',c_clean:'Clean car',c_smooth:'Smooth driving',c_route:'Great route',c_music:'Great music',
- chatPh:'Type a message…',chatEmpty:'No messages yet. Say hello to your driver.',sendFail:'Message not sent. Please try again.',online:'Online',
+ chatStart:'Write to start the conversation',chatCall:'Call',chatPh:'Type a message…',chatEmpty:'No messages yet. Say hello to your driver.',sendFail:'Message not sent. Please try again.',online:'Online',
  noPhone:'The driver has not shared a phone number yet.',
  shareTxt:'I am on my way with CruiseInRide.',shareOk:'Trip details copied.',driverW:'Driver',
  supTitle:'Safety & Support',supContact:'Contact support',supContactSub:'We answer on WhatsApp',
@@ -172,8 +172,12 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 /* ══════════════ geometría (puerto exacto de live-motion-Cruise2026.js) ══════════════ */
 var D2R=Math.PI/180,KY=110540;
 var REACH_M=12,MIN_TURN_DEG=8,CURVE_STEPS=8,DEDUPE_M=0.5,MAX_LATERAL_M=35,TELEPORT_M=3000,PARKED_MPS=1,LEAD_PAST_S=3;
-var CATCH_UP=1.4,CATCH_UP_FLOOR=1.5,SPRING_W=4,SNAP_ALONG_M=150;
-var POS_SIGMA=4,SPEED_SIGMA=0.6,DERIVED_SPEED_SIGMA=1.6,ACCEL_SIGMA=3,CORR_EASE_S=0.6,HEAD_EASE_S=0.15,OFFSET_EASE_S=0.45,GLIDE_W=2.2,PARKED_HOLD_M=15;
+/* 2026-12-22, medido a 60 cuadros/s con un conductor a 9 m/s fijos, posición
+   nueva cada 3 s y ±2,5 m de ruido: con el resorte en 4 y la aceleración en 3
+   el carrito seguía cada lectura casi cruda y su velocidad iba de 4 a 13 m/s
+   (se veía a pulsos). Más suave = confía menos en una sola lectura. */
+var CATCH_UP=1.4,CATCH_UP_FLOOR=1.5,SPRING_W=2.2,SNAP_ALONG_M=150;
+var POS_SIGMA=4,SPEED_SIGMA=0.6,DERIVED_SPEED_SIGMA=2.6,ACCEL_SIGMA=0.9,CORR_EASE_S=2.4,HEAD_EASE_S=0.15,OFFSET_EASE_S=0.45,GLIDE_W=2.2,PARKED_HOLD_M=15;
 function okNum(v){return typeof v==='number'&&isFinite(v);}
 function brgXY(dx,dy){return(Math.atan2(dx,dy)/D2R+360)%360;}
 function angDiff(a,b){var d=Math.abs(((a-b)%360+360)%360);return d>180?360-d:d;}
@@ -1434,14 +1438,21 @@ function updUnread(){
 }
 function bubble(m,mine){
   var b=document.createElement('div'),dr=mine===true?false:isDriverMsg(m);
-  b.className='b2t-bub '+(dr?'b2t-dr':'b2t-me');b.textContent=m.message||m.text||m.body||'';
-  var ts=m.created_at?new Date(m.created_at):null;
-  if(ts&&!isNaN(ts.getTime())){var s=document.createElement('small');s.textContent=ts.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});b.appendChild(s);}
-  return b;
+  b.className='b2t-bub '+(dr?'b2t-dr':'b2t-me');
+  var tx=document.createElement('span');tx.textContent=m.message||m.text||m.body||'';b.appendChild(tx);
+  var ts=m.created_at?new Date(m.created_at):null,meta=document.createElement('small');
+  if(ts&&!isNaN(ts.getTime()))meta.appendChild(document.createTextNode(ts.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})));
+  /* mis mensajes: ✓ enviado, ✓✓ azul cuando el conductor lo leyó (como la app) */
+  if(!dr){var rd=m.is_read===true||m.read===true,ck=document.createElement('i');ck.className='b2t-ck'+(rd?' b2t-read':'');ck.textContent=rd?'✓✓':'✓';meta.appendChild(ck);}
+  if(meta.childNodes.length)b.appendChild(meta);
+  if(!dr)return b;
+  var row=document.createElement('div');row.className='b2t-brow';
+  var av=document.createElement('div');av.className='b2t-bav';av.textContent=(firstName(S&&S.d?S.d.driver_name:'')||'C').charAt(0).toUpperCase();
+  row.appendChild(av);row.appendChild(b);return row;
 }
 function renderChat(list){
   var body=S.root&&S.root.querySelector('[data-k="msgs"]');if(!body)return;
-  if(!list.length){if(!body.querySelector('.b2t-empty')){body.innerHTML='<div class="b2t-empty">'+esc(T('chatEmpty'))+'</div>';S.chat.sig='';}return;}
+  if(!list.length){if(!body.querySelector('.b2t-empty--chat')){body.innerHTML='<div class="b2t-empty b2t-empty--chat"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>'+esc(T('chatStart'))+'</span></div>';S.chat.sig='';}return;}
   var sig=list.map(msgKey).join('§');if(sig===S.chat.sig)return;
   var e0=body.querySelector('.b2t-empty');if(e0)e0.remove();
   var add=list;
@@ -1462,7 +1473,15 @@ function sendMsg(text){
 }
 function openChat(){
   S.sub='chat';S.chat.sig='';S.chat.unread=0;
-  var h='<div class="b2t-head"><button type="button" class="b2t-back" data-a="back" aria-label="'+esc(T('back'))+'">'+IC.back+'</button><span>'+esc(shortName(S.d.driver_name))+'</span><span class="b2t-sub" style="margin:0;font-weight:500">· '+esc(T('online'))+'</span></div><div class="b2t-msgs b2t-mt14" data-k="msgs"><div class="b2t-empty">…</div></div>';
+  /* como el chat con el conductor de la app (chat_screen.dart, dueño 2026-12-22):
+     foto con su ✓, nombre, punto verde "En línea", botón de llamar; los mensajes
+     suben desde abajo, los míos dorados y los suyos con su inicial al lado */
+  var d0=S.d||{},ph=photoOk(d0.driver_photo_url)?'<span class="b2t-avi"><img src="'+esc(d0.driver_photo_url)+'" alt=""'+faceCss(d0.driver_photo_face)+'></span>':IC.silhouette;
+  var h='<div class="b2t-chd"><button type="button" class="b2t-back" data-a="back" aria-label="'+esc(T('back'))+'">'+IC.back+'</button>'
+    +'<div class="b2t-ava b2t-ava--sm">'+ph+'<span class="b2t-okb">✓</span></div>'
+    +'<div class="b2t-chn"><b>'+esc(shortName(d0.driver_name))+'</b><span><i class="b2t-ondot"></i>'+esc(T('online'))+'</span></div>'
+    +(d0.driver_phone?'<button type="button" class="b2t-chcall" data-a="call" aria-label="'+esc(T('chatCall'))+'">'+IC.call+'</button>':'')
+    +'</div><div class="b2t-msgs" data-k="msgs"><div class="b2t-empty">…</div></div>';
   var f='<form class="b2t-inrow" data-k="cform"><input class="b2t-input" data-k="cin" maxlength="500" autocomplete="off" placeholder="'+esc(T('chatPh'))+'"><button type="submit" class="b2t-send" aria-label="'+esc(T('send'))+'">'+IC.send+'</button></form>';
   mount(h,f,closeSub,'b2t-sub-chat');
   var form=q('cform'),inp=q('cin');
