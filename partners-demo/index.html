@@ -209,7 +209,7 @@ table{width:100%;border-collapse:collapse}th{font-size:11.5px;color:var(--mute);
     <div class="brand"><img src="logo.png" alt="Cruise in Ride" style="height:58px"><small>PARTNERS</small></div>
     <h1>Acceso para agencias</h1>
     <p>Entra con la cuenta que te dio Cruise para crear y seguir los viajes de tus clientes.</p>
-    <label class="fld"><span>Correo</span><input id="lgMail" value="dispatch@bayfronttravel.com"></label>
+    <label class="fld"><span>Correo</span><input id="lgMail" value="vegasmooth"></label>
     <label class="fld"><span>Contraseña</span><input type="password" value="••••••••••"></label>
     <button class="btn" id="lgGo">Entrar</button>
     <div class="note">Código de 6 dígitos al correo la primera vez en cada computadora · Este acceso no es el panel de Cruise</div>
@@ -232,7 +232,7 @@ const ST={search:['Buscando conductor','c-search'],assigned:['Conductor asignado
 const ORDER=['search','assigned','enroute','arrived','intrip','done'];
 const now=()=>{const d=new Date();return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 const fmt=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const SEED1051=(()=>{const e=earliest(),pk=Math.min(e.min+90,1425);return {id:1051,pax:'Laura V.',phone:'(786) •••-3304',from:'MIA · Terminal D (North) — American Airlines',to:'Fontainebleau Miami Beach',day:e.day,pick:pk,when:`${e.day?'Mañana':'Hoy'} · ${clk(pk)}`,tier:'Premium',price:58.75,status:'sched',drv:{n:'Michael R.',car:'Toyota Camry negro',plate:'MRC·2K7',r:4.93,trips:1240,since:'2024',lvl:'Oro',langs:'Español · English',from:'Venezuela',praise:[['Amable',88],['Carro limpio',71],['Buena ruta',40]]},times:{},flight:{c:'AA',num:'1234',al:'American Airlines',term:'Terminal D (North)',city:'Nueva York',iata:'JFK',pickup:true,land:pk-20,pick:pk,dep:pk+150,status:'ok',log:[]}}})();
+const SEED1051=(()=>{const e=earliest(),pk=Math.min(e.min+90,1425);return {id:1051,pax:'Carolina S.',phone:'(786) •••-3304',from:'MIA · Terminal D (North) — American Airlines',to:'Fontainebleau Miami Beach',day:e.day,pick:pk,when:`${e.day?'Mañana':'Hoy'} · ${clk(pk)}`,tier:'Premium',price:58.75,status:'sched',drv:{n:'Michael R.',car:'Toyota Camry negro',plate:'MRC·2K7',r:4.93,trips:1240,since:'2024',lvl:'Oro',langs:'Español · English',from:'Venezuela',praise:[['Amable',88],['Carro limpio',71],['Buena ruta',40]]},times:{},flight:{c:'AA',num:'1234',al:'American Airlines',term:'Terminal D (North)',city:'Nueva York',iata:'JFK',pickup:true,land:pk-20,pick:pk,dep:pk+150,status:'ok',log:[]}}})();
 const S={role:'dispatcher',page:'home',tab:'live',sel:null,feed:[],seq:1052,
   trips:[
    {id:1049,pax:'Andrea M.',phone:'(305) •••-4410',from:'Four Seasons Brickell',to:'MIA · Terminal D',when:'Hoy · 1:40 PM',tier:'Premium',price:58.75,status:'intrip',drv:{n:'Carlos D.',car:'Chevrolet Traverse negra',plate:'LQX·K82',r:4.95,trips:860,since:'2025',lvl:'Platino',langs:'Español · English',from:'Colombia',praise:[['Amable',141],['Carro limpio',120],['Buena ruta',77]]},prog:.55,times:{search:'1:22 PM',assigned:'1:23 PM',enroute:'1:24 PM',arrived:'1:38 PM',intrip:'1:41 PM'}},
@@ -242,13 +242,13 @@ const S={role:'dispatcher',page:'home',tab:'live',sel:null,feed:[],seq:1052,
   ]};
 let tier='Standard',payMode='agency';
 S.chat='cruise';S.closed={};
-S.chats={cruise:[{f:'cruise',w:'Cruise',m:'Hola María, ¿en qué te ayudamos?',t:'1:10 PM'},{f:'agency',w:'María G.',m:'El cliente del #1049 lleva 2 maletas grandes extra.',t:'1:12 PM'},{f:'cruise',w:'Cruise',m:'Listo, se lo avisamos al conductor.',t:'1:12 PM'}],
- 'drv-1049':[{f:'agency',w:'María G.',m:'Hola Carlos, Andrea sale por la puerta principal del lobby.',t:'1:36 PM'},{f:'driver',w:'Carlos D.',m:'Perfecto, ya estoy afuera.',t:'1:37 PM'}],
+S.chats={cruise:[{f:'cruise',w:'Cruise',m:'Hola Laura, ¿en qué te ayudamos?',t:'1:10 PM'},{f:'agency',w:'Laura V.',m:'El cliente del #1049 lleva 2 maletas grandes extra.',t:'1:12 PM'},{f:'cruise',w:'Cruise',m:'Listo, se lo avisamos al conductor.',t:'1:12 PM'}],
+ 'drv-1049':[{f:'agency',w:'Laura V.',m:'Hola Carlos, Andrea sale por la puerta principal del lobby.',t:'1:36 PM'},{f:'driver',w:'Carlos D.',m:'Perfecto, ya estoy afuera.',t:'1:37 PM'}],
  'drv-1050':[{f:'agency',w:'Kevin R.',m:'Buenos días Luis, John viaja con 3 maletas para el crucero.',t:'12:05 PM'},{f:'driver',w:'Luis G.',m:'Entendido, llevo la Suburban con espacio de sobra.',t:'12:09 PM'}]};
-S.audit=[{t:'1:41 PM',w:'Sistema',m:'#1049 · Andrea M. abordó'},{t:'1:36 PM',w:'María G.',m:'escribió al conductor de #1049'},{t:'12:05 PM',w:'Kevin R.',m:'escribió al conductor de #1050'},{t:'12:02 PM',w:'Kevin R.',m:'reservó #1050 · VIP mañana 9:30 AM'},{t:'8:58 AM',w:'María G.',m:'inició sesión desde Chrome · Miami'}];
-const USER={dispatcher:'María G.',agencyadmin:'María G.',owner:'Dueño'};
+S.audit=[{t:'1:41 PM',w:'Sistema',m:'#1049 · Andrea M. abordó'},{t:'1:36 PM',w:'Laura V.',m:'escribió al conductor de #1049'},{t:'12:05 PM',w:'Kevin R.',m:'escribió al conductor de #1050'},{t:'12:02 PM',w:'Kevin R.',m:'reservó #1050 · VIP mañana 9:30 AM'},{t:'8:58 AM',w:'Laura V.',m:'inició sesión desde Chrome · Miami'}];
+const USER={dispatcher:'Laura V.',agencyadmin:'Laura V.',owner:'Dueño'};
 function logAct(m){if(S.role==='owner')return;S.audit.unshift({t:now(),w:USER[S.role],m});S.audit=S.audit.slice(0,80);const a=$('#auditList');if(a&&S.page==='audit')a.insertAdjacentHTML('afterbegin',auditRow(S.audit[0]));}
-const auditRow=e=>`<div class="ev"><time>${e.t}</time><div><b>${e.w}</b> ${e.m} <span class="badge" style="margin-left:6px">Bayfront Travel</span></div></div>`;
+const auditRow=e=>`<div class="ev"><time>${e.t}</time><div><b>${e.w}</b> ${e.m} <span class="badge" style="margin-left:6px">Vega Smooth Transfers</span></div></div>`;
 const canDriverChat=t=>!!t.drv&&!['done','cancel'].includes(t.status);
 const PRICES={Standard:34.02,'Electric Pro':39.40,Premium:58.75,VIP:96.10},IMG={Standard:'standard','Electric Pro':'electric_pro',Premium:'premium',VIP:'vip'};
 
@@ -262,9 +262,9 @@ function side(){
   else{items=[['home','Inicio','home'],['trips','Viajes','trips'],['new','Nuevo viaje','plus'],['map','Mapa en vivo','map'],['bill','Facturación','bill']];if(r==='agencyadmin')items.push(['team','Equipo','team']);items.push(['msgs','Mensajes','chat']);}
   const live=S.trips.filter(t=>['search','assigned','enroute','arrived','intrip'].includes(t.status)).length;
   $('#side').innerHTML=`<div class="brand" style="padding:2px 2px"><img src="logo.png" alt="Cruise in Ride" style="height:42px"><small>${r==='owner'?'PANEL':'PARTNERS'}</small></div>
-  ${r==='owner'?'<div class="org"><b>Cruise Dispatch — Panel</b><span>Tu panel de siempre · acceso total</span></div>':'<div class="org"><b>Bayfront Travel</b><span>Agencia asociada · Miami</span></div>'}
+  ${r==='owner'?'<div class="org"><b>Cruise Dispatch — Panel</b><span>Tu panel de siempre · acceso total</span></div>':'<div class="org"><b>Vega Smooth Transfers</b><span>Agencia asociada · Miami</span></div>'}
   ${items.map(([k,l,i])=>`<button class="nv ${S.page===k?'on':''} ${k.startsWith('p_')?'old':''}" data-p="${k}">${svg(i)}${l}${k==='trips'&&live?`<span class="ct">${live}</span>`:''}${r==='owner'&&['achats','agencies','audit'].includes(k)?'<span class="new">NUEVO</span>':''}</button>`).join('')}
-  <div class="me"><div class="av">${r==='owner'?'JM':'MG'}</div><div><b>${r==='owner'?'Dueño':'María G.'}</b><span>${{dispatcher:'Dispatcher',agencyadmin:'Admin de agencia',owner:'Superadmin'}[r]}</span></div></div>`;
+  <div class="me"><div class="av">${r==='owner'?'JM':'LV'}</div><div><b>${r==='owner'?'Dueño':'Laura V.'}</b><span>${{dispatcher:'Dispatcher',agencyadmin:'Admin de agencia',owner:'Superadmin'}[r]}</span></div></div>`;
   document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>go(b.dataset.p));
 }
 const PNAME={home:'el inicio',trips:'la lista de viajes',new:'Nuevo viaje',map:'el mapa en vivo',bill:'la facturación',team:'el equipo',msgs:'los mensajes'};
@@ -456,7 +456,7 @@ function openTrack(t){logAct(`abrió el enlace de seguimiento de #${t.id}`);cons
 function shareLink(t){const link=trackLink(t);
  const o=overlay(`<div class="sh"><button class="x" data-close>✕</button><h3>Enviar enlace al pasajero</h3><p class="muted">${t.pax} sigue el viaje en vivo desde su teléfono, sin instalar nada.</p>
  <div class="shg2"><div><label class="fld"><span>Teléfono del pasajero</span><input value="${t.phone.replace('•••','555')}"></label>
- <div class="sms"><div class="smsh">Mensaje de texto</div><div class="smsb">Bayfront Travel: tu viaje con Cruise ${t.status==='sched'?'está reservado para '+t.when:'ya está en marcha'}. Síguelo en vivo: <a data-open>${link}</a></div></div>
+ <div class="sms"><div class="smsh">Mensaje de texto</div><div class="smsb">Vega Smooth Transfers: tu viaje con Cruise ${t.status==='sched'?'está reservado para '+t.when:'ya está en marcha'}. Síguelo en vivo: <a data-open>${link}</a></div></div>
  <div class="lnk"><a data-open>${link}</a><button class="ghost" id="shOpen">Abrir</button><button class="ghost" id="shCopy">Copiar</button></div>
  <div class="muted" style="font-size:12px;margin-top:8px">El enlace se apaga solo al terminar el viaje. No muestra precio, código ni teléfonos.</div>
  <button class="btn" id="shSend" style="margin-top:14px">Enviar por SMS</button></div>
@@ -470,7 +470,7 @@ function render(){
  const m=$('#main');const r=S.role;
  if(S.page==='home'&&r!=='owner'){
   const live=S.trips.filter(t=>['search','assigned','enroute','arrived','intrip'].includes(t.status));const sched=S.trips.filter(t=>t.status==='sched');const today=S.trips.filter(t=>t.when.startsWith('Hoy'));const spend=S.trips.filter(t=>t.status==='done').reduce((a,t)=>a+t.price,0)+1284.6;
-  m.innerHTML=head('Hola, María','Bayfront Travel · solo ves los viajes de tu agencia')+
+  m.innerHTML=head('Hola, Laura','Vega Smooth Transfers · solo ves los viajes de tu agencia')+
   `<div class="kpis"><div class="kpi"><span>Viajes hoy</span><b id="k1">${today.length}</b></div><div class="kpi"><span>En curso</span><b id="k2">${live.length}</b></div><div class="kpi"><span>Reservas próximas 24 h</span><b id="k3">${sched.length}</b></div><div class="kpi"><span>Este mes (cuenta de la agencia)</span><b id="k4">${fmt(spend)}</b></div></div>
   <div class="grid2"><div class="card"><h3>Viajes en curso y próximos <small><button class="btn sm" id="hNew">+ Nuevo viaje</button></small></h3><div id="hlist">${[...live,...sched].map(tripRow).join('')||'<p class="muted" style="padding:14px">Sin viajes en curso.</p>'}</div></div>
   <div style="display:grid;gap:16px"><div class="map sm" style="height:260px">${mapSvg(live.filter(t=>t.status!=='search'))}<div class="mchip"><b>${live.length} viaje${live.length==1?'':'s'} en curso</b><span>Solo los de tu agencia</span></div></div>
@@ -480,17 +480,17 @@ function render(){
  else if(S.page==='trips'){
   const groups={live:['search','assigned','enroute','arrived','intrip'],sched:['sched'],done:['done'],cancel:['cancel']};
   const list=S.trips.filter(t=>groups[S.tab].includes(t.status));
-  m.innerHTML=head('Viajes',r==='owner'?'Todos los viajes · la columna Agencia dice de quién es cada uno':'Solo los viajes de Bayfront Travel')+
+  m.innerHTML=head('Viajes',r==='owner'?'Todos los viajes · la columna Agencia dice de quién es cada uno':'Solo los viajes de Vega Smooth Transfers')+
   `<div class="tabs">${[['live','En vivo'],['sched','Reservas'],['done','Terminados'],['cancel','Cancelados']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${l} · ${S.trips.filter(t=>groups[k].includes(t.status)).length}</button>`).join('')}</div>
   <div class="card"><table><tr><th>#</th><th>Estado</th><th>Pasajero</th><th>Ruta</th><th>Cuándo</th><th>Conductor</th>${r==='owner'?'<th>Agencia</th>':''}<th style="text-align:right">Precio</th></tr>
-  ${list.map(t=>`<tr class="click" data-id="${t.id}"><td>${t.id}</td><td>${chip(t.status)}</td><td>${t.pax}</td><td class="muted">${t.from} → ${t.to}</td><td>${t.when}</td><td>${t.drv?t.drv.n:'—'}</td>${r==='owner'?'<td><span class="badge">Bayfront Travel</span></td>':''}<td style="text-align:right">${fmt(t.price)}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">Nada aquí todavía.</td></tr>'}</table></div>`;
+  ${list.map(t=>`<tr class="click" data-id="${t.id}"><td>${t.id}</td><td>${chip(t.status)}</td><td>${t.pax}</td><td class="muted">${t.from} → ${t.to}</td><td>${t.when}</td><td>${t.drv?t.drv.n:'—'}</td>${r==='owner'?'<td><span class="badge">Vega Smooth Transfers</span></td>':''}<td style="text-align:right">${fmt(t.price)}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">Nada aquí todavía.</td></tr>'}</table></div>`;
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});bindRows();
  }
  else if(S.page==='new'){
   if(!NF)nfInit();if(tier==='Electric Pro')tier='Standard';
   const e=earliest();if(NF.day<e.day||(NF.day===e.day&&NF.time<e.min)){NF.day=e.day;NF.time=e.min;}
   const days=[];for(let d=e.day;d<e.day+14;d++)days.push(d);const ae=airEnd(),pe=portEnd();
-  m.innerHTML=head('Nuevo viaje','Reserva · se cobra a la cuenta de Bayfront Travel')+
+  m.innerHTML=head('Nuevo viaje','Reserva · se cobra a la cuenta de Vega Smooth Transfers')+
   `<div class="form"><div class="card"><h3>Pasajero</h3><label class="fld"><span>Nombre</span><input id="nPax" value="${NF.pax}"></label><label class="fld"><span>Teléfono (recibe los avisos por SMS)</span><input id="nPh" value="${NF.phone}"></label>
   <h3 style="margin-top:14px">Ruta</h3>${placeField('from','Recogida')}<div class="swr"><button class="swap" id="nSwap" title="Invertir recogida y destino">${NIC.swap}</button></div>${placeField('to','Destino')}
   ${ae?airPanel():''}${pe?portPanel():''}
@@ -531,7 +531,7 @@ function render(){
   ${t.flight?`<div class="card"><h3>Vuelo <small style="font-weight:500;color:var(--mute)">· se sigue en vivo</small></h3>${flightCard(t.flight)}</div>`:''}${t.cruise?`<div class="card"><h3>Crucero</h3><div class="flh">${t.cruise.k==='other'?'':`<img src="img/cl/${t.cruise.k}.png" alt="">`}<div><b>${t.cruise.n}</b><span>PortMiami · Terminal ${t.cruise.term}${t.cruise.ship?' · '+t.cruise.ship:''}</span></div></div><p class="muted xs">El conductor ${t.cruise.pickup?'recoge al pasajero':'deja al pasajero'} en la acera de la Terminal ${t.cruise.term}.</p></div>`:''}
   <div class="acts">${['search','assigned','sched'].includes(t.status)?'<button class="ghost">Cambiar hora o dirección</button>':''}<button class="ghost" id="dShare">Enviar enlace al pasajero</button><button class="ghost" id="dCruise">Escribir a Cruise</button><button class="ghost" id="dDrv" ${canDriverChat(t)?'':'disabled style="opacity:.45;cursor:not-allowed" title="Se habilita cuando haya un conductor asignado"'}>${canDriverChat(t)?'Escribir al conductor':'Conductor: aún sin asignar'}</button>${['search','assigned','sched'].includes(t.status)?'<button class="ghost red" id="dCancel">Cancelar viaje</button>':''}</div></div>
   <div class="map" style="height:620px">${mapSvg([t])}<div class="mchip" id="dChip"><b>${chipText(t)}</b><span>${t.drv?t.drv.car+' · '+t.drv.plate:'Cruise está asignando un conductor'}</span></div></div></div>`;
-  const c=$('#dCancel');if(c)c.onclick=()=>{t.status='cancel';t.times.cancel=now();event(`#${t.id} cancelado por María G.`);logAct(`canceló #${t.id}`);toast('Viaje cancelado',`#${t.id} · sin costo`);render();side();};
+  const c=$('#dCancel');if(c)c.onclick=()=>{t.status='cancel';t.times.cancel=now();event(`#${t.id} cancelado por Laura V.`);logAct(`canceló #${t.id}`);toast('Viaje cancelado',`#${t.id} · sin costo`);render();side();};
   $('#dShare').onclick=()=>shareLink(t);const vp=$('#dProf');if(vp)vp.onclick=()=>showDriver(t);
   $('#dCruise').onclick=()=>{S.chat='cruise';go('msgs');};
   if(canDriverChat(t))$('#dDrv').onclick=()=>{S.chat='drv-'+t.id;go('msgs');};
@@ -552,7 +552,7 @@ function render(){
   :`<div class="card"><h3>Facturas</h3>
    <div class="inv" data-inv="dec"><div class="ii">${DOCI}</div><div><b>${dec.name}</b><span>En curso · se emite el ${dec.issued}</span></div><span class="pill open">En curso</span><div class="amt">${fmt(dec.total)}</div><span class="vr dl">Ver ›</span></div>
    <div class="inv" data-inv="nov"><div class="ii">${DOCI}</div><div><b>${nov.name} · ${nov.no}</b><span>${nov.rows.length} viajes · emitida ${nov.issued}</span></div><span class="pill paid">Pagada</span><div class="amt">${fmt(nov.total)}</div><span class="vr dl">Ver ›</span></div>
-   <div class="note" style="text-align:left">Bayfront Travel trabaja con Cruise desde noviembre 2026. Cada factura tiene el detalle de cada viaje y su recibo.</div></div>`}`;
+   <div class="note" style="text-align:left">Vega Smooth Transfers trabaja con Cruise desde noviembre 2026. Cada factura tiene el detalle de cada viaje y su recibo.</div></div>`}`;
   document.querySelectorAll('[data-bt]').forEach(x=>x.onclick=()=>{S.btab=x.dataset.bt;render();});
   document.querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>showReceipt(rows.find(r=>r.id==x.dataset.rc)));
   document.querySelectorAll('[data-inv]').forEach(x=>x.onclick=()=>showInvoice(x.dataset.inv==='nov'?nov:dec));
@@ -560,8 +560,8 @@ function render(){
  }
  else if(S.page==='team'){
   m.innerHTML=head('Equipo','Quién de tu agencia puede entrar')+`<div class="grid2"><div class="card"><h3>Personas</h3><table><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Último acceso</th></tr>
-  <tr><td>María G.</td><td class="muted">dispatch@bayfronttravel.com</td><td><span class="badge">Admin de agencia</span></td><td>Ahora</td></tr><tr><td>Kevin R.</td><td class="muted">kevin@bayfronttravel.com</td><td><span class="badge">Dispatcher</span></td><td>Hace 2 h</td></tr><tr><td>Lucía P.</td><td class="muted">lucia@bayfronttravel.com</td><td><span class="badge">Dispatcher</span></td><td>Ayer</td></tr></table></div>
-  <div class="card"><h3>Invitar a alguien</h3><label class="fld"><span>Correo</span><input placeholder="nombre@bayfronttravel.com"></label><label class="fld"><span>Rol</span><select><option>Dispatcher · crea y sigue viajes</option><option>Admin de agencia · además ve facturación y el equipo</option></select></label><button class="btn" onclick="toast('Invitación enviada','Le llega un correo para crear su contraseña')">Enviar invitación</button></div></div>`;
+  <tr><td>Laura V.</td><td class="muted">vegasmooth</td><td><span class="badge">Admin de agencia</span></td><td>Ahora</td></tr><tr><td>Kevin R.</td><td class="muted">kevin.r</td><td><span class="badge">Dispatcher</span></td><td>Hace 2 h</td></tr><tr><td>Lucía P.</td><td class="muted">lucia.g</td><td><span class="badge">Dispatcher</span></td><td>Ayer</td></tr></table></div>
+  <div class="card"><h3>Invitar a alguien</h3><label class="fld"><span>Correo</span><input placeholder="usuario"></label><label class="fld"><span>Rol</span><select><option>Dispatcher · crea y sigue viajes</option><option>Admin de agencia · además ve facturación y el equipo</option></select></label><button class="btn" onclick="toast('Invitación enviada','Le llega un correo para crear su contraseña')">Enviar invitación</button></div></div>`;
  }
  else if(S.page==='msgs'){
   const drvChats=S.trips.filter(canDriverChat);if(S.chat!=='cruise'&&!drvChats.some(t=>'drv-'+t.id===S.chat))S.chat='cruise';
@@ -574,13 +574,13 @@ function render(){
   document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.chat=b.dataset.c;render();});
   const pb=$('#cProf');if(pb)pb.onclick=()=>showDriver(S.trips.find(x=>'drv-'+x.id===S.chat));
   const cb=$('#cClose');if(cb)cb.onclick=()=>{S.closed[S.chat]={w:USER[S.role],t:now()};logAct(S.chat==='cruise'?'cerró el chat con Cruise':`cerró el chat con el conductor de #${S.chat.slice(4)}`);toast('Chat cerrado','Cruise sigue viéndolo en su panel');render();};
-  const rb=$('#cReopen');if(rb)rb.onclick=()=>{delete S.closed[S.chat];if(S.chat==='cruise')S.chats.cruise=[{f:'cruise',w:'Cruise',m:'Hola María, ¿en qué te ayudamos?',t:now()}];logAct(S.chat==='cruise'?'abrió un chat nuevo con Cruise':`reabrió el chat con el conductor de #${S.chat.slice(4)}`);render();};
+  const rb=$('#cReopen');if(rb)rb.onclick=()=>{delete S.closed[S.chat];if(S.chat==='cruise')S.chats.cruise=[{f:'cruise',w:'Cruise',m:'Hola Laura, ¿en qué te ayudamos?',t:now()}];logAct(S.chat==='cruise'?'abrió un chat nuevo con Cruise':`reabrió el chat con el conductor de #${S.chat.slice(4)}`);render();};
   const ci=$('#cIn');if(ci){const send=()=>{const v=ci.value.trim();if(!v)return;sendMsg(S.chat,{f:'agency',w:USER[S.role],m:v,t:now()});ci.value='';};$('#cSend').onclick=send;ci.onkeydown=e=>{if(e.key==='Enter')send();};}
   const box=$('#msgs');box.scrollTop=box.scrollHeight;
  }
  else if(S.page==='achats'){
   const keys=Object.keys(S.chats);if(!S.ochat||!S.chats[S.ochat])S.ochat=keys[0];
-  const label=k=>{if(k==='cruise')return['Bayfront Travel ↔ Cruise','Soporte'];const t=S.trips.find(x=>'drv-'+x.id===k);return[`Bayfront Travel ↔ ${t&&t.drv?t.drv.n:'Conductor'}`,`Viaje #${k.slice(4)}`];};
+  const label=k=>{if(k==='cruise')return['Vega Smooth Transfers ↔ Cruise','Soporte'];const t=S.trips.find(x=>'drv-'+x.id===k);return[`Vega Smooth Transfers ↔ ${t&&t.drv?t.drv.n:'Conductor'}`,`Viaje #${k.slice(4)}`];};
   m.innerHTML=head('Soporte · Agencias','Pestaña nueva de Soporte: lo que las agencias se escriben con Cruise y con los conductores')+`<div class="chatw"><div class="card clist">${keys.map(k=>{const[n,sb]=label(k),last=S.chats[k][S.chats[k].length-1];return `<button class="conv ${k===S.ochat?'on':''}" data-oc="${k}"><div class="av">${k==='cruise'?'C':'BT'}</div><div><b>${n}</b><span>${sb} · ${last?last.m.slice(0,38):''}</span></div></button>`}).join('')}</div>
   <div class="card cthread"><div class="cth"><b>${label(S.ochat)[0]}</b><span class="muted" style="font-size:12px">${S.ochat==='cruise'?'Respondes como Cruise':'Solo lectura · lo escriben la agencia y el conductor'}${S.closed[S.ochat]?` · cerrado por ${S.closed[S.ochat].w} a las ${S.closed[S.ochat].t}`:''}</span></div><div class="msgs" id="msgs">${S.chats[S.ochat].map(bubble).join('')}</div>
   ${S.ochat==='cruise'?'<div class="cin"><input id="cIn" placeholder="Responder como Cruise…"><button class="btn sm" id="cSend">Enviar</button></div>':''}</div></div>`;
@@ -589,13 +589,13 @@ function render(){
   const box=$('#msgs');box.scrollTop=box.scrollHeight;
  }
  else if(S.page==='audit'){
-  m.innerHTML=head('Actividad de agencias','Cada cosa que hace y abre una persona de una agencia, en vivo')+`<div class="card"><h3>Bayfront Travel <small>${S.audit.length} acciones hoy</small></h3><div id="auditList" class="feed" style="max-height:none">${S.audit.map(auditRow).join('')}</div></div>`;
+  m.innerHTML=head('Actividad de agencias','Cada cosa que hace y abre una persona de una agencia, en vivo')+`<div class="card"><h3>Vega Smooth Transfers <small>${S.audit.length} acciones hoy</small></h3><div id="auditList" class="feed" style="max-height:none">${S.audit.map(auditRow).join('')}</div></div>`;
  }
  else if(S.role==='owner'&&S.page==='home'){ S.page='agencies';return render(); }
  else if(S.page==='agencies'){
   m.innerHTML=head('Agencias','Empresas que piden viajes con su propio acceso')+
   `<div class="card" style="margin-bottom:16px"><table><tr><th>Agencia</th><th>Estado</th><th>Personas</th><th>Viajes este mes</th><th>Gastado</th><th>Crédito</th><th>Precio</th><th></th></tr>
-  <tr><td><b>Bayfront Travel</b><div class="muted" style="font-size:12px">Miami · desde nov 2026</div></td><td><span class="chip c-intrip">Activa</span></td><td>3</td><td>${S.trips.filter(t=>t.status==='done').length+27}</td><td>$1,316.00</td><td>$5,000</td><td>Tarifa Cruise</td><td><button class="ghost" id="aView">Ver como la agencia</button> <button class="ghost" onclick="go('achats')">Chats</button> <button class="ghost" onclick="go('audit')">Actividad</button></td></tr>
+  <tr><td><b>Vega Smooth Transfers</b><div class="muted" style="font-size:12px">Miami · desde nov 2026</div></td><td><span class="chip c-intrip">Activa</span></td><td>3</td><td>${S.trips.filter(t=>t.status==='done').length+27}</td><td>$1,316.00</td><td>$5,000</td><td>Tarifa Cruise</td><td><button class="ghost" id="aView">Ver como la agencia</button> <button class="ghost" onclick="go('achats')">Chats</button> <button class="ghost" onclick="go('audit')">Actividad</button></td></tr>
   <tr><td><b>Coral Gables Concierge</b><div class="muted" style="font-size:12px">Coral Gables · desde dic 2026</div></td><td><span class="chip c-search">Invitación enviada</span></td><td>1</td><td>0</td><td>$0.00</td><td>$2,000</td><td>−5 %</td><td></td></tr></table></div>
   <div class="perm"><div class="card"><h3>Nueva agencia</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="fld"><span>Nombre</span><input placeholder="Nombre de la empresa"></label><label class="fld"><span>Correo del admin de la agencia</span><input placeholder="admin@empresa.com"></label>
   <label class="fld"><span>Precio</span><select><option>Tarifa Cruise</option><option>Descuento del 5 %</option><option>Descuento del 10 %</option></select></label><label class="fld"><span>Cómo paga</span><input value="Factura mensual (crédito)" readonly></label>
@@ -681,15 +681,15 @@ const DOCI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const CHATI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.1A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>';
 const DEC=[
  {id:1046,date:'21 dic',time:'6:10 PM',pax:'Héctor L.',from:'Four Seasons Brickell',to:'MIA · Terminal E — Avianca',tier:'Premium',price:62.40,min:27,wait:0,drv:{n:'Carlos D.',car:'Chevrolet Traverse negra',plate:'LQX·K82'},by:'Kevin R.'},
- {id:1044,date:'21 dic',time:'9:30 AM',pax:'Mariana C.',from:'Kimpton EPIC Hotel',to:'PortMiami · Terminal E — Carnival Cruise Line',tier:'VIP',price:96.10,min:14,wait:4.80,drv:{n:'Luis G.',car:'Chevrolet Suburban negra',plate:'VIP·L25'},by:'María G.'},
- {id:1041,date:'20 dic',time:'4:45 PM',pax:'Daniel F.',from:'MIA · Terminal D (North) — American Airlines',to:'Fontainebleau Miami Beach',tier:'Standard',price:36.85,min:29,wait:0,drv:{n:'Michael R.',car:'Toyota Camry negro',plate:'MRC·2K7'},by:'María G.'},
+ {id:1044,date:'21 dic',time:'9:30 AM',pax:'Mariana C.',from:'Kimpton EPIC Hotel',to:'PortMiami · Terminal E — Carnival Cruise Line',tier:'VIP',price:96.10,min:14,wait:4.80,drv:{n:'Luis G.',car:'Chevrolet Suburban negra',plate:'VIP·L25'},by:'Laura V.'},
+ {id:1041,date:'20 dic',time:'4:45 PM',pax:'Daniel F.',from:'MIA · Terminal D (North) — American Airlines',to:'Fontainebleau Miami Beach',tier:'Standard',price:36.85,min:29,wait:0,drv:{n:'Michael R.',car:'Toyota Camry negro',plate:'MRC·2K7'},by:'Laura V.'},
  {id:1038,date:'19 dic',time:'7:15 AM',pax:'Ana P.',from:'Brickell City Centre',to:'MIA · Terminal G (South) — Delta Air Lines',tier:'Standard',price:33.75,min:22,wait:0,drv:{n:'José M.',car:'Honda Accord gris',plate:'JMA·71L'},by:'Kevin R.'},
- {id:1035,date:'18 dic',time:'11:20 AM',pax:'Robert K.',from:'PortMiami · Terminal B — Norwegian Cruise Line',to:'Four Seasons Brickell',tier:'Premium',price:55.10,min:18,wait:3.20,drv:{n:'Carlos D.',car:'Chevrolet Traverse negra',plate:'LQX·K82'},by:'María G.'},
- {id:1031,date:'17 dic',time:'5:05 PM',pax:'Lucía G.',from:'Fontainebleau Miami Beach',to:'MIA · Terminal F (Central) — JetBlue',tier:'Standard',price:41.10,min:33,wait:0,drv:{n:'José M.',car:'Honda Accord gris',plate:'JMA·71L'},by:'María G.'}];
+ {id:1035,date:'18 dic',time:'11:20 AM',pax:'Robert K.',from:'PortMiami · Terminal B — Norwegian Cruise Line',to:'Four Seasons Brickell',tier:'Premium',price:55.10,min:18,wait:3.20,drv:{n:'Carlos D.',car:'Chevrolet Traverse negra',plate:'LQX·K82'},by:'Laura V.'},
+ {id:1031,date:'17 dic',time:'5:05 PM',pax:'Lucía G.',from:'Fontainebleau Miami Beach',to:'MIA · Terminal F (Central) — JetBlue',tier:'Standard',price:41.10,min:33,wait:0,drv:{n:'José M.',car:'Honda Accord gris',plate:'JMA·71L'},by:'Laura V.'}];
 const NOVT=[['2 nov','Standard',34.02,0],['4 nov','Premium',58.75,0],['6 nov','Standard',31.40,0],['9 nov','VIP',96.10,4.80],['11 nov','Standard',36.85,0],['13 nov','Premium',62.40,0],['16 nov','Standard',29.90,0],['18 nov','Standard',41.10,3.20],['21 nov','Premium',55.10,0],['24 nov','Standard',33.75,0],['27 nov','Premium',66.85,0],['29 nov','Standard',38.20,0]];
-const NOV_PAX=['Andrea M.','John P.','Sofía R.','Mariana C.','Héctor L.','Ana P.','Daniel F.','Lucía G.','Robert K.','Laura V.','Peter S.','Camila T.'];
+const NOV_PAX=['Andrea M.','John P.','Sofía R.','Mariana C.','Héctor L.','Ana P.','Daniel F.','Lucía G.','Robert K.','Carolina S.','Peter S.','Camila T.'];
 const TPOS={Standard:[2.75,.30],'Electric Pro':[3.00,.32],Premium:[4.50,.45],VIP:[7.00,.70]};
-function rowOf(t){return {id:t.id,date:'Hoy',time:t.times.done||'—',pax:t.pax,from:t.from,to:t.to,tier:t.tier,price:t.price,min:16+t.id%17,wait:0,drv:t.drv,by:'María G.'};}
+function rowOf(t){return {id:t.id,date:'Hoy',time:t.times.done||'—',pax:t.pax,from:t.from,to:t.to,tier:t.tier,price:t.price,min:16+t.id%17,wait:0,drv:t.drv,by:'Laura V.'};}
 function billRows(){return S.trips.filter(t=>t.status==='done').map(rowOf).concat(DEC);}
 function fareLines(r){const[b,pm]=TPOS[r.tier]||TPOS.Standard,tm=+(r.min*pm).toFixed(2),w=r.wait||0,ds=+(r.price-b-tm-w).toFixed(2),mi=(ds/2.2).toFixed(1);
  return {mi,lines:[['Tarifa base',b],[`Distancia · ${mi} mi`,ds],[`Tiempo · ${r.min} min`,tm]].concat(w?[[`Espera después de los minutos gratis`,w]]:[])};}
@@ -700,8 +700,8 @@ function showReceipt(r){const f=fareLines(r);logAct(`abrió el recibo del viaje 
  <div class="rtop"><div><h3>Viaje #${r.id}</h3><div class="sub">${r.date==='Hoy'?'Hoy, 22 dic 2026':r.date+' 2026'} · ${r.tier}</div></div><div><div class="big">${fmt(r.price)}</div><div class="sub" style="text-align:right"><span class="pill paid">Cuenta de la agencia</span></div></div></div>
  ${/MIA/.test(r.from+r.to)?`<div class="rmap">${mapSvg([{...r,status:'done',times:{}}])}</div>`:''}
  <div class="rsec"><h4>Ruta</h4><div class="rrail"><div class="ring"></div><b>${r.from}</b><time>${r.time}</time><div class="cn"></div><div></div><div></div><div class="ring w"></div><b>${r.to}</b><time>${addMin(r.time,r.min)}</time></div></div>
- <div class="rsec"><h4>Detalles</h4><div class="rkv"><span>Pasajero</span><b>${r.pax}</b><span>Conductor</span><b>${r.drv?r.drv.n+' · '+r.drv.car+' · '+r.drv.plate:'—'}</b><span>Distancia y tiempo</span><b>${f.mi} mi · ${r.min} min</b><span>Reservado por</span><b>${r.by} · Bayfront Travel</b></div></div>
- <div class="rsec"><h4>Cobro</h4>${f.lines.map(([l,v])=>`<div class="rln"><span>${l}</span><b>${fmt(v)}</b></div>`).join('')}<div class="rln tot"><span>Total</span><b>${fmt(r.price)}</b></div><div class="muted" style="font-size:12px;margin-top:8px">Cobrado a la cuenta de Bayfront Travel · va en la factura de ${r.date.includes('nov')?'noviembre':'diciembre'} 2026.</div></div>
+ <div class="rsec"><h4>Detalles</h4><div class="rkv"><span>Pasajero</span><b>${r.pax}</b><span>Conductor</span><b>${r.drv?r.drv.n+' · '+r.drv.car+' · '+r.drv.plate:'—'}</b><span>Distancia y tiempo</span><b>${f.mi} mi · ${r.min} min</b><span>Reservado por</span><b>${r.by} · Vega Smooth Transfers</b></div></div>
+ <div class="rsec"><h4>Cobro</h4>${f.lines.map(([l,v])=>`<div class="rln"><span>${l}</span><b>${fmt(v)}</b></div>`).join('')}<div class="rln tot"><span>Total</span><b>${fmt(r.price)}</b></div><div class="muted" style="font-size:12px;margin-top:8px">Cobrado a la cuenta de Vega Smooth Transfers · va en la factura de ${r.date.includes('nov')?'noviembre':'diciembre'} 2026.</div></div>
  <div class="racts"><button class="ghost" id="rPdf">Descargar PDF</button><button class="ghost" id="rSend">Enviar al pasajero</button><button class="link" id="rSup">¿Algo no cuadra? Escribir a soporte</button></div></div>`,'center');
  setTimeout(fitMaps,40);
  o.querySelector('#rPdf').onclick=()=>{toast('Recibo descargado',`Viaje #${r.id} · PDF`);logAct(`descargó el recibo de #${r.id}`);};
@@ -718,13 +718,13 @@ function showInvoice(v){logAct(`abrió la factura ${v.name}`);
  const tiers=v.byTier?Object.entries(v.byTier):[];
  const o=overlay(`<div class="invdoc"><button class="x" data-close>✕</button>
  <div class="invh"><img src="logo.png" alt="Cruise in Ride"><div class="t"><h3>Factura ${v.draft?'(en curso)':v.no}</h3><div>${v.name} · ${v.period}</div><div style="margin-top:8px"><span class="pill ${v.paid?'paid':'open'}">${v.paid?'Pagada':'En curso'}</span></div></div></div>
- <div class="inv3"><div><small>Facturado a</small><b>Bayfront Travel LLC</b><span>Brickell Ave, Miami, FL</span><span>facturas@bayfronttravel.com</span></div><div><small>${v.draft?'Se emite':'Emitida'}</small><b>${v.issued}</b><span>Vence ${v.due}</span></div><div><small>${v.paid?'Pagada':'Pago'}</small><b>${v.paid?v.paid.split(' · ')[0]:'Al emitirse'}</b><span>${v.paid?v.paid.split(' · ')[1]:'Transferencia o tarjeta'}</span></div></div>
+ <div class="inv3"><div><small>Facturado a</small><b>Vega Smooth Transfers LLC</b><span>Brickell Ave, Miami, FL</span></div><div><small>${v.draft?'Se emite':'Emitida'}</small><b>${v.issued}</b><span>Vence ${v.due}</span></div><div><small>${v.paid?'Pagada':'Pago'}</small><b>${v.paid?v.paid.split(' · ')[0]:'Al emitirse'}</b><span>${v.paid?v.paid.split(' · ')[1]:'Transferencia o tarjeta'}</span></div></div>
  <div class="rsec"><h4>Viajes · ${v.rows.length+(v.extra||0)}</h4><table class="btab"><tr><th>Fecha</th><th>#</th><th>Pasajero</th><th>Carro</th><th style="text-align:right">Monto</th></tr>${v.rows.map(r=>`<tr><td>${r.date}</td><td>${r.id}</td><td>${r.pax}</td><td>${r.tier}</td><td style="text-align:right">${fmt(r.price)}</td></tr>`).join('')}${v.extra?`<tr><td colspan="5" class="muted">+ ${v.extra} viajes anteriores de diciembre · ${fmt(v.total-v.rows.reduce((a,r)=>a+r.price,0))}</td></tr>`:''}</table></div>
  <div class="invtot"><div class="rsec"><h4>Resumen</h4>${tiers.length?tiers.map(([k,x])=>`<div class="rln"><span>${k} · ${x.n} viaje${x.n>1?'s':''}</span><b>${fmt(x.v)}</b></div>`).join('')+`<div class="rln"><span>Espera después de los minutos gratis</span><b>${fmt(v.wait)}</b></div><div class="rln"><span>Cancelación tardía · 1</span><b>${fmt(v.canc)}</b></div>`:`<div class="rln"><span>${v.rows.length+(v.extra||0)} viajes hasta hoy</span><b>${fmt(v.total)}</b></div><div class="muted" style="font-size:12px">Se cierra el 31 dic. Lo que se sume después aparece aquí solo.</div>`}</div>
  <div class="rsec"><h4>Total</h4><div style="font-size:30px;font-weight:800;letter-spacing:-.8px">${fmt(v.total)}</div><div class="muted" style="font-size:12px;margin-top:6px">${v.paid?'Pagada · gracias':'Hasta hoy · crédito disponible $3,715.40'}</div></div></div>
  <div class="racts" style="margin-top:14px"><button class="ghost" id="iPdf">Descargar PDF</button><button class="ghost" id="iCsv">Descargar CSV</button><button class="ghost" id="iMail">Enviar por correo</button><button class="link" id="iSup">Escribir a soporte sobre esta factura</button></div></div>`,'center wide');
  o.querySelector('#iPdf').onclick=()=>toast('Factura descargada',`${v.name} · PDF`);o.querySelector('#iCsv').onclick=()=>toast('Detalle descargado',`${v.name} · CSV`);
- o.querySelector('#iMail').onclick=()=>toast('Factura enviada','facturas@bayfronttravel.com');
+ o.querySelector('#iMail').onclick=()=>toast('Factura enviada','al correo de facturación de la agencia');
  o.querySelector('#iSup').onclick=()=>openSupport(`Sobre la factura de ${v.name}: `);}
 /* ---------- Cruise support, one tap from anywhere ---------- */
 function openSupport(prefill){if(S.role==='owner')return;S.unread=0;const fab=$('#fab');fab&&fab.classList.remove('unread');logAct('abrió el chat con soporte de Cruise');
@@ -735,7 +735,7 @@ function openSupport(prefill){if(S.role==='owner')return;S.unread=0;const fab=$(
  ${closed?'<div class="cin closed"><span class="muted">Este chat está cerrado.</span><button class="btn sm" id="dNew">Nuevo chat con Cruise</button></div>':`<div class="cin"><input id="dIn" placeholder="Escribe tu mensaje…" autocomplete="off"><button class="btn sm" id="dSend">Enviar</button></div>`}
  <div class="foot">Esta conversación también está en Mensajes, y el equipo de Cruise la ve en su panel.</div></div>`,'right');
  const box=o.querySelector('#dmsgs');box.scrollTop=box.scrollHeight;
- const nb=o.querySelector('#dNew');if(nb)nb.onclick=()=>{delete S.closed.cruise;S.chats.cruise=[{f:'cruise',w:'Cruise',m:'Hola María, ¿en qué te ayudamos?',t:now()}];logAct('abrió un chat nuevo con Cruise');openSupport(prefill);};
+ const nb=o.querySelector('#dNew');if(nb)nb.onclick=()=>{delete S.closed.cruise;S.chats.cruise=[{f:'cruise',w:'Cruise',m:'Hola Laura, ¿en qué te ayudamos?',t:now()}];logAct('abrió un chat nuevo con Cruise');openSupport(prefill);};
  const inp=o.querySelector('#dIn');if(inp){if(prefill)inp.value=prefill;setTimeout(()=>{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);},300);
   const send=()=>{const v=inp.value.trim();if(!v)return;sendMsg('cruise',{f:'agency',w:USER[S.role],m:v,t:now()});inp.value='';};
   o.querySelector('#dSend').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send();};
@@ -752,7 +752,7 @@ function createTrip(){const e=earliest(),err=t=>{$('#nErr').innerHTML=`<div clas
  const id=S.seq++,pl=PM_LINES.find(x=>x.k===NF.ce);
  const t={id,pax:NF.pax||'Pasajero',phone:'(305) •••-'+(NF.phone.replace(/\D/g,'').slice(-4)||'0187'),from:endStr('from'),to:endStr('to'),day:NF.day,pick:NF.time,when:`${dayLabel(NF.day)} · ${clk(NF.time)}`,tier,price:PRICES[tier],status:'sched',drv:null,prog:0,times:{},
   flight:NF.fi?{...NF.fi,log:[]}:null,cruise:pl?{k:pl.k,n:pl.n,term:NF.ct,ship:NF.ship.trim(),pickup:portEnd()==='from'}:null,note:NF.note};
- S.trips.unshift(t);event(`María G. reservó #${id} para ${t.pax} · ${t.when}`);logAct(`reservó #${id} · ${t.tier} · ${t.when} · ${t.from.split(',')[0]} → ${t.to.split('—')[0].trim()}`);toast('Reserva confirmada',`#${id} · ${t.when}`);NF=null;go('detail',id);runResv(t);}
+ S.trips.unshift(t);event(`Laura V. reservó #${id} para ${t.pax} · ${t.when}`);logAct(`reservó #${id} · ${t.tier} · ${t.when} · ${t.from.split(',')[0]} → ${t.to.split('—')[0].trim()}`);toast('Reserva confirmada',`#${id} · ${t.when}`);NF=null;go('detail',id);runResv(t);}
 /* demo: a driver takes the reservation, then the tracked flight runs late and the pickup moves on its own */
 const DRV_M={n:'Michael R.',car:'Toyota Camry negro',plate:'MRC·2K7',r:4.93,trips:1240,since:'2024',lvl:'Oro',langs:'Español · English',from:'Venezuela',praise:[['Amable',88],['Carro limpio',71],['Buena ruta',40]]};
 function refreshFor(t){if(S.page==='detail'&&S.sel===t.id||S.page==='trips'||S.page==='home')render();side();}
@@ -780,7 +780,7 @@ function setRole(r){setTimeout(fabSync,0);document.querySelectorAll('#demo butto
  if(r==='login'){$('#login').classList.remove('hide');$('#app').classList.add('hide');return;}
  $('#login').classList.add('hide');$('#app').classList.remove('hide');S.role=r;if(r==='owner'){if(!['agencies','achats','audit','trips','detail'].includes(S.page))S.page='agencies';}else if(['agencies','achats','audit'].includes(S.page)||(r==='dispatcher'&&S.page==='team'))S.page='home';side();render();}
 document.querySelectorAll('#demo button').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
-$('#lgGo').onclick=()=>{toast('Bienvenida, María','Bayfront Travel · Dispatcher');setRole('dispatcher');logAct('inició sesión desde Chrome · Miami');if(!S.lateArmed){S.lateArmed=1;setTimeout(()=>flightLate(S.trips.find(x=>x.id===1051),25),20000);}};
+$('#lgGo').onclick=()=>{toast('Bienvenida, Laura','Vega Smooth Transfers · Dispatcher');setRole('dispatcher');logAct('inició sesión desde Chrome · Miami');if(!S.lateArmed){S.lateArmed=1;setTimeout(()=>flightLate(S.trips.find(x=>x.id===1051),25),20000);}};
 S.feed=[{t:'1:41 PM',m:'Andrea M. (#1049) ya va en camino a MIA'},{t:'1:38 PM',m:'Carlos D. llegó por Andrea M. (#1049)'},{t:'12:02 PM',m:'Kevin R. reservó #1050 para mañana 9:30 AM'},{t:'10:41 AM',m:'Viaje #1047 terminado · $31.40'}];
 const _render=render;render=function(){_render();fitMaps();};
 setRole('login');
