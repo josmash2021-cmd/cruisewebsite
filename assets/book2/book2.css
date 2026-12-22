@@ -305,6 +305,10 @@ input.b2-cf-in,select.b2-cf-in{padding:0 12px}
 .b2-zoom button+button{border-top:1px solid rgba(255,255,255,.08)}
 .b2-zoom button:hover,.b2-recenter:hover{background:rgba(255,255,255,.06)}
 .b2-recenter{right:18px;bottom:40px;width:44px;height:44px;display:grid;place-items:center}
+/* solo mientras el mapa está movido: entra y sale suave */
+.b2-recenter{opacity:0;transform:translateY(10px) scale(.72);pointer-events:none;transition:opacity .26s ease,transform .34s cubic-bezier(.2,.9,.3,1.25),bottom .3s ease}
+.b2-recenter.is-on{opacity:1;transform:none;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.b2-recenter{transition:opacity .15s linear;transform:none}}
 .b2-eta{left:50%;top:18px;transform:translateX(-50%);padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:14px;white-space:nowrap}
 .b2-eta b{font-size:16px}.b2-eta span{color:var(--mute)}
 .b2-eta[hidden]{display:none}
@@ -349,7 +353,8 @@ input.b2-cf-in,select.b2-cf-in{padding:0 12px}
   .b2-row{grid-template-columns:64px 1fr auto;padding:9px 2px}.b2-row img{width:64px}
   .b2-pay{padding:9px 12px}
   .b2-btn{height:52px;font-size:16px}
-  .b2-mapui .b2-zoom,.b2-mapui .b2-recenter{display:none}
+  .b2-mapui .b2-zoom{display:none}
+  .b2-mapui .b2-recenter{right:14px;bottom:14px}
   .b2-eta{left:auto;right:14px;top:calc(env(safe-area-inset-top) + 16px);transform:none;padding:8px 12px;font-size:12.5px}
   .b2-eta b{font-size:14px}
   .b2-mback{display:none;left:14px;top:calc(env(safe-area-inset-top) + 14px);width:44px;height:44px;border-radius:50%;place-items:center}

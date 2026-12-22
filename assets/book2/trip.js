@@ -84,6 +84,9 @@ es:{
  cxTitle:'Tu viaje fue cancelado',cxBody:'Tu viaje fue cancelado. Te reembolsamos el total automáticamente. Para cualquier duda o pregunta, contacta a soporte.',
  ndTitle:'Sin conductor disponible',ndBody:'Lo sentimos, no encontramos conductor. Te reembolsamos el total. Intenta nuevamente.',
  retry:'Intentar de nuevo',close:'Cerrar',contact:'Contactar soporte',gone:'Esta reserva ya no existe.',
+ receipt:'Recibo',waybill:'Waybill',rcLoad:'Cargando…',rcFail:'No se pudo cargar. Toca para intentar de nuevo.',rcSign:'Inicia sesión con tu cuenta para ver tu recibo.',rcTotal:'Total',rcNotFinal:'El total puede cambiar hasta que termine el viaje.',rcPay:'Pago',rcDriver:'Conductor',rcTrip:'Viaje',
+ rcP_held:'Retenido · se cobra al terminar',rcP_paid:'Cobrado',rcP_released:'Retención devuelta',rcP_refunded:'Reembolsado',rcP_partially_refunded:'Reembolso parcial',rcP_pending:'Procesando',rcP_failed:'Falló el cobro',rcP_not_paid:'Sin cobrar',
+ rcS_live:'En curso',rcS_done:'Completado',rcS_res:'Reservado',rcS_cxl:'Cancelado',rcReq:'Pedido',rcPick:'Recogida',rcDrop:'Llegada',wbHint:'Es el documento del viaje. Muéstralo si un oficial lo pide.',
  back:'Atrás',plate:'PLACA',today:'Hoy',tomorrow:'Mañana',min:'min',h:'h',d:'d',pickup:'Recogida',dropoff:'Destino',supportHelp:'Hola, necesito ayuda con mi viaje',
  codeTitle:'Código de recogida',codeSub:'Díselo al conductor al subir.',
  note:'Nota para el conductor',noteEdit:'Editar',noteAdd:'Agregar',noteEmpty:'Agrega una nota para tu conductor',noteHint:'ej. Estoy en la entrada principal',
@@ -137,6 +140,9 @@ en:{
  cxTitle:'Your ride was cancelled',cxBody:'Your ride has been cancelled. Your payment has been refunded automatically. For any questions, please contact support.',
  ndTitle:'No driver available',ndBody:'Sorry, we couldn’t find a driver. Your payment was refunded. Please try again.',
  retry:'Try again',close:'Close',contact:'Contact support',gone:'This booking no longer exists.',
+ receipt:'Receipt',waybill:'Waybill',rcLoad:'Loading…',rcFail:'Could not load. Tap to try again.',rcSign:'Sign in to your account to see your receipt.',rcTotal:'Total',rcNotFinal:'The total can change until the ride ends.',rcPay:'Payment',rcDriver:'Driver',rcTrip:'Ride',
+ rcP_held:'On hold · charged when the ride ends',rcP_paid:'Charged',rcP_released:'Hold released',rcP_refunded:'Refunded',rcP_partially_refunded:'Partly refunded',rcP_pending:'Processing',rcP_failed:'Charge failed',rcP_not_paid:'Not charged',
+ rcS_live:'In progress',rcS_done:'Completed',rcS_res:'Reserved',rcS_cxl:'Cancelled',rcReq:'Requested',rcPick:'Pickup',rcDrop:'Drop-off',wbHint:'This is the ride\'s document. Show it if an officer asks.',
  back:'Back',plate:'PLATE',today:'Today',tomorrow:'Tomorrow',min:'min',h:'h',d:'d',pickup:'Pickup',dropoff:'Destination',supportHelp:'Hi, I need help with my ride',
  codeTitle:'Pickup code',codeSub:'Tell it to your driver when you get in.',
  note:'Note for driver',noteEdit:'Edit',noteAdd:'Add',noteEmpty:'Add a note for your driver',noteHint:"e.g. I'm at the front entrance",
@@ -622,7 +628,7 @@ function render(){
     h=headHtml(T('resTitle'),true)
       +'<div class="b2t-big">'+esc(whenLabel(b.scheduled_at))+'</div><div class="b2t-left" data-k="left"></div>';
     if(p==='assigned')h+='<div class="b2t-sec">'+esc(T('yourDriver'))+'</div>'+drvHtml(d)+'<div class="b2t-sub b2t-mt10">'+esc(T('assignedNote'))+'</div>';
-    h+='<div class="b2t-card b2t-mt16">'+tripRail()+'</div>'+carRowHtml()+noteRowHtml();
+    h+='<div class="b2t-card b2t-mt16">'+tripRail()+'</div>'+carRowHtml()+docsHtml()+noteRowHtml();
     if(p==='res')h+='<div class="b2t-searching"><span class="b2t-dot"></span><b>'+esc(T('searching'))+'</b></div>';
     h+=cxHtml();
     f='<button type="button" class="b2t-red" data-a="cancel">'+esc(T('cancelRes'))+'</button><a class="b2t-link" href="terms.html" target="_blank" rel="noopener">'+esc(T('policy'))+'</a>';
@@ -652,7 +658,7 @@ function render(){
       +'<div class="b2t-mt14"><div class="b2t-bar"><i data-k="prog"></i></div></div>'
       +'<div class="b2t-mt18">'+drvHtml(d)+'</div>'
       +'<div class="b2t-card b2t-mt16">'+tripRail(b.intrip_seen?T('pickedAt',{t:clock(b.intrip_seen)}):placeSub(b.pickup))+'</div>'
-      +'<div class="b2t-chips b2t-mt14"><button type="button" class="b2t-chip" data-a="stop">'+esc(T('addStop'))+'</button><button type="button" class="b2t-chip" data-a="dest">'+esc(T('changeDest'))+'</button></div>';
+      +'<div class="b2t-chips b2t-mt14"><button type="button" class="b2t-chip" data-a="stop">'+esc(T('addStop'))+'</button><button type="button" class="b2t-chip" data-a="dest">'+esc(T('changeDest'))+'</button></div>'+docsHtml();
     f=actsHtml(['msg','share','call','sup']);
   }else if(p==='done'){
     return renderDone();
@@ -695,7 +701,7 @@ function sheetApply(){
   try{document.documentElement.classList.toggle('b2t-tight',band);}catch(_){}
   h.setAttribute('data-ph',S.phase||'');
   clearTimeout(S.sheetT);
-  S.sheetT=setTimeout(function(){if(!S||S.ended)return;if(LIVE[S.phase])wake();else if(!S.sub)fitStatic();},380);
+  S.sheetT=setTimeout(function(){if(!S||S.ended)return;if(LIVE[S.phase])wake();else if(!S.sub&&!(S.introUntil&&Date.now()<S.introUntil))fitStatic();},380);
 }
 function sheetSet(open){
   if(!S||!isMob()||S.sub||S.phase==='done'||S.phase==='cxl')return;
@@ -821,9 +827,16 @@ function initMap(m){
   m.on('render',S.onRender);
   /* el pasajero movió el mapa: 15 s sin encuadrar solo */
   S.onUser=function(e){if(e&&e.originalEvent)S.userAt=Date.now();};
+  /* el botón de recentrar del mapa: en vivo vuelve a seguir al carro, si no encuadra la ruta */
+  S.onRecenter=function(){if(!S||!S.map)return false;S.userAt=0;if(LIVE[S.phase]){S.cam.tc=null;wake();}else fitStatic();return true;};
+  try{B2.onRecenter=S.onRecenter;}catch(_){}
   ['dragstart','zoomstart','rotatestart','pitchstart'].forEach(function(ev){m.on(ev,S.onUser);});
   S.onStyle=function(){S.layers=false;S.trimOk=null;S.lastFrac=-1;S.gradFrac=-1;if(S.route)drawDriverLine();enterMap(true);};
   m.on('style.load',S.onStyle);
+  /* la ruta del conductor pudo llegar ANTES que el mapa (al abrir o recargar la
+     página con el viaje en vivo): sin esto la línea no salía hasta que la ruta
+     se renovaba, 60 s después (dueño 2026-12-22: "y la línea de ruta?") */
+  if(S.route&&LIVE[S.phase])drawDriverLine();
 }
 function tok(){try{return (window.mapboxgl&&mapboxgl.accessToken)||'';}catch(_){return '';}}
 function directions(profile,pts,bearing){
@@ -859,8 +872,13 @@ function enterMap(force){
     var p=S.phase;if(!p)return;
     ensureTripRoute();
     if(p==='res'||p==='assigned'||p==='search'){
-      drawTrip('gold');pins(true,true);clearDriverLine();removeCar();chipSet('','');
-      if(force===true||S.framedPhase!==p){S.framedPhase=p;fitStatic();}
+      clearDriverLine();removeCar();chipSet('','');
+      if(!S.tripRoute&&S.tripBusy)return;   /* la ruta viene en camino: pines, cámara y línea salen juntos al llegar */
+      if(S.tripRoute&&!S.introDone&&!noMotion()){S.introDone=true;S.framedPhase=p;introStatic();}
+      else{
+        if(!S.introBusy)drawTrip('gold');pins(true,true);
+        if(force===true||S.framedPhase!==p){S.framedPhase=p;if(!S.introBusy)fitStatic();}
+      }
     }else if(p==='enroute'){
       drawTrip('faint');pins(true,false);ensureCar();
     }else if(p==='arrived'){
@@ -875,12 +893,29 @@ function enterMap(force){
     if(LIVE[p]){S.framedPhase=p;wake();}
   });
 }
-function fitStatic(){
+function noMotion(){try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(_){return false;}}
+/* la entrada de la página, como al reservar (flow.js showRoute) y como la
+   app: caen los pines, la cámara encuadra la ruta inclinada, la línea se
+   dibuja y la vista se endereza. Una vez por viaje abierto. Antes los pines
+   salían solos y la línea aparecía después, cuando llegaba la ruta. */
+function introStatic(){
+  var g=S.gen;S.introBusy=true;S.introUntil=Date.now()+3400;
+  try{B2.clearRoute('b2t-trip');}catch(_){}
+  pins(true,true);
+  fitStatic(2200,32);
+  setTimeout(function(){if(!S||S.gen!==g)return;S.introBusy=false;if(!LIVE[S.phase]&&S.phase!=='done')drawTrip('gold');},550);
+  setTimeout(function(){
+    if(!S||S.gen!==g||!S.map||LIVE[S.phase])return;
+    if(S.userAt&&Date.now()-S.userAt<4000)return;
+    try{S.map.easeTo({pitch:0,duration:900,essential:true});}catch(_){}
+  },2450);
+}
+function fitStatic(dur,pitch){
   var m=S.map;if(!m)return;var pts=[];
   if(S.tripRoute)pts=S.tripRoute.coords.slice();else{var a=puLL(),c=drLL();if(a)pts.push(a);if(c)pts.push(c);}
   if(!pts.length||(!S.tripRoute&&S.tripBusy))return;   /* la ruta viene en camino: encuadra al llegar */
   var bd=new mapboxgl.LngLatBounds(pts[0],pts[0]);pts.forEach(function(c){bd.extend(c);});
-  try{m.fitBounds(bd,{padding:camPad(),maxZoom:15.5,duration:900,essential:true});}catch(e){warn('fit',e);}
+  try{m.fitBounds(bd,{padding:camPad(),maxZoom:15.5,bearing:0,pitch:pitch||0,duration:dur||900,essential:true});}catch(e){warn('fit',e);}
 }
 /* margen del encuadre: lo que tapan el panel/hoja y la guía de arriba */
 function camPad(){
@@ -936,7 +971,11 @@ function drawDriverLine(){
     if(S.trimOk==null){
       try{m.setPaintProperty('b2t-line','line-trim-offset',[0,0]);var v=m.getPaintProperty('b2t-line','line-trim-offset');S.trimOk=Array.isArray(v);}catch(_){S.trimOk=false;}
     }
-  }catch(e){warn('driver line',e);}
+  }catch(e){
+    warn('driver line',e);
+    /* el estilo aún no terminaba de cargar: se intenta otra vez enseguida */
+    var g=S.gen,r0=r;clearTimeout(S.lineT);S.lineT=setTimeout(function(){if(S&&S.gen===g&&S.route===r0&&!S.layers)drawDriverLine();},700);
+  }
   trim(true);
 }
 function clearDriverLine(){
@@ -993,10 +1032,19 @@ function maybeRoute(){
 
 /* el carro: un div sobre el mapa movido con transform (sin redondear a
    píxel entero como hace mapboxgl.Marker, que daba saltitos de 1 px) */
+function carTopImg(){
+  var k=tierKey(),t=String(S.b.vehicle_type||S.b.vehicle||'').toLowerCase();
+  var n=(k==='vip'||/electric|suv|suburban|luxury/.test(t))?'suv':(k==='premium'||/sedan|premium/.test(t))?'sedan':'economy';
+  var sc=document.querySelector('script[src*="book2/trip.js"]');
+  return (sc?sc.src.replace(/trip\.js.*$/,''):'assets/book2/')+'cars/'+n+'.png?v=20261222a';
+}
 function ensureCar(){
   var m=S.map;if(!m||S.car)return;
   var el=document.createElement('div');el.className='b2t-car b2t-hide';
-  el.innerHTML='<div class="b2t-carr"><svg width="56" height="56" viewBox="-28 -28 56 56"><circle r="22" fill="#E8C547" opacity=".18"/><circle r="16" fill="#0B1530" stroke="#E8C547" stroke-width="2.8"/><path d="M0-9L7 7 0 3-7 7z" fill="#fff"/></svg></div>';
+  /* el carrito de la app (visto de arriba, la nariz hacia arriba), según la
+     categoría como tracking_map_car.dart; antes era la flecha del conductor
+     (dueño 2026-12-22: "no iba a ser un carrito en vez de una flecha") */
+  el.innerHTML='<div class="b2t-carr"><img class="b2t-carimg" src="'+esc(carTopImg())+'" alt="" draggable="false"></div>';
   (m.getCanvasContainer()||m.getContainer()).appendChild(el);
   S.car=el;S.carRot=el.firstChild;S.cx=null;S.cy=null;S.crot=null;
 }
@@ -1036,6 +1084,7 @@ function camTarget(){
 function stepCamera(dt,t){
   if(!LIVE[S.phase]||!S.trk.has())return false;
   if(Date.now()-S.userAt<15000)return false;
+  if(S.userAt){S.userAt=0;try{B2.recentered();}catch(_){}}   /* volvió a seguir solo: el botón se va */
   var m=S.map;
   if(!S.cam.tc||t-S.cam.at>350){var tg=camTarget();S.cam.at=t;if(tg){S.cam.tc=tg.c;S.cam.tz=tg.z;}}
   if(!S.cam.tc)return false;
@@ -1133,6 +1182,8 @@ function onClick(e){
   if(act==='sup')return openSupport();
   if(act==='meet')return meetDriver(a);
   if(act==='note')return openNote();
+  if(act==='receipt')return openReceipt();
+  if(act==='waybill')return openWaybill();
   if(act==='stop'||act==='dest')return openChange(act);
 }
 function confirmBox(text,yes,no,danger){
@@ -1241,12 +1292,96 @@ function openNote(){
 
 /* ── soporte: hoja propia dentro del panel ── */
 function closeSub(){if(!S)return;S.sub=null;clearTimeout(S.chatT);render();}
+/* ══════════════ recibo y Waybill del viaje (dueño 2026-12-22) ══════════════
+   Como en la app: el pasajero ve el recibo (las líneas suman el total, las
+   horas en el reloj de la recogida, con qué pagó) y el Waybill de SU viaje,
+   reservado, en curso o terminado. Sale del servidor con la sesión de la
+   cuenta (GET /auth/web/trips/{id}/receipt y /waybill): un invitado sin
+   cuenta no los tiene y no ve los botones. El Waybill va en inglés a
+   propósito (es lo que lee un oficial) y nunca trae la licencia. */
+var IC_DOC={
+ receipt:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+ waybill:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>'
+};
+function docsHtml(){
+  if(!userToken())return '';
+  return '<div class="b2t-docs b2t-mt10"><button type="button" class="b2t-doc" data-a="receipt">'+IC_DOC.receipt+'<span>'+esc(T('receipt'))+'</span></button>'
+    +'<button type="button" class="b2t-doc" data-a="waybill">'+IC_DOC.waybill+'<span>'+esc(T('waybill'))+'</span></button></div>';
+}
+/* "2026-12-22T10:15:00" (reloj del lugar de recogida, sin zona) → "10:15 AM" / "22 dic 2026" */
+function wallParts(sx){var m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(sx||''));return m?{y:+m[1],mo:+m[2],d:+m[3],h:+m[4],mi:+m[5]}:null;}
+function wallClock(sx){var p=wallParts(sx);if(!p)return '';var h=p.h%12||12;return h+':'+(p.mi<10?'0':'')+p.mi+' '+(p.h<12?'AM':'PM');}
+function wallDay(sx){var p=wallParts(sx);if(!p)return '';var M=lang()==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return lang()==='en'?M[p.mo-1]+' '+p.d+', '+p.y:p.d+' '+M[p.mo-1]+' '+p.y;}
+function docFetch(kind,draw){
+  var gen=S.gen,box=q('doc');
+  function fail(e){
+    if(!S||S.gen!==gen||S.sub!==kind)return;var b2=q('doc');if(!b2)return;
+    var st=errStatus(e);
+    b2.innerHTML='<button type="button" class="b2t-docmsg" data-k="docretry">'+esc(st===401||st===403?T('rcSign'):T('rcFail'))+'</button>';
+    var bt=q('docretry');if(bt&&st!==401&&st!==403)bt.addEventListener('click',function(){b2.innerHTML='<div class="b2t-docmsg">'+esc(T('rcLoad'))+'</div>';docFetch(kind,draw);});
+  }
+  if(box)box.innerHTML='<div class="b2t-docmsg">'+esc(T('rcLoad'))+'</div>';
+  var pr;try{pr=B2.railway('/auth/web/trips/'+bid()+'/'+kind);}catch(e){return fail(e);}
+  Promise.resolve(pr).then(function(j){
+    if(!S||S.gen!==gen||S.sub!==kind)return;var b2=q('doc');if(!b2||!j)return fail({});
+    b2.innerHTML=draw(j);
+  }).catch(fail);
+}
+function rcMoney(c){c=Math.round(Number(c)||0);return (c<0?'−':'')+'$'+(Math.abs(c)/100).toFixed(2);}
+function receiptHtml(r){
+  var st=String(r.trip_status||'').toLowerCase();
+  var word=st==='completed'?T('rcS_done'):(st==='cancelled'||st==='canceled')?T('rcS_cxl'):st.indexOf('scheduled')===0?T('rcS_res'):T('rcS_live');
+  var cls=st==='completed'?'b2t-green':(st==='cancelled'||st==='canceled')?'':'b2t-gold';
+  var lt=r.local_times||{},day=wallDay(lt.dropoff||lt.pickup||lt.requested);
+  var h='<div class="b2t-rchead"><span class="b2t-pill '+cls+'">'+esc(word)+'</span><span class="b2t-rcno">'+esc(r.receipt_number||'')+(day?' · '+esc(day):'')+'</span></div>';
+  h+='<div class="b2t-rctot"><span>'+esc(T('rcTotal'))+'</span><b>'+rcMoney(r.total_cents)+'</b></div>';
+  if(!r.is_final&&st!=='cancelled'&&st!=='canceled')h+='<div class="b2t-sub" style="margin:2px 0 0">'+esc(T('rcNotFinal'))+'</div>';
+  var items=Array.isArray(r.items)?r.items:[];
+  h+='<div class="b2t-card b2t-mt16 b2t-rcl">'+items.map(function(it){
+    var lbl=lang()==='en'?(it.label_en||it.label_es):(it.label_es||it.label_en),c=Number(it.amount_cents)||0;
+    return '<div class="b2t-rcrow"><div><b>'+esc(lbl||'')+'</b>'+(it.detail?'<span>'+esc(it.detail)+'</span>':'')+'</div><em'+(c<0?' class="b2t-neg"':'')+'>'+rcMoney(c)+'</em></div>';
+  }).join('')+'<div class="b2t-rcrow b2t-rcsum"><div><b>'+esc(T('rcTotal'))+'</b></div><em>'+rcMoney(r.total_cents)+'</em></div></div>';
+  var pw=r.paid_with,payLbl=(pw&&pw.label)||r.payment_method||(S.b&&S.b.payment_label)||'';
+  if(payLbl||pw)h+='<div class="b2t-sec">'+esc(T('rcPay'))+'</div><div class="b2t-card b2t-rcpay"><b>'+esc(payLbl||'—')+'</b>'+(pw&&pw.state&&STR[lang()]['rcP_'+pw.state]?'<span>'+esc(T('rcP_'+pw.state))+'</span>':'')+'</div>';
+  h+='<div class="b2t-sec">'+esc(T('rcTrip'))+'</div><div class="b2t-card">'+railHtml(String(r.pickup_address||'').split(',')[0],[lt.pickup?T('rcPick')+' '+wallClock(lt.pickup):(lt.requested?T('rcReq')+' '+wallClock(lt.requested):''),String(r.pickup_address||'').split(',').slice(1,3).join(',').trim()].filter(Boolean).join(' · '),String(r.dropoff_address||'').split(',')[0],[lt.dropoff?T('rcDrop')+' '+wallClock(lt.dropoff):'',String(r.dropoff_address||'').split(',').slice(1,3).join(',').trim()].filter(Boolean).join(' · '))+'</div>';
+  var dv=r.driver;
+  if(dv&&dv.name)h+='<div class="b2t-sec">'+esc(T('rcDriver'))+'</div><div class="b2t-card b2t-rcpay"><b>'+esc(dv.name)+'</b><span>'+esc([[dv.vehicle_make,dv.vehicle_model].filter(Boolean).join(' '),dv.plate].filter(Boolean).join(' · '))+'</span></div>';
+  h+='<button type="button" class="b2t-ghost b2t-mt16" data-a="waybill"><span class="b2t-gi">'+IC_DOC.waybill+esc(T('waybill'))+'</span></button>';
+  return h;
+}
+function openReceipt(){
+  if(!S)return;S.sub='receipt';
+  mount(headHtml(T('receipt'),true)+'<div data-k="doc"></div>','',closeSub,'b2t-sub-doc');
+  docFetch('receipt',receiptHtml);
+}
+function waybillHtml(w){
+  var t=w.trip||{};
+  function row(k,v){return '<div class="b2t-wbrow"><span>'+esc(k)+'</span><b>'+esc(v||'—')+'</b></div>';}
+  var stw={completed:'Completed',cancelled:'Cancelled',in_progress:'In progress',scheduled:'Scheduled'}[String(t.status||'')]||String(t.status||'').replace(/_/g,' ').replace(/^./,function(c){return c.toUpperCase();});
+  return '<div class="b2t-wb"><div class="b2t-wbhead"><b>Waybill</b><span data-k="wbclock"></span></div>'
+    +row('Driver’s Name',w.driver_name)+row('Plate #',w.plate)+row('Vehicle',w.vehicle)+row('Requested Via',w.requested_via)
+    +row('Passenger Name',t.passenger_name)+row('From',t.from)+row('To',t.to)+row('Requested At',t.requested_at)
+    +(t.completed_at?row('Completed At',t.completed_at):'')+row('Status',stw)
+    +'</div><div class="b2t-sub b2t-mt10" style="text-align:center">'+esc(T('wbHint'))+'</div>';
+}
+function openWaybill(){
+  if(!S)return;S.sub='waybill';
+  mount(headHtml(T('waybill'),true)+'<div data-k="doc"></div>','',closeSub,'b2t-sub-doc');
+  docFetch('waybill',waybillHtml);
+  /* el reloj en vivo con segundos, como el de la app: prueba que no es una foto */
+  var gen=S.gen;clearInterval(S.wbT);
+  S.wbT=setInterval(function(){
+    if(!S||S.gen!==gen||S.sub!=='waybill'){clearInterval(S&&S.wbT);return;}
+    var e=q('wbclock');if(e)e.textContent=new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'});
+  },500);
+}
 function openSupport(){
   S.sub='support';
   var canCancel=S.phase!=='trip';
   var h=headHtml(T('supTitle'),true)+'<div class="b2t-mt14">'
     +'<button type="button" class="b2t-row" data-s="wa"><i>'+IC.wa+'</i><div><b>'+esc(T('supContact'))+'</b><span>'+esc(T('supContactSub'))+'</span></div><span></span></button>'
     +(S.phase==='trip'?'<button type="button" class="b2t-row" data-s="stop"><i>'+IC.plus+'</i><div><b>'+esc(T('addStop').replace(/^\+\s*/,''))+'</b></div><span></span></button><button type="button" class="b2t-row" data-s="dest"><i>'+IC.flag+'</i><div><b>'+esc(T('changeDest'))+'</b></div><span></span></button>':'')
+    +(userToken()?'<button type="button" class="b2t-row" data-s="receipt"><i>'+IC_DOC.receipt+'</i><div><b>'+esc(T('receipt'))+'</b></div><span></span></button><button type="button" class="b2t-row" data-s="waybill"><i>'+IC_DOC.waybill+'</i><div><b>'+esc(T('waybill'))+'</b></div><span></span></button>':'')
     +'<button type="button" class="b2t-row b2t-danger" data-s="911"><i>'+IC.sos+'</i><div><b>'+esc(T('sup911'))+'</b><span>'+esc(T('sup911Sub'))+'</span></div><span></span></button>'
     +(canCancel?'<button type="button" class="b2t-row b2t-danger" data-s="cancel"><i>'+IC.x+'</i><div><b>'+esc(T('cancelRide'))+'</b></div><span></span></button>':'')
     +'</div>';
@@ -1257,6 +1392,8 @@ function openSupport(){
     else if(k==='911')confirmBox(T('ask911'),T('yes911'),T('keep'),true).then(function(ok){if(ok)location.href='tel:911';});
     else if(k==='cancel'){closeSub();doCancel();}
     else if(k==='stop'||k==='dest')openChange(k);
+    else if(k==='receipt')openReceipt();
+    else if(k==='waybill')openWaybill();
   });
 }
 
@@ -1390,7 +1527,7 @@ function renderDone(){
   var tipDone=Number(d.tip_amount)>0;
   var h='<div class="b2t-sub" style="margin:0;font-size:13px">'+esc(whenLabel(b.done_seen||Date.now()))+'</div>'
     +'<h1 style="margin-top:4px">'+esc(T('doneTitle',{p:destShort()}))+'</h1><div class="b2t-sub">'+esc(T('thanks'))+'</div>'
-    +'<div class="b2t-card b2t-mt16 b2t-total"><div><b style="font-size:15px">'+esc(T('total'))+'</b>'+(b.payment_label?'<div class="b2t-sub" style="margin:0">'+esc(b.payment_label)+'</div>':'')+'</div>'+(amt!=null&&isFinite(amt)?'<span class="b2t-amt">'+money(amt)+'</span>':'')+'</div>';
+    +'<div class="b2t-card b2t-mt16 b2t-total"><div><b style="font-size:15px">'+esc(T('total'))+'</b>'+(b.payment_label?'<div class="b2t-sub" style="margin:0">'+esc(b.payment_label)+'</div>':'')+'</div>'+(amt!=null&&isFinite(amt)?'<span class="b2t-amt">'+money(amt)+'</span>':'')+'</div>'+docsHtml();
   if(S.hadDriver||d.driver_name){
     h+='<div class="b2t-sec" style="text-align:center">'+esc(T('howWas',{n:n}))+'</div><div class="b2t-stars" data-k="stars">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-star="'+i+'" aria-label="'+i+'">★</button>';}).join('')+'</div><div class="b2t-starlbl" data-k="starlbl"></div>'
       +'<div class="b2t-chips b2t-cmp" data-k="cmp" hidden>'+CHIPS.map(function(c){return '<button type="button" data-c="'+c+'">'+esc(T('c_'+c))+'</button>';}).join('')+'</div>';
@@ -1498,7 +1635,7 @@ function detachMap(){
   try{B2.setPins({pickup:null,dropoff:null});}catch(_){}
 }
 /* pausa: deja la reserva guardada (el pasajero volvió al inicio) */
-function pause(){if(!S)return;end();detachMap();document.removeEventListener('visibilitychange',onVis);clearTimeout(S.sheetT);sheetOff(S.host);S=null;}
+function pause(){if(!S)return;end();detachMap();document.removeEventListener('visibilitychange',onVis);clearTimeout(S.sheetT);sheetOff(S.host);try{if(B2.onRecenter===S.onRecenter)B2.onRecenter=null;B2.recentered();}catch(_){}S=null;}
 function teardown(){pause();}
 function start(booking,opts){
   addStrings();

@@ -9,7 +9,7 @@
 :where(.b2t) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
 :where(.b2t) button:disabled{opacity:.45;cursor:default}
 .b2t [hidden]{display:none!important}
-.b2t-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px 14px;scrollbar-width:thin}
+.b2t-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px 14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
 .b2t-foot{flex:none;padding:14px 24px 22px;border-top:1px solid var(--line);display:grid;gap:12px}
 .b2t-in>*{animation:b2tIn .34s cubic-bezier(.22,1,.36,1) both}
 .b2t-in>*:nth-child(2){animation-delay:.03s}.b2t-in>*:nth-child(3){animation-delay:.06s}.b2t-in>*:nth-child(4){animation-delay:.09s}
@@ -168,6 +168,8 @@
 .b2t-car{position:absolute;left:0;top:0;width:56px;height:56px;pointer-events:none;will-change:transform;z-index:2;contain:layout}
 .b2t-car .b2t-carr{width:56px;height:56px;will-change:transform}
 .b2t-car svg{display:block;overflow:visible}
+.b2t-carr{position:relative}
+.b2t-carimg{position:absolute;left:50%;top:50%;height:62px;width:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px rgba(232,197,71,.45)) drop-shadow(0 3px 5px rgba(0,0,0,.6));user-select:none}
 .b2t-car.b2t-hide{opacity:0}
 .b2t-mchip{position:absolute;left:50%;top:18px;transform:translate(-50%,-6px);z-index:6;opacity:0;pointer-events:none;
   background:rgba(22,22,28,.88);border:1px solid rgba(255,255,255,.08);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.45);
@@ -185,6 +187,37 @@
 @media (max-width:420px){.b2t-big{font-size:30px}.b2t-big.b2t-xl{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.b2t-in>*,.b2t-dot,.b2t-searching b{animation:none!important}.b2t-searching b{color:#fff;background:none}}
 
+/* recibo y Waybill del viaje */
+.b2t-docs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b2t-doc{height:44px;border-radius:13px;border:1px solid var(--line)!important;background:var(--card)!important;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:600!important;color:#fff}
+.b2t-doc svg{color:var(--g);flex:none}
+.b2t-doc:hover{border-color:rgba(232,197,71,.4)!important}
+.b2t-gi{display:inline-flex;align-items:center;gap:8px}.b2t-gi svg{color:var(--g)}
+.b2t-docmsg{display:block;width:100%;padding:34px 10px;text-align:center;color:var(--mute);font-size:13.5px}
+.b2t-rchead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.b2t-rcno{font-size:12px;color:var(--mute)}
+.b2t-rctot{display:flex;align-items:baseline;justify-content:space-between;margin-top:14px}
+.b2t-rctot span{font-size:13px;color:var(--mute);font-weight:600}
+.b2t-rctot b{font-size:34px;font-weight:800;letter-spacing:-.5px}
+.b2t-rcl{padding-top:4px;padding-bottom:4px}
+.b2t-rcrow{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.b2t-rcrow:last-child{border-bottom:0}
+.b2t-rcrow b{display:block;font-size:14px;font-weight:600}
+.b2t-rcrow span{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.b2t-rcrow em{font-style:normal;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.b2t-rcrow em.b2t-neg{color:var(--ok)}
+.b2t-rcsum b,.b2t-rcsum em{font-size:16px;font-weight:800}
+.b2t-rcpay{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.b2t-rcpay b{font-size:14.5px;font-weight:600}
+.b2t-rcpay span{font-size:12.5px;color:var(--mute);text-align:right}
+.b2t-wb{margin-top:14px;background:#fff;color:#111;border-radius:16px;padding:6px 16px 8px}
+.b2t-wbhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 0 10px;border-bottom:2px solid #111}
+.b2t-wbhead b{font-size:20px;font-weight:800}
+.b2t-wbhead span{font-size:12px;color:#444;font-variant-numeric:tabular-nums}
+.b2t-wbrow{padding:9px 0;border-bottom:1px solid #e3e3e8}
+.b2t-wbrow:last-child{border-bottom:0}
+.b2t-wbrow span{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;color:#6b6b75;text-transform:uppercase}
+.b2t-wbrow b{display:block;font-size:15px;font-weight:600;margin-top:1px;color:#111}
 /* la hoja del teléfono en el viaje: cerrada o abierta, sin deslizar por dentro */
 @media (max-width:768px){
   .b2-panel.b2t-sheet{transition:max-height .36s cubic-bezier(.2,.8,.2,1)}

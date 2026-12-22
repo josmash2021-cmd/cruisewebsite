@@ -209,6 +209,8 @@ function initMap(){
   map.on('moveend',function(){clearTimeout(_lsT);_lsT=setTimeout(_labelSides,80);});
   /* el usuario movió el mapa: ya no se re-encuadra solo */
   ['dragstart','wheel','touchstart'].forEach(function(ev){map.on(ev,function(e){if(e&&e.originalEvent)userMoved=true;});});
+  /* movieron el mapa de verdad: sale el botón de recentrar (dueño 2026-12-22) */
+  ['dragstart','wheel','zoomstart','rotatestart','pitchstart'].forEach(function(ev){map.on(ev,function(e){if(e&&e.originalEvent)_rcShow(true);});});
   /* solo un cambio real de tamaño redimensiona el lienzo */
   if(window.ResizeObserver){
     var lw=0,lh=0;
@@ -391,7 +393,7 @@ function _ease(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;}
 function fit(coords,o){
   o=o||{};
   if(!coords||!coords.length)return Promise.resolve();
-  lastFit={coords:coords,o:o};userMoved=false;
+  lastFit={coords:coords,o:o};userMoved=false;_rcShow(false);
   return mapReady.then(function(){
     if(!lastFit||lastFit.coords!==coords)return;
     var pad=_pad(o.padding,true),dur=reduceMotion?0:(o.duration!=null?o.duration:750);
@@ -408,6 +410,26 @@ function fit(coords,o){
     if(!dur)_labelSides();
   });
 }
+/* ── botón de recentrar: solo existe mientras el mapa está movido ─────────
+   Aparece suave cuando el pasajero mueve el mapa y se va igual al volver a
+   encuadrar. En el teléfono va justo encima de la hoja. La página del viaje
+   (trip.js) pone B2.onRecenter para recentrar a su manera. */
+var _rc=null,_rcOn=false;
+function _rcPlace(){
+  if(!_rc)return;
+  if(!isMobile()){_rc.style.bottom='';return;}
+  try{var r=mapEl.getBoundingClientRect(),pb=panel.getBoundingClientRect();_rc.style.bottom=Math.max(14,Math.round(r.bottom-pb.top+14))+'px';}catch(_){}
+}
+function _rcShow(on){
+  if(!_rc)_rc=document.getElementById('b2-recenter');
+  if(!_rc)return;
+  on=!!on&&!(panel&&panel.classList.contains('is-full'));
+  if(on)_rcPlace();
+  if(on===_rcOn)return;_rcOn=on;
+  _rc.classList.toggle('is-on',on);
+  _rc.tabIndex=on?0:-1;
+}
+function recentered(){userMoved=false;_rcShow(false);}
 function refit(dur){
   if(!lastFit)return;
   var o={};for(var k in lastFit.o)o[k]=lastFit.o[k];
@@ -484,6 +506,7 @@ if(window.ResizeObserver&&panel){
     var h=ents[0].contentRect.height;
     var bb=ents[0].borderBoxSize;bb=bb&&(bb[0]||bb);
     _panelH=bb&&bb.blockSize?bb.blockSize:panel.offsetHeight;
+    if(_rcOn)_rcPlace();
     if(Math.abs(h-_ph)<8){_ph=h;return;}
     _ph=h;
     /* la ruta se ve completa SIEMPRE (dueño 2026-12-22): también si movieron el mapa */
@@ -507,7 +530,11 @@ function _wireMapUi(){
   var zi=document.getElementById('b2-zin'),zo=document.getElementById('b2-zout'),rc=document.getElementById('b2-recenter');
   if(zi)zi.addEventListener('click',function(){mapReady.then(function(m){m.zoomIn({duration:250});});});
   if(zo)zo.addEventListener('click',function(){mapReady.then(function(m){m.zoomOut({duration:250});});});
-  if(rc)rc.addEventListener('click',function(){refit(600);});
+  if(rc){rc.tabIndex=-1;rc.addEventListener('click',function(){
+    var own=false;try{own=typeof B2.onRecenter==='function'&&B2.onRecenter()===true;}catch(_){own=false;}
+    if(own){recentered();return;}
+    if(lastFit)refit(600);else recentered();
+  });}
 }
 
 /* ── viaje en vivo: trip.js ─────────────────────────────────────────── */
@@ -521,7 +548,7 @@ function startTrip(booking){
 var B2=window.B2={
   lang:LANG,cfg:CFG,
   t:t,addStrings:addStrings,api:api,railway:railway,user:user,token:token,
-  mapReady:mapReady,map:null,isMobile:isMobile,
+  mapReady:mapReady,map:null,isMobile:isMobile,recentered:recentered,onRecenter:null,
   setPanel:setPanel,_setView:_mount,drawRoute:drawRoute,clearRoute:clearRoute,setPins:setPins,fit:fit,
   toast:toast,goHome:function(){if(typeof B2._home==='function')B2._home();},
   fmtTime:fmtTime,
