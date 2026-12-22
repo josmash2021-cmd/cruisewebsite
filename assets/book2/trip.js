@@ -671,7 +671,56 @@ function mount(h,f,back,cls){
   S.back=back||null;
   try{host=B2.setPanel(node,{full:false,back:null});}catch(e){warn('setPanel',e);}
   S.host=host&&host.nodeType===1?host:node;
+  sheetWire();sheetApply();
   updLive();updUnread();
+}
+/* ══════════════ la hoja del teléfono: tres alturas (dueño 2026-12-22) ══════════════
+   Abajo (se ve casi todo el mapa), media (la de siempre al abrir: la ruta
+   completa cabe arriba) y arriba (todo el contenido). Se cambia deslizando
+   la parte de arriba de la hoja o tocando la barrita. Cada cambio vuelve a
+   encuadrar la ruta en la franja de mapa que queda. Las páginas de adentro
+   (mensajes, propina, cambiar destino) van siempre arriba. */
+var SHEET_CLS=['b2t-s-peek','b2t-s-half',''];
+function sheetWant(){if(!S)return 2;if(S.sub||S.phase==='done'||S.phase==='cxl')return 2;return S.sheet==null?1:S.sheet;}
+function sheetApply(){
+  if(!S||!S.host||!S.host.classList)return;var h=S.host;
+  if(!isMob()){h.classList.remove('b2t-sheet','b2t-s-peek','b2t-s-half');return;}
+  var i=sheetWant();
+  h.classList.add('b2t-sheet');
+  for(var k=0;k<2;k++)h.classList.toggle(SHEET_CLS[k],k===i);
+  clearTimeout(S.sheetT);
+  S.sheetT=setTimeout(function(){if(!S||S.ended)return;if(LIVE[S.phase])wake();else if(!S.sub)fitStatic();},360);
+}
+function sheetStep(d){
+  if(!S||!isMob()||S.sub||S.phase==='done'||S.phase==='cxl')return;
+  var cur=S.sheet==null?1:S.sheet,nx=Math.max(0,Math.min(2,cur+d));
+  if(nx===cur)return;S.sheet=nx;sheetApply();
+}
+function sheetOff(h){try{if(h&&h.classList)h.classList.remove('b2t-sheet','b2t-s-peek','b2t-s-half');}catch(_){}}
+function sheetWire(){
+  var h=S&&S.host;if(!h||h.__b2tSheet||!h.addEventListener)return;h.__b2tSheet=true;
+  var y0=null,sc0=0;
+  function top(e){var t=e.touches&&e.touches[0];if(!t)return null;return t.clientY-h.getBoundingClientRect().top;}
+  h.addEventListener('touchstart',function(e){
+    y0=null;if(!S||S.host!==h||!isMob())return;
+    var off=top(e);if(off==null)return;
+    var sc=h.querySelector('.b2t-scroll');sc0=sc?sc.scrollTop:0;
+    /* la parte de arriba de la hoja mueve la hoja; más abajo solo si el contenido está en su tope */
+    if(off<=72||sc0<=0)y0=e.touches[0].clientY;
+  },{passive:true});
+  h.addEventListener('touchend',function(e){
+    if(y0==null||!S||S.host!==h)return;
+    var t=e.changedTouches&&e.changedTouches[0];if(!t){y0=null;return;}
+    var dy=t.clientY-y0;y0=null;
+    var sc=h.querySelector('.b2t-scroll');
+    if(sc&&Math.abs(sc.scrollTop-sc0)>4)return;   /* fue un desplazamiento del contenido */
+    if(dy<=-28)sheetStep(1);else if(dy>=28)sheetStep(-1);
+  },{passive:true});
+  /* tocar la barrita (el borde de arriba de la hoja) alterna media/arriba; desde abajo sube */
+  h.addEventListener('click',function(e){
+    if(e.target!==h||!S||S.host!==h||!isMob())return;
+    var cur=S.sheet==null?1:S.sheet;sheetStep(cur===2?-1:1);
+  });
 }
 function q(k){return S&&S.root?S.root.querySelector('[data-k="'+k+'"]'):null;}
 function setText(k,v){var e=q(k);if(e&&e.textContent!==v)e.textContent=v;}
@@ -1058,7 +1107,7 @@ function onVis(){
 
 /* ══════════════ acciones ══════════════ */
 function toast(m){try{if(window.B2&&B2.toast)B2.toast(m);else if(window.__vrToast)window.__vrToast(m);}catch(_){}}
-function goHome(){try{if(window.B2&&B2.goHome)B2.goHome();}catch(e){warn('goHome',e);}}
+function goHome(){try{sheetOff(S&&S.host);sheetOff(document.getElementById('b2-panel'));}catch(_){}try{if(window.B2&&B2.goHome)B2.goHome();}catch(e){warn('goHome',e);}}
 function onClick(e){
   var a=e.target.closest?e.target.closest('[data-a]'):null;if(!a||!S)return;
   var act=a.getAttribute('data-a');
@@ -1436,7 +1485,7 @@ function detachMap(){
   try{B2.setPins({pickup:null,dropoff:null});}catch(_){}
 }
 /* pausa: deja la reserva guardada (el pasajero volvió al inicio) */
-function pause(){if(!S)return;end();detachMap();document.removeEventListener('visibilitychange',onVis);S=null;}
+function pause(){if(!S)return;end();detachMap();document.removeEventListener('visibilitychange',onVis);clearTimeout(S.sheetT);sheetOff(S.host);S=null;}
 function teardown(){pause();}
 function start(booking,opts){
   addStrings();

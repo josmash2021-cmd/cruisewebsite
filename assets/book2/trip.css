@@ -182,3 +182,14 @@
 .b2t--m .b2t-code i{width:48px;height:54px;font-size:24px}
 @media (max-width:420px){.b2t-big{font-size:30px}.b2t-big.b2t-xl{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.b2t-in>*,.b2t-dot,.b2t-searching b{animation:none!important}.b2t-searching b{color:#fff;background:none}}
+
+/* la hoja del teléfono en el viaje: tres alturas (abajo / media / arriba) */
+@media (max-width:768px){
+  .b2-panel.b2t-sheet{transition:max-height .36s cubic-bezier(.2,.8,.2,1)}
+  .b2-panel.b2t-sheet.b2t-s-half{max-height:54%}
+  .b2-panel.b2t-sheet.b2t-s-peek{max-height:176px}
+  .b2-panel.b2t-sheet.b2t-s-peek .b2t-foot{display:none}
+  .b2-panel.b2t-sheet.b2t-s-peek .b2t-scroll{overflow:hidden}
+  .b2-panel.b2t-sheet:before{width:44px}
+}
+@media (prefers-reduced-motion:reduce){.b2-panel.b2t-sheet{transition:none}}
