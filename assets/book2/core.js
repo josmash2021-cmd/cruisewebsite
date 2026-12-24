@@ -557,7 +557,7 @@ var B2=window.B2={
   toast:toast,goHome:function(){if(typeof B2._home==='function')B2._home();},
   fmtTime:fmtTime,
   /* extras (no son parte del contrato, pero trip.js puede usarlos) */
-  esc:esc,zoneFor:zoneFor,wallToUtc:wallToUtc,parts:_parts,setYou:setYou,refit:refit,fitIsFor:function(c){return !!lastFit&&lastFit.coords===c&&!userMoved;},
+  esc:esc,zoneFor:zoneFor,wallToUtc:wallToUtc,parts:_parts,setYou:setYou,refit:refit,clearFit:function(){lastFit=null;},fitIsFor:function(c){return !!lastFit&&lastFit.coords===c&&!userMoved;},
   setFitPadding:setFitPadding,goBack:goBack,startTrip:startTrip,mapUi:mapUi,panel:panel,
   reduceMotion:reduceMotion,_home:null
 };

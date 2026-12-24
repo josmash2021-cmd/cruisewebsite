@@ -598,10 +598,12 @@ function renderPickMap(which){
   var isP=which==='pickup',cur=null,seq=0;
   var h='<div class="b2-scroll">'+head(isP?t('pickupOnMap'):t('dropoffOnMap'),true)+
     '<div class="b2-sub">'+esc(t('pickOnMapSub'))+'</div>'+
-    '<div class="b2-card b2-pickaddr"><span class="b2-ring'+(isP?'':' w')+'">'+(isP?'<i></i>':'')+'</span><span class="b2-pl"><b>'+esc(t('moveMap'))+'</b><span></span></span></div>'+
+    '<div class="b2-card b2-pickaddr"><span class="b2-ring'+(isP?'':' w')+'">'+(isP?'<i></i>':'')+'</span><span class="b2-pl"><b>'+esc(t('moveMap'))+'</b><span>&nbsp;</span></span></div>'+
     '</div><div class="b2-foot"><button type="button" class="b2-btn" data-a="ok" disabled>'+esc(isP?t('confirmPickup'):t('confirmDropoff'))+'</button></div>';
   var v=B2._setView(h,{back:function(){done();renderSearch(which);}});
-  var pin=$('#b2-centerpin');B2.setPins({});B2.setYou(null);B2.clearRoute('trip');setEta(false);
+  /* sin encuadre guardado: si no, cada cambio de alto de la hoja devolvía el
+     mapa a la ruta anterior y el pin se movía solo */
+  var pin=$('#b2-centerpin');B2.setPins({});B2.setYou(null);B2.clearRoute('trip');setEta(false);B2.clearFit();
   var btn=$('[data-a="ok"]',v),lb=$('.b2-pickaddr b',v),ls=$('.b2-pickaddr .b2-pl span',v);
   function at(){ /* punto del lienzo bajo la punta del pin */
     var m=B2.map,el=m.getContainer(),W=el.clientWidth,H=el.clientHeight;
@@ -615,11 +617,11 @@ function renderPickMap(which){
   function onEnd(){
     if(pin)pin.classList.remove('is-up');
     var p=at(),c=B2.map.unproject([p.x,p.y]),my=++seq;
-    lb.textContent=t('locating');ls.textContent='';
+    lb.textContent=t('locating');ls.textContent='\u00a0';
     reverseGeocode(c.lat,c.lng).then(function(r){
       if(my!==seq)return;
       cur={lat:c.lat,lng:c.lng,address:r?r.address:(c.lat.toFixed(5)+', '+c.lng.toFixed(5)),name:r?r.street:'',sub:r?r.area:'',state:r?r.state:null,kind:'address'};
-      lb.textContent=cur.name||cur.address;ls.textContent=cur.sub||'';btn.disabled=false;
+      lb.textContent=cur.name||cur.address;ls.textContent=cur.sub||'\u00a0';btn.disabled=false;
     });
   }
   function done(){
@@ -1267,9 +1269,13 @@ function preloadStripe(){
   var go=function(){loadStripe().catch(function(){});};
   if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,800);
 }
-/* modo prueba: el MISMO candado que book.html (_vrTestAllowed, ~L9076) */
+/* modo prueba: toda cuenta que el SERVIDOR marca de prueba (test_mode, los
+   pasajeros de TEST_MODE_RIDER_IDS: la de Apple, la del dueño y las que se
+   agreguen), además de los dos correos de siempre. Antes solo esos dos
+   correos: las demás cuentas de prueba no veían cómo pagar sin tarjeta. El
+   servidor decide de todos modos: sin esa marca exige la retención. */
 function isTestAllowed(){
-  try{var u=JSON.parse(lsGet('vr_au')||'null')||{},em=String(u.email||'').trim().toLowerCase();return em==='josmash31@gmail.com'||em==='applereview@cruiseinride.com';}catch(_){return false;}
+  try{var u=JSON.parse(lsGet('vr_au')||'null')||{},em=String(u.email||'').trim().toLowerCase();return u.test_mode===true||em==='josmash31@gmail.com'||em==='applereview@cruiseinride.com';}catch(_){return false;}
 }
 function choosePay(p){
   S.pay=p;
