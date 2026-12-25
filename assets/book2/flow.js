@@ -99,7 +99,35 @@ function shownTiers(){return TIERS.filter(function(x){return !x.quoted||!!qFor(x
 function tierImg(k){return CFG.stat+'/tiers/'+(TIER[k]?TIER[k].img:'standard')+'.png';}
 
 /* ── el pin del destino: avión si es aeropuerto, barco si es puerto ── */
-function iconFor(p){return !p?null:(p.airport?'plane':(p.kind==='port'?'ship':null));}
+/* todo puerto lleva el ícono de puerto (dueño 2026-12-24), venga del botón
+   Puerto, del buscador o de tocarlo en el mapa */
+var PORT_RX=/port everglades|portmiami|port of miami|port miami|port canaveral|cruise (port|terminal)|terminal de cruceros|puerto de cruceros/i;
+function looksPort(p){return !!p&&(p.kind==='port'||PORT_RX.test(String(p.name||'')+' '+String(p.address||'')));}
+function iconFor(p){return !p?null:(p.airport?'plane':(looksPort(p)?'ship':null));}
+/* las dos líneas del letrero, como en la app (mapLabelLines): un lugar con
+   nombre lleva debajo su calle; una dirección lleva debajo su ciudad */
+function labelLines(p){
+  if(!p)return {title:'',sub:''};
+  var title=shortName(p),tr=function(x){return x.trim();};
+  var parts=String(p.address||'').split(',').map(tr).filter(Boolean);
+  var place=function(arr){
+    var keep=[];
+    for(var i=0;i<arr.length&&keep.length<2;i++){
+      if(/^(USA|United States|Estados Unidos)$/i.test(arr[i]))break;
+      keep.push(arr[i].replace(/\s+\d{5}(-\d{4})?$/,''));
+    }
+    return keep.join(', ');
+  };
+  if(p.current)return {title:title,sub:String(p.sub||'')};
+  if(p.airport){var a=S.airport;return {title:title,sub:(a&&a.airline)||''};}
+  if(p.kind==='poi'||looksPort(p)){
+    var src=String(p.sub||'').split(',').map(tr).filter(Boolean).concat(parts);
+    var street=src.filter(function(x){return /^\d/.test(x);})[0]||src.filter(function(x){return x!==title;})[0]||'';
+    return {title:title,sub:street===title?'':street};
+  }
+  var rest=parts.length>1&&parts[0]===title?parts.slice(1):(String(p.sub||'').split(',').map(tr).filter(Boolean));
+  return {title:title,sub:place(rest)};
+}
 function shortName(p){
   if(!p)return '';
   if(p.current)return t('currentLocation');
@@ -321,8 +349,8 @@ function showRoute(opts){
   /* los pines van en las dos puntas de la ruta: donde empieza y donde termina la línea */
   var rc=S.route.coords,pA=rc&&rc.length?rc[0]:ll(pk),pB=rc&&rc.length?rc[rc.length-1]:ll(dr);
   B2.setPins({pickup:pA,dropoff:pB,labelDelay:cine?1650:300,
-    pickupLabel:opts.labels===false?null:shortName(pk),pickupKicker:t('pinPickup'),pickupIcon:iconFor(pk),
-    dropoffLabel:opts.labels===false?null:shortName(dr),dropoffKicker:t('pinDropoff'),dropoffIcon:iconFor(dr)});
+    pickupLabel:opts.labels===false?null:shortName(pk),pickupSub:labelLines(pk).sub,pickupKicker:t('pinPickup'),pickupIcon:iconFor(pk),
+    dropoffLabel:opts.labels===false?null:shortName(dr),dropoffSub:labelLines(dr).sub,dropoffKicker:t('pinDropoff'),dropoffIcon:iconFor(dr)});
   if(opts.fit!==false)B2.fit(S.route.coords,cine?{duration:2200,pitch:32}:{duration:opts.duration});
   setEta(true);
 }
@@ -330,7 +358,7 @@ function showHere(){
   B2.clearRoute('trip');setEta(false);
   var p=S.pickup;
   if(p&&p.current){B2.setPins({});B2.setYou(ll(p));B2.fit([ll(p)],{zoom:15.2});}
-  else if(p){B2.setYou(null);B2.setPins({pickup:ll(p),pickupLabel:shortName(p),pickupIcon:iconFor(p)});B2.fit([ll(p)],{zoom:15});}
+  else if(p){B2.setYou(null);B2.setPins({pickup:ll(p),pickupLabel:shortName(p),pickupSub:labelLines(p).sub,pickupIcon:iconFor(p)});B2.fit([ll(p)],{zoom:15});}
   else{B2.setYou(null);B2.setPins({});}
 }
 

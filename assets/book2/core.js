@@ -556,13 +556,21 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 var PINS={pickup:null,dropoff:null,you:null};
 function _pinMarker(slot,kind){
   var el=document.createElement('div');el.className='b2-pin b2-pin--'+kind;
-  el.innerHTML='<div class="b2-pin__lbl" hidden><small></small><b></b></div><div class="b2-pin__body"></div>';
+  /* el letrero de la app (AnimatedMapLabel): cuadrito dorado con ícono,
+     rótulo dorado chico, nombre y, debajo, la calle o la ciudad */
+  el.innerHTML='<div class="b2-pin__lbl" hidden><span class="b2-pin__ic"></span><span class="b2-pin__tx"><small></small><b></b><i></i></span></div><div class="b2-pin__body"></div>';
   /* el centro de la imagen (entre los dos chevrones) es el punto exacto */
   var m=new mapboxgl.Marker({element:el,anchor:'center'});
   PINS[slot]={m:m,el:el,icon:null,on:false};
   return PINS[slot];
 }
-function _setPin(slot,kind,ll,label,kicker,icon,delay){
+var _LBL_IC={
+  pin:'M12 2.2a6.8 6.8 0 0 0-6.8 6.8c0 4.9 6.8 12.8 6.8 12.8s6.800-7.900 6.800-12.800A6.800 6.800 0 0 0 12 2.200zm0 9.300a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z',
+  flag:'M6 3h1.800v1.200h4.700l.900 1.800H19v9h-5.700l-.900-1.800H7.800V21H6z',
+  plane:'M21 15.800v-1.900l-7.700-4.700V4a1.400 1.400 0 0 0-2.800 0v5.200L2.800 13.900v1.900l7.700-2.300v4.900l-2 1.500V21.400l3.400-1 3.400 1v-1.500l-2-1.500v-4.900z',
+  ship:'M12 2.500a2.700 2.700 0 0 0-1 5.200V9.200H7.800v1.900H11v7.900c-2.600-.4-4.600-2.300-5.100-4.800l1.800.5-2.900-4.200-2.300 4.600 1.500-.4c.700 4 4.100 6.900 8 6.900s7.300-2.900 8-6.900l1.500.4-2.300-4.600-2.900 4.200 1.800-.5c-.5 2.500-2.500 4.400-5.100 4.800v-7.900h3.200V9.200H13V7.700a2.700 2.700 0 0 0-1-5.200zm0 1.800a.9.9 0 1 1 0 1.800.9.9 0 0 1 0-1.800z'
+};
+function _setPin(slot,kind,ll,label,kicker,icon,delay,sub){
   var p=PINS[slot];
   if(!ll){if(p&&p.on){p.m.remove();p.on=false;}return;}
   if(!p)p=_pinMarker(slot,kind);
@@ -572,6 +580,13 @@ function _setPin(slot,kind,ll,label,kicker,icon,delay){
   if(label){
     lbl.querySelector('small').textContent=kicker||'';
     lbl.querySelector('b').textContent=label;
+    var li=lbl.querySelector('i');li.textContent=sub||'';li.hidden=!sub;
+    /* avión = aeropuerto, ancla = puerto; si no, pin en la recogida y bandera en el destino */
+    var gl=(ic==='plane'||ic==='ship')?ic:(kind==='b'?'flag':'pin');
+    if(lbl.getAttribute('data-ic')!==gl){
+      lbl.setAttribute('data-ic',gl);
+      lbl.querySelector('.b2-pin__ic').innerHTML='<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="'+_LBL_IC[gl]+'"/></svg>';
+    }
     lbl.hidden=false;
   }else lbl.hidden=true;
   /* un pin nuevo (o que cambió de lugar) cae y se clava; nunca aparece de golpe */
@@ -606,10 +621,10 @@ function _ll(x){
 function setPins(o){
   o=o||{};
   return mapReady.then(function(){
-    _setPin('pickup','a',_ll(o.pickup),o.pickupLabel,o.pickupKicker||t('pinPickup'),o.pickupIcon,o.labelDelay);
+    _setPin('pickup','a',_ll(o.pickup),o.pickupLabel,o.pickupKicker||t('pinPickup'),o.pickupIcon,o.labelDelay,o.pickupSub);
     /* sin ícono pedido: un rótulo "MIA · …" (código de aeropuerto) lleva el avión */
     var di=o.dropoffIcon||(/^[A-Z]{3}(\s·|\s—|$)/.test(String(o.dropoffLabel||''))?'plane':null);
-    _setPin('dropoff','b',_ll(o.dropoff),o.dropoffLabel,o.dropoffKicker||t('pinDropoff'),di,o.labelDelay);
+    _setPin('dropoff','b',_ll(o.dropoff),o.dropoffLabel,o.dropoffKicker||t('pinDropoff'),di,o.labelDelay,o.dropoffSub);
     _labelSides();
   });
 }
