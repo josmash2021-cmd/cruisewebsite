@@ -46,6 +46,10 @@ es:{
  cancelRes:'Cancelar reserva',cancelRide:'Cancelar viaje',policy:'Ver política',
  cancelAskRes:'¿Cancelar esta reserva? Se libera la retención de tu tarjeta.',
  cancelAskRide:'¿Cancelar este viaje? Se libera la retención de tu tarjeta.',
+ cancelAskFee:'¿Cancelar? Cancelar ahora cuesta {f}. Lo demás de la retención de tu tarjeta se libera.',
+ cancelAskDist:'¿Cancelar este viaje? Cuesta {f}: tu conductor ya manejó {mi} mi hacia ti. Lo demás de la retención de tu tarjeta se libera.',
+ cancelAskVip:'¿Cancelar este viaje? Cuesta {f}: tu conductor ya te espera, y en VIP se cobra el 60 % del viaje.',
+ cancelMayCost:'Cancelar ahora puede tener un cargo',
  keep:'No, mantener',yesCancel:'Sí, cancelar',
  resCancelled:'Reserva cancelada. Retención liberada.',rideCancelled:'Viaje cancelado. Retención liberada.',
  cancelFail:'No se pudo cancelar. Intenta de nuevo.',cancelStarted:'Tu viaje ya empezó: ya no se puede cancelar.',
@@ -102,6 +106,10 @@ en:{
  cancelRes:'Cancel reservation',cancelRide:'Cancel ride',policy:'View policy',
  cancelAskRes:'Cancel this reservation? The hold on your card will be released.',
  cancelAskRide:'Cancel this ride? The hold on your card will be released.',
+ cancelAskFee:'Cancel? Cancelling now costs {f}. The rest of the hold on your card is released.',
+ cancelAskDist:'Cancel this ride? It costs {f}: your driver has already driven {mi} mi toward you. The rest of the hold on your card is released.',
+ cancelAskVip:'Cancel this ride? It costs {f}: your driver is already waiting, and on VIP 60% of the trip is charged.',
+ cancelMayCost:'Cancelling now may have a charge',
  keep:'No, keep it',yesCancel:'Yes, cancel',
  resCancelled:'Reservation cancelled. Hold released.',rideCancelled:'Ride cancelled. Hold released.',
  cancelFail:'Could not cancel. Please try again.',cancelStarted:'Your ride has already started and can no longer be cancelled.',
@@ -764,7 +772,9 @@ function updLive(){
     var at=toDate(b.scheduled_at);
     if(at){
       setText('left',T('left',{t:spanLeft(at.getTime()-now)}));
-      setText('cxTxt',T('freeCancel',{t:clock(at)}));
+      /* Free until the pickup with no driver; with one, until an hour before it. */
+      var freeTill=p==='assigned'?new Date(at.getTime()-3600000):at;
+      setText('cxTxt',freeTill.getTime()>now?T('freeCancel',{t:clock(freeTill)}):T('cancelMayCost'));
       var bar=q('cxBar');if(bar){var made=Number(b.ts)||now,tot=Math.max(1,at.getTime()-made),f=Math.max(0,Math.min(1,(at.getTime()-now)/tot));bar.style.width=(f*100).toFixed(2)+'%';}
     }
   }
@@ -1212,15 +1222,37 @@ function confirmBox(text,yes,no,danger){
     document.body.appendChild(w);requestAnimationFrame(function(){w.classList.add('b2t-show');});
   });
 }
+/* What cancelling costs right now (owner 2026-12-25): the server prices the
+   road the driver already drove (60 % of the trip on a VIP whose driver
+   waits) and signs the amount; the same token goes back with the cancel, so
+   what this box says is what is charged. Only for the account the trip
+   belongs to (its session goes in the body): a guest, or no quote, keeps
+   the older cancel that charges nothing. */
+function cancelAskText(qt,res){
+  var fee=qt?Number(qt.fee)||0:0;
+  if(!qt||fee<=0)return T(res?'cancelAskRes':'cancelAskRide');
+  var f=money(fee*100);
+  if(qt.rule==='vip_at_pickup')return T('cancelAskVip',{f:f});
+  if(qt.rule==='distance'&&Number(qt.miles)>=0.1)return T('cancelAskDist',{f:f,mi:Number(qt.miles).toFixed(1)});
+  return T('cancelAskFee',{f:f});
+}
 function doCancel(){
   var res=S.phase==='res'||S.phase==='assigned';
-  confirmBox(T(res?'cancelAskRes':'cancelAskRide'),T('yesCancel'),T('keep'),true).then(function(ok){
+  var id0=S.id,g0=S.gen;
+  var quote=String(id0).indexOf('TEMP-')===0?Promise.resolve(null)
+    :(userToken()?api('/bookings/web/'+encodeURIComponent(String(id0))+'/cancel-quote',{method:'POST',body:{user_token:userToken()}}).catch(function(){return null;}):Promise.resolve(null));
+  quote.then(function(qt){
+    if(!S||S.gen!==g0)return null;
+    if(!qt||typeof qt.token!=='string')qt=null;
+    return confirmBox(cancelAskText(qt,res),T('yesCancel'),T('keep'),true).then(function(ok){return {ok:ok,qt:qt};});
+  }).then(function(r){
+    var ok=r&&r.ok,qt=r&&r.qt;
     if(!ok||!S)return;
     var id=S.id,g=S.gen;S.userCancel=true;
     var btn=S.root&&S.root.querySelector('[data-a="cancel"]');if(btn)btn.disabled=true;
     var finish=function(){tombstone(id);forget();teardown();toast(T(res?'resCancelled':'rideCancelled'));goHome();};
     if(String(id).indexOf('TEMP-')===0){finish();return;}
-    api('/bookings/web/'+encodeURIComponent(String(id))+'/cancel',{method:'POST',body:{}}).then(function(){if(S&&S.gen===g)finish();})
+    api('/bookings/web/'+encodeURIComponent(String(id))+'/cancel',{method:'POST',body:qt?{quote_token:qt.token,user_token:userToken()}:{}}).then(function(){if(S&&S.gen===g)finish();})
       .catch(function(e){
         if(!S||S.gen!==g)return;
         S.userCancel=false;if(btn)btn.disabled=false;
