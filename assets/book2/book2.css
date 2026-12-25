@@ -393,3 +393,14 @@ input.b2-cf-in,select.b2-cf-in{padding:0 12px}
   .b2-view.is-entering,.b2-view.is-leaving,.b2-toast,.b2-pin.is-drop .b2-pin__img,.b2-pin.is-drop .b2-pin__lbl{animation:none}
   .b2-dotb:after,.b2-sk{animation:none}
 }
+
+/* tarjetita de un comercio tocado en el mapa */
+.b2-poi-pop .mapboxgl-popup-content{background:#0B0B0F;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;box-shadow:0 14px 34px rgba(0,0,0,.6);font-family:Inter,system-ui,sans-serif}
+.b2-poi-pop.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip,.b2-poi-pop.mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip,.b2-poi-pop.mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip{border-top-color:#0B0B0F}
+.b2-poi-pop.mapboxgl-popup-anchor-top .mapboxgl-popup-tip,.b2-poi-pop.mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip,.b2-poi-pop.mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip{border-bottom-color:#0B0B0F}
+.b2-poi-pop.mapboxgl-popup-anchor-left .mapboxgl-popup-tip{border-right-color:#0B0B0F}
+.b2-poi-pop.mapboxgl-popup-anchor-right .mapboxgl-popup-tip{border-left-color:#0B0B0F}
+.b2-poi{display:flex;flex-direction:column;gap:10px;min-width:150px}
+.b2-poi b{font-size:15px;font-weight:700;line-height:1.25}
+.b2-poi__go{height:38px;border-radius:11px;background:linear-gradient(90deg,#F5D96B,#E3BC3A);color:#000;font:700 14px Inter,system-ui,sans-serif;border:0;cursor:pointer;padding:0 14px}
+.b2-poi__go:disabled{opacity:.7;cursor:default}

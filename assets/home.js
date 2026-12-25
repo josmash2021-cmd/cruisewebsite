@@ -221,8 +221,25 @@
       /* el panel pasa a ser visible: los lectores de pantalla también deben verlo */
       var hPhase2 = hero.querySelector('.h-phase2');
       if (hPhase2) hPhase2.setAttribute('aria-hidden', 'false');
-      initRideMap();
+      /* Crear el mapa bloquea la página unas décimas de segundo, varias veces
+         seguidas (medido: hasta 0,2 s cada una). Si cae mientras alguien hace
+         scroll se ve como un tirón de un segundo. Se espera a que el scroll
+         lleve medio segundo quieto; mientras, se ve el esqueleto del mapa. */
+      whenScrollIdle(initRideMap);
     };
+    function whenScrollIdle(fn) {
+      var timer = null, done = false, EV = ['scroll', 'wheel', 'touchmove'];
+      function fire() {
+        if (done) return;
+        done = true;
+        EV.forEach(function (n) { window.removeEventListener(n, bump, true); });
+        if (window.requestIdleCallback) requestIdleCallback(function () { fn(); }, { timeout: 1500 });
+        else fn();
+      }
+      function bump() { clearTimeout(timer); timer = setTimeout(fire, 500); }
+      EV.forEach(function (n) { window.addEventListener(n, bump, { passive: true, capture: true }); });
+      bump();
+    }
     var checkPhase = function () {
       if (!phase2Done && heroVideo.currentTime >= 15) goPhase2();
       if (heroVideo.currentTime >= 34.6) {
@@ -284,13 +301,17 @@
     var hasUser = (typeof userPos !== 'undefined' && userPos);
     var START = hasUser ? [userPos.lng, userPos.lat] : demoCity.coords;
     var isEs = (document.documentElement.lang || 'es').indexOf('es') === 0;
+    /* más cerca y con poca inclinación (dueño 2026-12-24). ?tilt=1 deja ver
+       la inclinación completa de antes, para comparar. */
+    var TILT = /[?&]tilt=1/.test(location.search);
+    var P = function (deg) { return TILT ? deg : deg * 0.5; };
     var map = new mapboxgl.Map({
       container: el,
       style: 'mapbox://styles/mapbox/dark-v11',
       center: START,
-      zoom: 10.6,
-      pitch: 45,
-      bearing: -10,
+      zoom: TILT ? 10.6 : 12.4,
+      pitch: P(45),
+      bearing: P(-10),
       maxPitch: 55,
       attributionControl: false,
       antialias: true,
@@ -312,7 +333,7 @@
       var sk = el.querySelector('.h-ride__mapSk');
       if (sk) { sk.classList.add('is-hidden'); setTimeout(function () { if (sk.parentNode) sk.parentNode.removeChild(sk); }, 700); }
       /* entrada cinematográfica igual que en reservas */
-      setTimeout(function () { map.easeTo({ pitch: 52, bearing: -12, duration: 1600, easing: function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; } }); }, 400);
+      setTimeout(function () { map.easeTo({ pitch: P(52), bearing: P(-12), duration: 1600, easing: function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; } }); }, 400);
       /* paleta Cruise: noche azul profunda + carreteras doradas */
       function _sp(lid, prop, val) { try { map.setPaintProperty(lid, prop, val); } catch (e) {} }
       _sp('background', 'background-color', '#0A1128');
@@ -335,6 +356,52 @@
       ['road-primary', 'road-secondary-tertiary', 'road-primary-link', 'road-secondary-tertiary-link', 'bridge-primary', 'bridge-secondary-tertiary', 'bridge-primary-link', 'tunnel-primary', 'tunnel-secondary-tertiary', 'tunnel-primary-link'].forEach(function (lid) { _sp(lid, 'line-color', GREY_ROAD); });
       ['road-primary-case', 'road-secondary-tertiary-case', 'bridge-primary-case', 'bridge-secondary-tertiary-case', 'tunnel-primary-case', 'tunnel-secondary-tertiary-case'].forEach(function (lid) { _sp(lid, 'line-color', GREY_CASE); });
       ['road-street', 'road-minor', 'road-minor-low', 'road-street-low', 'road-service-link', 'road-path', 'road-pedestrian', 'bridge-street', 'bridge-minor', 'tunnel-street', 'tunnel-minor'].forEach(function (lid) { _sp(lid, 'line-color', GREY_MINOR); });
+      /* ── mapa "de noche" con la lectura de Google (dueño 2026-12-24) ──
+         dark-v11 dibuja TODAS las calles en una sola capa (road-simple) y de un
+         solo gris: no se distinguía una autopista de una calle de barrio (los
+         ids de arriba son de un estilo anterior y casi ninguno existe). Aquí:
+         jerarquía por clase (autopista dorado apagado > avenida > calle), agua
+         más oscura que la tierra, parques en verde oscuro, letra Roboto y solo
+         los nombres de las vías principales hasta acercarse. */
+      (function () {
+        function pp(id, prop, val) { try { if (map.getLayer(id)) map.setPaintProperty(id, prop, val); } catch (e) {} }
+        function sl(id, prop, val) { try { if (map.getLayer(id)) map.setLayoutProperty(id, prop, val); } catch (e) {} }
+        var LAND = '#111a31';
+        var byClass = ['match', ['get', 'class'],
+          ['motorway', 'trunk'], '#9a8647',
+          ['motorway_link', 'trunk_link'], '#7d6f43',
+          'primary', '#5c6b93',
+          ['secondary', 'tertiary'], '#445278',
+          '#2c3858'];
+        ['road-simple', 'bridge-simple', 'tunnel-simple'].forEach(function (id) { pp(id, 'line-color', byClass); });
+        pp('bridge-case-simple', 'line-color', '#0a1124');
+        pp('land', 'background-color', LAND);
+        pp('water', 'fill-color', '#060c1a');
+        pp('waterway', 'line-color', '#060c1a');
+        pp('landuse', 'fill-color', ['match', ['get', 'class'], ['park', 'pitch', 'golf_course', 'cemetery', 'grass', 'wood', 'scrub'], '#112b2c', '#141f3b']);
+        pp('landcover', 'fill-color', '#112b2c');
+        pp('national-park', 'fill-color', '#112b2c');
+        pp('aeroway-polygon', 'fill-color', '#1c2a4d');
+        pp('aeroway-line', 'line-color', '#31416d');
+        pp('building', 'fill-color', '#17223f');
+        var FONT = ['Roboto Medium', 'Arial Unicode MS Regular'];
+        ['road-label-simple', 'settlement-major-label', 'settlement-minor-label', 'settlement-subdivision-label',
+         'poi-label', 'airport-label', 'natural-point-label', 'natural-line-label', 'water-point-label',
+         'water-line-label', 'waterway-label', 'state-label'].forEach(function (id) { sl(id, 'text-font', FONT); });
+        pp('road-label-simple', 'text-color', '#93a0bd');
+        pp('road-label-simple', 'text-halo-color', LAND);
+        pp('road-label-simple', 'text-halo-width', 1.2);
+        try {
+          if (map.getLayer('road-label-simple')) map.setFilter('road-label-simple', ['all', ['has', 'name'],
+            ['step', ['zoom'], ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary'], true, false], 14, true]]);
+        } catch (e) {}
+        ['settlement-major-label', 'settlement-minor-label'].forEach(function (id) {
+          pp(id, 'text-color', '#e3e8f4'); pp(id, 'text-halo-color', LAND); pp(id, 'text-halo-width', 1.4);
+        });
+        pp('settlement-subdivision-label', 'text-color', '#8591ad');
+        pp('poi-label', 'text-color', '#94a6cc');
+        pp('airport-label', 'text-color', '#c9d3ea');
+      })();
       /* pines dorados animados y ruta dibujándose: recogida → aeropuerto.
          Reutilizable: arranque (ciudad default), GPS en vivo y "Cambiar ciudad". */
       function removeDemoLayers() {
@@ -378,7 +445,7 @@
             })(st);
             /* encuadre final de la ruta completa */
             var b = new mapboxgl.LngLatBounds(); coords.forEach(function (c) { b.extend(c); });
-            setTimeout(function () { if (req !== rideDemoReq) return; map.fitBounds(b, { padding: { top: 70, bottom: 70, left: 70, right: 70 }, pitch: 45, bearing: -10, duration: 1400 }); }, 2100);
+            setTimeout(function () { if (req !== rideDemoReq) return; map.fitBounds(b, { padding: { top: 70, bottom: 70, left: 70, right: 70 }, pitch: rideTilt(45), bearing: rideTilt(-10), duration: 1400 }); }, 2100);
           }).catch(function () {});
       };
       /* demo de arranque: tu ubicación (o ciudad seleccionada) → su aeropuerto */
@@ -387,7 +454,12 @@
   }
 
   /* ---- modal "Cambiar ciudad": nuestra operación es Alabama y el sur de Florida ---- */
+  /* un poco de inclinación (dueño 2026-12-24: "colócale un poco"): la mitad
+     de la de antes, unos 25°. ?tilt=1 = la inclinación completa de antes. */
+  var RIDE_FULL_TILT = /[?&]tilt=1/.test(location.search);
+  function rideTilt(deg) { return RIDE_FULL_TILT ? deg : deg * 0.5; }
   var RIDE_CITY_ICONS = {
+    ship: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.4 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.9 5.3 2.8 7.8"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></svg>',
     plane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
     anchor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v8h4"/><path d="M18 9h2a2 2 0 0 1 2 2v11h-4"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'
@@ -547,7 +619,7 @@
       box.innerHTML = city.sugs.map(function (s) {
         var t = isEsCity ? s.es : s.en;
         return '<a class="h-ride__sug" href="' + bookHref + '"><span class="h-ride__sug-ic">'
-          + RIDE_CITY_ICONS[s.ic]
+          + RIDE_CITY_ICONS[/^(port|puerto)/i.test(t[0]) ? 'ship' : s.ic]
           + '</span><span class="h-ride__sug-tx"><b>' + t[0] + '</b><small>' + t[1] + '</small></span></a>';
       }).join('');
     }
@@ -609,7 +681,7 @@
       if (typeof rideDemoRoute === 'function') {
         rideDemoRoute(city.coords, city, false);
       } else if (rideMap) {
-        rideMap.flyTo({ center: city.coords, zoom: 10.6, pitch: 52, bearing: -12, duration: 2400 });
+        rideMap.flyTo({ center: city.coords, zoom: RIDE_FULL_TILT ? 10.6 : 12.4, pitch: rideTilt(52), bearing: rideTilt(-12), duration: 2400 });
       }
     }
 
@@ -624,7 +696,7 @@
     /* "Explorar ciudad": vuelo cinematográfico sobre la ciudad actual */
     if (cityExplore) cityExplore.addEventListener('click', function () {
       closeCityModal();
-      if (rideMap && curCity) rideMap.flyTo({ center: curCity.coords, zoom: 12.2, pitch: 55, bearing: 18, duration: 2600 });
+      if (rideMap && curCity) rideMap.flyTo({ center: curCity.coords, zoom: RIDE_FULL_TILT ? 12.2 : 13.4, pitch: rideTilt(55), bearing: rideTilt(18), duration: 2600 });
     });
 
     /* ---- autocompletado pickup/dropoff: al completar ambos, ir a reservar ---- */
@@ -711,7 +783,7 @@
       if (rideSel.pickup && rideSel.dropoff) {
         var b = new mapboxgl.LngLatBounds();
         b.extend(rideSel.pickup.coord); b.extend(rideSel.dropoff.coord);
-        rideMap.fitBounds(b, { padding: 90, duration: 1400, pitch: 50 });
+        rideMap.fitBounds(b, { padding: 90, duration: 1400, pitch: rideTilt(50) });
       } else {
         rideMap.flyTo({ center: coord, zoom: 12.4, duration: 1600 });
       }
@@ -754,13 +826,22 @@
         placeRidePin(key, coord);
         goToBooking();
       }
+      /* avión = aeropuerto, barco = puerto de cruceros, pin = lo demás */
+      function placeKind(f) {
+        var p = f.properties || {};
+        var ids = (p.poi_category_ids || []).concat(p.poi_category || []).join(' ').toLowerCase();
+        var nm = (p.name || '').toLowerCase();
+        if (/airport|aeropuerto/.test(ids) && !/hotel|inn|suites|studios|motel|parking|rental/.test(nm)) return 'plane';
+        if (f._port || /port everglades|portmiami|port of miami|port miami|port canaveral|cruise (port|terminal)|terminal de cruceros/.test(nm)) return 'ship';
+        return 'pin';
+      }
       function renderList(features) {
         items = features;
         activeIdx = -1;
         list.innerHTML = features.map(function (f, i) {
           var p = f.properties || {};
           return '<li><button type="button" data-i="' + i + '">' +
-            '<span class="h-ride__suggPin">' + RIDE_CITY_ICONS.pin + '</span>' +
+            '<span class="h-ride__suggPin">' + RIDE_CITY_ICONS[placeKind(f)] + '</span>' +
             '<span class="h-ride__suggTxt"><span class="h-ride__suggMain">' + escHtml(p.name || '') + '</span>' +
             '<span class="h-ride__suggSub">' + escHtml(p.full_address || p.place_formatted || '') + '</span></span>' +
             '</button></li>';
@@ -773,14 +854,52 @@
         clearTimeout(debT);
         if (q.length < 3) { closeList(); return; }
         debT = setTimeout(function () {
-          var url = 'https://api.mapbox.com/search/geocode/v6/forward?q=' + encodeURIComponent(q) +
+          /* Search Box (lugares con nombre: aeropuertos, hoteles, tiendas) y
+             no solo calles: el geocoder anterior no conoce negocios y
+             "airport" devolvía calles llamadas Airport en otros estados.
+             Lo más cercano a la persona primero. */
+          var near = userPos ? [userPos.lng, userPos.lat] : curCity.coords;
+          var url = 'https://api.mapbox.com/search/searchbox/v1/forward?q=' + encodeURIComponent(q) +
             '&country=us' +
-            '&proximity=' + (userPos ? (userPos.lng + ',' + userPos.lat) : curCity.coords.join(',')) +
+            '&proximity=' + near.join(',') +
             '&language=' + (isEsCity ? 'es' : 'en') +
-            '&limit=5&types=address%2Cplace%2Clocality%2Cneighborhood' +
+            '&limit=8&types=poi%2Caddress%2Cstreet%2Cplace%2Clocality%2Cneighborhood' +
             '&access_token=' + mapboxgl.accessToken;
           fetch(url).then(function (r) { return r.json(); }).then(function (data) {
             var feats = (data && data.features) || [];
+            var far = function (f) {
+              var c = f.geometry && f.geometry.coordinates;
+              if (!c) return 1e9;
+              var dx = (c[0] - near[0]) * Math.cos(near[1] * Math.PI / 180), dy = c[1] - near[1];
+              return Math.sqrt(dx * dx + dy * dy) * 111;   /* km */
+            };
+            /* a más de ~250 km solo si no hay nada más cerca */
+            var close = feats.filter(function (f) { return far(f) <= 250; });
+            if (close.length) feats = close;
+            /* quien escribe "airport" busca el aeropuerto, no el hotel de al lado */
+            var wantsApt = /airport|aeropuerto/i.test(q);
+            var isApt = function (f) {
+              var pp = f.properties || {};
+              var c = (pp.poi_category_ids || []).concat(pp.poi_category || []).join(' ').toLowerCase();
+              return wantsApt && /airport|aeropuerto/.test(c) &&
+                /airport|aeropuerto/i.test((f.properties && f.properties.name) || '') &&
+                !/hotel|inn|suites|studios|motel|parking|rental|aviation/i.test(f.properties.name);
+            };
+            /* y quien escribe "puerto" o "port", el puerto de cruceros */
+            var wantsPort = /(^|\s)(puerto|port|crucero|cruise)/i.test(q) && !wantsApt;
+            if (wantsPort) {
+              [{ name: 'Port Everglades', addr: '1850 Eller Dr, Fort Lauderdale, FL 33316', c: [-80.1239, 26.0864] },
+               { name: 'PortMiami', addr: '1015 N America Way, Miami, FL 33132', c: [-80.1779, 25.7785] }]
+                .forEach(function (pt) {
+                  var f = { _port: 1, properties: { name: pt.name, full_address: pt.addr }, geometry: { coordinates: pt.c } };
+                  if (far(f) > 250) return;
+                  feats = feats.filter(function (g) { return ((g.properties && g.properties.name) || '').toLowerCase() !== pt.name.toLowerCase(); });
+                  feats.push(f);
+                });
+            }
+            var isPort = function (f) { return wantsPort ? (f._port ? 2 : (placeKind(f) === 'ship' ? 1 : 0)) : 0; };
+            feats.sort(function (x, y) { return (isApt(y) - isApt(x)) || (isPort(y) - isPort(x)) || (far(x) - far(y)); });
+            feats = feats.slice(0, 5);
             if (!feats.length) {
               list.innerHTML = '<li class="h-ride__suggEmpty">' + (isEsCity ? 'Sin resultados' : 'No results') + '</li>';
               list.hidden = false;
@@ -1108,6 +1227,30 @@
         geoOpts
       );
     }
+  }
+
+  /* ---- los videos no trabajan fuera de pantalla ----
+     El del hero (1080p) seguía decodificándose aunque la persona estuviera
+     al final de la página: medido, triplica los cuadros perdidos al hacer
+     scroll. Se pausa al salir de pantalla y sigue al volver. */
+  if ('IntersectionObserver' in window) {
+    var offVideos = document.querySelectorAll('.hero-video');   /* el showreel ya se pausa solo, más arriba */
+    var offIo = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (v.getAttribute('data-off-paused') === '1') {
+            v.removeAttribute('data-off-paused');
+            var pr = v.play();
+            if (pr && pr.catch) pr.catch(function () {});
+          }
+        } else if (!v.paused) {
+          v.setAttribute('data-off-paused', '1');
+          v.pause();
+        }
+      });
+    }, { rootMargin: '160px 0px' });
+    for (var ov = 0; ov < offVideos.length; ov++) offIo.observe(offVideos[ov]);
   }
 
   /* ---- header: transparente en hero, glass sedoso al scroll ---- */
@@ -1579,53 +1722,11 @@
   'use strict';
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  /* ---------- 1) inercia de rueda (Lenis casero) ---------- */
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    var target = window.scrollY || 0;
-    var current = target;
-    var rafId = null;
-    var maxScroll = function () {
-      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    };
-    /* site.css declara html{scroll-behavior:smooth}; si el motor moviera el
-       scroll con scrollTo(x,y) cada frame, el navegador animaria cada paso y
-       las dos suavidades se pelearian. Forzar salto instantaneo por frame. */
-    var setScroll = function (y) {
-      try {
-        window.scrollTo({ top: y, left: 0, behavior: 'instant' });
-      } catch (err) {
-        var de = document.documentElement;
-        var prev = de.style.scrollBehavior;
-        de.style.scrollBehavior = 'auto';
-        window.scrollTo(0, y);
-        de.style.scrollBehavior = prev;
-      }
-    };
-    var step = function () {
-      current += (target - current) * 0.3;   /* suavizado ligero: casi nativo, solo un toque sedoso */
-      if (Math.abs(target - current) < 0.5) {
-        current = target;
-        rafId = null;
-      } else {
-        rafId = requestAnimationFrame(step);
-      }
-      setScroll(current);
-    };
-    window.addEventListener('wheel', function (e) {
-      if (e.ctrlKey || e.defaultPrevented) return;   /* zoom o widgets propios */
-      var t = e.target;
-      if (t && t.closest && t.closest('.h-ride__sugg, .h-city__list, textarea, select')) return;
-      var d = e.deltaY;
-      if (e.deltaMode === 1) { d *= 33; } else if (e.deltaMode === 2) { d *= window.innerHeight; }
-      e.preventDefault();
-      target = Math.max(0, Math.min(maxScroll(), target + d));
-      if (rafId === null) rafId = requestAnimationFrame(step);
-    }, { passive: false });
-    /* teclado, barra lateral o anclas: resincronizar la meta */
-    window.addEventListener('scroll', function () {
-      if (rafId === null) { target = current = window.scrollY; }
-    }, { passive: true });
-  }
+  /* ---------- 1) el scroll lo maneja el navegador (dueño 2026-12-24) ----------
+     Aquí había una inercia de rueda propia: la página movía el scroll con su
+     código en cada cuadro. Con eso, cualquier bloqueo de la página (crear un
+     mapa, decodificar un video) congelaba también el scroll. El del navegador
+     corre aparte y no se congela. */
 
   /* ---------- 2) apertura de las fotos de servicios ---------- */
   var medias = Array.prototype.slice.call(document.querySelectorAll('.sv-media'));

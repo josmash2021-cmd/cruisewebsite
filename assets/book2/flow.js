@@ -1729,5 +1729,48 @@ B2.tierImage=function(k){
   if(key==='ELECTRIC_PRO')return CFG.stat+'/tiers/electric_pro.png';
   return tierImg(alias[key]||'STANDARD');
 };
+/* ── tocar un comercio del mapa = marcarlo como destino (dueño 2026-12-24) ──
+   El toque no cambia nada por sí solo (un dedo que solo iba a mover el mapa
+   no debe cambiar el viaje): abre una tarjetita con el nombre y "Ir aquí".
+   Solo mientras se arma el viaje (inicio, ruta, elegir carro); nunca con el
+   pin de "elegir en el mapa" activo, ni al pagar, ni con un viaje en curso. */
+B2.mapReady.then(function(m){
+  var pop=null;
+  function busy(){
+    try{if(window.B2Trip&&B2Trip.active&&B2Trip.active())return true;}catch(_){}
+    var pin=document.getElementById('b2-centerpin');
+    if(pin&&!pin.hidden)return true;
+    return !(S.step===1||S.step===3||S.step===4);
+  }
+  function close(){if(pop){try{pop.remove();}catch(_){}pop=null;}}
+  m.on('mouseenter','poi-label',function(){if(!busy())m.getCanvas().style.cursor='pointer';});
+  m.on('mouseleave','poi-label',function(){m.getCanvas().style.cursor='';});
+  m.on('click','poi-label',function(e){
+    if(busy())return;
+    var f=e.features&&e.features[0];if(!f||!f.properties||!f.properties.name)return;
+    var c=f.geometry&&f.geometry.type==='Point'?f.geometry.coordinates:[e.lngLat.lng,e.lngLat.lat];
+    var name=String(f.properties.name),cls=String(f.properties['class']||'');
+    close();
+    var box=document.createElement('div');box.className='b2-poi';
+    var b=document.createElement('b');b.textContent=name;
+    var go=document.createElement('button');go.type='button';go.className='b2-poi__go';go.textContent=t('poiGo');
+    box.appendChild(b);box.appendChild(go);
+    pop=new mapboxgl.Popup({className:'b2-poi-pop',closeButton:false,offset:16,maxWidth:'260px'}).setLngLat(c).setDOMContent(box).addTo(m);
+    go.addEventListener('click',function(){
+      if(go.disabled)return;
+      go.disabled=true;go.textContent=t('poiFinding');
+      reverseGeocode(c[1],c[0]).then(function(r){
+        close();
+        if(busy())return;
+        var street=r&&r.address?r.address:'';
+        pickPlace('dropoff',{lat:c[1],lng:c[0],name:name,
+          address:street?(name+', '+street):name,
+          sub:street||(r&&r.area)||'',state:r?r.state:null,kind:'poi',category:cls});
+      });
+    });
+  });
+  /* la tarjetita no sobrevive a un cambio de pantalla */
+  m.on('movestart',function(e){if(e&&e.originalEvent)return;close();});
+});
 window.B2Flow={state:S,home:B2._home,toCars:toCars};
 })();

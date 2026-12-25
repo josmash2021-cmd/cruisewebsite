@@ -66,6 +66,316 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
+<style id="home-2026">
+.h-ride{position:relative!important;display:grid!important;grid-template-columns:minmax(400px,480px) 1fr!important;gap:0!important;max-width:1560px;height:min(80vh,860px);border-radius:32px;overflow:hidden;border:1px solid rgba(255,255,255,.08);box-shadow:0 40px 90px -24px rgba(0,0,0,.75)}
+.h-ride::after,.h-ride__form::after{display:none!important}
+.h-ride__map{position:relative!important;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.h-ride__map::after{content:'';position:absolute;inset:0 auto 0 0;width:70px;pointer-events:none;background:linear-gradient(90deg,rgba(11,13,19,.55),rgba(11,13,19,0));z-index:2}
+.h-ride__form{position:relative!important;z-index:3;border-radius:0!important;border:0!important;border-right:1px solid rgba(255,255,255,.08)!important;background:#0b0d13!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:34px 32px 30px!important;box-shadow:none!important;overflow:auto}
+.h-ride__city{font-size:13px!important;margin:0 0 20px!important;align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:7px 12px}
+.h-ride__city svg{width:15px!important;height:15px!important;flex-basis:15px!important}
+.h-ride__city a{text-decoration:none!important;font-weight:600}
+.h-ride__title{font-family:'Inter',system-ui,sans-serif!important;font-size:34px!important;font-weight:700!important;letter-spacing:-.025em!important;text-transform:none!important;margin:0 0 6px!important;line-height:1.1}
+.h-ride__lead{color:var(--ink-soft);font-size:15px;margin:0 0 22px}
+.h-ride__inputs{gap:0!important;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:18px}
+.h-ride__field{background:transparent!important;border:0!important;border-radius:0!important;padding:17px 18px!important;box-shadow:none!important}
+.h-ride__field + .h-ride__field{border-top:1px solid rgba(255,255,255,.07)!important}
+.h-ride__field + .h-ride__field::before{left:24.5px!important;top:calc(-50% + 9px)!important;height:calc(100% - 18px)!important;background:linear-gradient(to bottom,var(--gold),rgba(255,255,255,.85))!important}
+.h-ride__field input{font-size:16px!important}
+.h-ride__dot::after{content:'';position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:var(--gold);transform:translate(-50%,-50%)}
+.h-ride__dot--sq{border-color:#fff!important}
+.h-ride__dot--sq::after{display:none}
+.h-ride__when{gap:8px!important;margin-top:14px!important}
+.h-ride__pill{flex:0 1 auto!important;border-radius:999px!important;padding:10px 15px!important;font-size:14px!important;background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.09)!important;gap:8px!important}
+.h-ride__pill svg{width:16px!important;height:16px!important;flex-basis:16px!important}
+.h-ride__chev{margin-left:2px!important}
+.h-ride__sugs-title{font-size:13px!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink-soft)!important;margin:22px 0 6px!important}
+.h-ride__sug{border-bottom:0!important;padding:9px 8px!important;gap:13px!important}
+.h-ride__sug-ic{width:42px!important;height:42px!important;flex-basis:42px!important;border-radius:13px;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.07)!important}
+.h-ride__sug-ic svg{width:20px!important;height:20px!important}
+.h-ride__sug-tx b{font-size:15px!important}
+.h-ride__sug-tx small{font-size:13px!important}
+.h-ride__cta{margin-top:auto!important;border-radius:15px!important;letter-spacing:0!important;text-transform:none!important;font-size:16.5px!important;font-weight:700!important;padding-top:17px!important;padding-bottom:17px!important}
+.h-ride__sugs{margin-bottom:18px}
+
+/* ── ventana "Cambiar ciudad" ── */
+.h-city__card{border:1px solid rgba(255,255,255,.09)!important;border-radius:26px!important;background:#0b0d13!important;box-shadow:0 40px 100px rgba(0,0,0,.7)!important;padding:30px 30px 22px!important}
+.h-city__close{border:0!important;background:rgba(255,255,255,.07)!important;width:36px!important;height:36px!important}
+.h-city__close:hover{background:rgba(255,255,255,.14)!important;transform:none!important}
+.h-city__title{font-size:14px!important;color:var(--ink-soft)!important;font-weight:500!important}
+.h-city__current{font-family:'Inter',system-ui,sans-serif!important;font-size:30px!important;font-weight:700!important;letter-spacing:-.02em!important;text-transform:none!important;color:#fff!important;margin-top:4px!important}
+.h-city__explore{border-radius:999px!important;letter-spacing:0!important;text-transform:none!important;font-size:14.5px!important;font-weight:700!important;padding:11px 20px!important;margin:16px 0 18px!important}
+.h-city__search{border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.045)!important;border-radius:14px!important;box-shadow:none!important;padding:13px 16px!important}
+.h-city__search:focus-within{border-color:rgba(232,197,71,.7)!important;box-shadow:0 0 0 3px rgba(232,197,71,.14)!important}
+.h-city__search svg{color:var(--ink-soft)!important;width:18px!important;height:18px!important}
+.h-city__search input{font-size:15.5px!important}
+.h-city__sec{font-size:12.5px!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink-soft)!important;font-weight:600!important;margin:18px 0 4px!important}
+.h-city__item{padding:9px 10px!important;border-radius:14px!important;gap:13px!important}
+.h-city__item:hover{background:rgba(255,255,255,.06)!important}
+.h-city__ic{width:40px!important;height:40px!important;flex-basis:40px!important;border-radius:12px!important;border:0!important;background:rgba(255,255,255,.06)!important}
+.h-city__ic svg{width:18px!important;height:18px!important}
+.h-city__tx b{font-size:15px!important}
+.h-city__note{letter-spacing:0!important;font-size:12.5px!important}
+.h-city__list::-webkit-scrollbar{width:6px!important}
+.h-city__list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16)!important}
+
+/* ── lista de direcciones ── */
+.h-ride__sugg{border:1px solid rgba(255,255,255,.1)!important;border-radius:16px!important;background:#10131b!important;box-shadow:0 18px 44px rgba(0,0,0,.6)!important}
+.h-ride__suggPin{border-radius:11px!important;border:0!important;background:rgba(255,255,255,.07)!important;width:34px!important;height:34px!important}
+.h-ride__sugg li button:hover,.h-ride__sugg li button.is-active{background:rgba(255,255,255,.06)!important}
+.h-ride__sugg::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16)!important}
+
+/* ── descarga la app ── */
+.aq2-title{font-family:'Inter',system-ui,sans-serif;font-size:clamp(30px,3.4vw,44px);font-weight:700;letter-spacing:-.025em;color:#fff;margin:0 0 10px}
+.aq2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1080px;margin:0 auto}
+.aq2-card{display:flex;align-items:center;gap:24px;padding:24px;border-radius:26px;background:#0b0d13;border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
+.aq2-qr{position:relative;flex:0 0 168px;width:168px;height:168px;border-radius:20px;background:#fff;padding:8px;box-sizing:border-box;display:block;transition:transform .25s ease}
+.aq2-qr:hover{transform:translateY(-3px)}
+.aq2-qr__svg{display:block;width:100%;height:100%}
+.aq2-qr__badge{position:absolute;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 4px #fff}
+.aq2-qr__badge img{width:100%;height:100%;object-fit:contain;display:block}
+.aq2-tx{min-width:0;text-align:left}
+.aq2-tx h3{font-family:'Inter',system-ui,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.01em;color:#fff;margin:0 0 6px}
+.aq2-tx p{color:var(--ink-soft);font-size:15px;line-height:1.5;margin:0 0 16px}
+.aq2-stores{display:flex;gap:8px;flex-wrap:wrap}
+.aq2-stores a{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#fff;font-size:13.5px;font-weight:600;text-decoration:none}
+.aq2-stores a:hover{background:rgba(255,255,255,.12)}
+.aq2-stores img{width:16px;height:16px;object-fit:contain}
+@media (max-width:860px){.aq2-grid{grid-template-columns:1fr}.aq2-card{flex-direction:column;text-align:center}.aq2-tx{text-align:center}.aq2-stores{justify-content:center}}
+
+/* ── por hora ── */
+.hr-grid{display:grid;grid-template-columns:minmax(340px,440px) 1fr;gap:20px;max-width:1180px;margin:0 auto;align-items:stretch}
+.hr-card{background:#0b0d13;border:1px solid rgba(255,255,255,.09);border-radius:26px;padding:30px;display:flex;flex-direction:column;box-shadow:0 24px 60px -20px rgba(0,0,0,.7);text-align:left}
+.hr-rate{display:flex;align-items:baseline;gap:10px}
+.hr-rate b{font-family:'Inter',system-ui,sans-serif;font-size:54px;font-weight:700;letter-spacing:-.035em;color:#fff;line-height:1}
+.hr-rate span{color:var(--ink-soft);font-size:17px}
+.hr-same{color:var(--ink-soft);font-size:14.5px;margin:8px 0 26px}
+.hr-label{font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:10px}
+.hr-step{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:10px}
+.hr-btn{width:46px;height:46px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:24px;line-height:1;cursor:pointer;transition:background .2s}
+.hr-btn:hover{background:rgba(255,255,255,.16)}
+.hr-btn:disabled{opacity:.3;cursor:default}
+.hr-num{display:flex;align-items:baseline;gap:8px}
+.hr-num b{font-family:'Inter',system-ui,sans-serif;font-size:30px;font-weight:700;color:#fff;min-width:1.3em;text-align:right;font-variant-numeric:tabular-nums}
+.hr-num span{color:var(--ink-soft);font-size:15px}
+.hr-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hr-chips button{border-radius:999px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.05);color:#fff;font:600 13.5px/1 'Inter',system-ui,sans-serif;padding:9px 14px;cursor:pointer}
+.hr-chips button.is-on{background:rgba(232,197,71,.16);border-color:rgba(232,197,71,.7);color:#f1d67a}
+.hr-total{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 18px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08)}
+.hr-total span{color:var(--ink-soft);font-size:15px}
+.hr-total b{font-family:'Inter',system-ui,sans-serif;font-size:32px;font-weight:700;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.hr-cta{margin-top:auto;justify-content:center;text-align:center;border-radius:15px!important;letter-spacing:0!important;text-transform:none!important;font-size:16.5px!important;font-weight:700!important;padding-top:17px!important;padding-bottom:17px!important}
+.hr-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hr-use{position:relative;display:block;border-radius:24px;overflow:hidden;min-height:420px;border:1px solid rgba(255,255,255,.08);text-decoration:none}
+.hr-use img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.hr-use:hover img{transform:scale(1.05)}
+.hr-use::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,8,14,0) 40%,rgba(6,8,14,.9) 100%)}
+.hr-use__tx{position:absolute;left:18px;right:18px;bottom:18px;z-index:2;display:flex;flex-direction:column;gap:3px;text-align:left}
+.hr-use__tx b{color:#fff;font-size:18px;font-weight:700}
+.hr-use__tx small{color:rgba(255,255,255,.75);font-size:13.5px}
+@media (max-width:980px){.hr-grid{grid-template-columns:1fr}.hr-use{min-height:220px}}
+@media (max-width:620px){.hr-side{grid-template-columns:1fr}}
+
+/* la tarjeta VIP elegida, como en la página de reservar (.b2-big.is-vip) */
+.hv-big{position:relative;border-radius:18px;background:linear-gradient(135deg,#17171f,#0f0f14);border:1.5px solid #E8C547;padding:16px 18px 14px;overflow:hidden;box-shadow:0 0 0 4px rgba(232,197,71,.08);min-height:210px;margin-bottom:24px}
+.hv-big__top{display:flex;justify-content:space-between;gap:10px;position:relative;z-index:2}
+.hv-k{font-size:10.5px;font-weight:800;letter-spacing:2.2px;color:#E8C547}
+.hv-big h3{font-family:'Inter',system-ui,sans-serif;font-size:26px;font-weight:700;margin:2px 0 0;color:#fff}
+.hv-s{font-size:12.5px;color:#8C8C96}
+.hv-big img{position:absolute;right:-14px;top:86px;width:206px;height:auto;pointer-events:none}
+.hv-price{text-align:right;flex:none}
+.hv-price b{display:block;font-family:'Inter',system-ui,sans-serif;font-size:26px;font-weight:800;color:#fff;line-height:1.1}
+.hv-price span{font-size:12px;color:#8C8C96}
+.hv-tags{display:flex;gap:6px;margin-top:84px;position:relative;z-index:2;flex-wrap:wrap}
+.hv-tag{font-size:11.5px;color:#d6d6dc;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:4px 9px;background:rgba(0,0,0,.35)}
+
+/* la página "Conoce VIP" de reservar (.cv.cv--vip), aquí por hora */
+.hc{display:flex;flex-direction:column;background:#07070a;border:1px solid rgba(255,255,255,.07);border-radius:26px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.7);text-align:left;color:#fff;font-family:'Inter',system-ui,sans-serif}
+.hc-body{padding:22px 24px 16px;flex:1 1 auto}
+.hc-head{font-size:17px;font-weight:700;text-align:center;padding:4px 0 8px}
+.hc-hero{position:relative;min-height:300px;margin-top:4px;background:radial-gradient(closest-side at 78% 48%,rgba(232,197,71,.13),transparent)}
+.hc-txt{position:relative;z-index:2;padding-top:34px;max-width:230px}
+.hc-k{font-size:11px;font-weight:800;letter-spacing:2.4px;color:#E8C547}
+.hc-t{font-size:38px;font-weight:700;line-height:1.05;margin-top:6px;letter-spacing:-.4px}
+.hc-s{color:#8C8C96;font-size:14px;margin-top:8px;line-height:1.35}
+.hc-car{position:absolute;right:-6px;top:0;width:190px;height:300px;display:grid;place-items:center}
+.hc-car img{height:300px;width:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.hc-specs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.hc-spec{background:#111116;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px}
+.hc-spec i{width:38px;height:38px;border-radius:11px;background:#18181f;display:grid;place-items:center;margin-bottom:10px;color:#E8C547;font-style:normal}
+.hc-spec b{display:block;font-size:14.5px;font-weight:600}
+.hc-spec span{font-size:12px;color:#8C8C96}
+.hc-hours{margin-top:12px;background:#0B0B0F;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px}
+.hc-hours__k{font-size:10.5px;font-weight:800;letter-spacing:2.2px;color:#8C8C96;margin-bottom:10px}
+.hc-hours .hr-step{background:#121217;border-color:rgba(255,255,255,.07);border-radius:14px;padding:8px}
+.hc-bar{display:flex;align-items:center;gap:16px;padding:14px 24px 22px;border-top:1px solid rgba(255,255,255,.07);background:#07070a}
+.hc-pr b{font-size:26px;font-weight:800;display:block;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hc-pr span{font-size:12px;color:#8C8C96}
+.hc-btn{flex:1;display:grid;place-items:center;height:52px;border-radius:14px;background:linear-gradient(90deg,#F5D96B,#E8C547);color:#000;font-weight:700;font-size:15.5px;text-decoration:none}
+.hr-grid{grid-template-columns:minmax(360px,460px) 1fr!important}
+
+/* ── por hora: más chico, y los usos como fichas (dueño 2026-12-24) ── */
+.hr-grid{grid-template-columns:minmax(330px,392px) 1fr!important;max-width:940px!important;gap:16px!important}
+.hc{border-radius:22px}
+.hc-body{padding:16px 18px 14px}
+.hc-head{font-size:15px;padding:2px 0 4px}
+.hc-hero{min-height:204px;margin-top:0}
+.hc-txt{padding-top:26px;max-width:190px}
+.hc-k{font-size:10px}
+.hc-t{font-size:30px}
+.hc-s{font-size:13px;margin-top:6px}
+.hc-car{width:140px;height:204px;right:0}
+.hc-car img{height:204px}
+.hc-specs{gap:8px;margin-top:8px}
+.hc-spec{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:9px 10px;border-radius:12px}
+.hc-spec i{width:34px;height:34px;border-radius:10px;margin:0}
+.hc-spec i svg{width:18px;height:18px}
+.hc-spec b{font-size:13px}
+.hc-spec span{font-size:11px}
+.hc-hours{margin-top:8px;padding:11px 12px;border-radius:14px}
+.hc-hours__k{font-size:9.5px;margin-bottom:8px}
+.hc-hours .hr-step{padding:6px;border-radius:12px}
+.hc .hr-btn{width:36px;height:36px;border-radius:10px;font-size:20px}
+.hc .hr-num b{font-size:24px}
+.hc .hr-num span{font-size:13.5px}
+.hc .hr-chips{margin-top:9px;gap:6px}
+.hc .hr-chips button{padding:7px 11px;font-size:12.5px}
+.hc-bar{padding:12px 18px 16px;gap:14px}
+.hc-pr b{font-size:22px}
+.hc-pr span{font-size:11.5px}
+.hc-btn{height:46px;border-radius:13px;font-size:14.5px}
+.hx{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hx-photo{position:relative;flex:1 1 auto;min-height:240px;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.hx-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.hx-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,8,14,.05) 35%,rgba(6,8,14,.88) 100%)}
+.hx-photo__tx{position:absolute;left:22px;right:22px;bottom:20px;z-index:2;text-align:left}
+.hx-k{display:block;font-size:10.5px;font-weight:800;letter-spacing:2.2px;color:#E8C547;margin-bottom:6px}
+.hx-photo__tx b{display:block;font-family:'Inter',system-ui,sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.15;max-width:15em}
+.hx-uses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hx-use{background:#0b0d13;border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:16px;text-align:left;transition:border-color .2s,transform .2s}
+.hx-use:hover{border-color:rgba(232,197,71,.55);transform:translateY(-2px)}
+.hx-use i{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);display:grid;place-items:center;color:#E8C547;margin-bottom:12px;font-style:normal}
+.hx-use i svg{width:19px;height:19px}
+.hx-use b{display:block;font-size:15px;font-weight:700;color:#fff}
+.hx-use span{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:3px;line-height:1.4}
+@media (max-width:860px){.hr-grid{grid-template-columns:1fr!important}.hx-uses{grid-template-columns:1fr}}
+
+/* ── por hora: cómo se cobra ── */
+.hc-inc{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:#8C8C96}
+.hc-inc b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.hr-rules{max-width:940px;margin:16px auto 0;text-align:left}
+.hr-rules__k{font-size:10.5px;font-weight:800;letter-spacing:2.2px;color:#8C8C96;margin:0 0 10px 4px}
+.hr-rules__g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hr-rule{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;background:#0b0d13;border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:13px 14px}
+.hr-rule i{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);display:grid;place-items:center;color:#E8C547;font-style:normal}
+.hr-rule i svg{width:19px;height:19px}
+.hr-rule b{display:block;font-size:14px;font-weight:700;color:#fff}
+.hr-rule span{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px}
+@media (max-width:860px){.hr-rules__g{grid-template-columns:1fr 1fr}}
+
+/* ── por hora a lo ancho: tarjeta · foto y usos · cómo se cobra ── */
+.hr-grid{grid-template-columns:392px minmax(0,1fr) 330px!important;max-width:1480px!important;gap:16px!important}
+.hy{display:flex;flex-direction:column;background:#0b0d13;border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:20px 18px 18px;text-align:left;min-width:0}
+.hy-k{font-size:10.5px;font-weight:800;letter-spacing:2.2px;color:#8C8C96;margin:0 0 12px 2px}
+.hy-list{display:flex;flex-direction:column;gap:4px}
+.hy .hr-rule{background:none;border:0;padding:9px 2px;border-radius:0;border-bottom:1px solid rgba(255,255,255,.06)}
+.hy .hr-rule:last-child{border-bottom:0}
+.hy-ex{margin-top:auto;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px 14px 12px}
+.hy-ex .hy-k{margin-bottom:10px}
+.hy-row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--ink-soft);padding:5px 0}
+.hy-row b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.hy-row--t{margin-top:6px;padding-top:11px;border-top:1px solid rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:15px}
+.hy-row--t b{font-size:19px;font-weight:800}
+@media (max-width:1180px){.hr-grid{grid-template-columns:392px minmax(0,1fr)!important}.hy{grid-column:1 / -1}.hy-list{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.hy-ex{margin-top:14px}}
+@media (max-width:860px){.hr-grid{grid-template-columns:1fr!important}.hy-list{display:flex}}
+
+/* ── por hora: ocupa el ancho de la página, como el cuadro de arriba, y un poco más grande ── */
+#por-hora{max-width:1640px!important;padding-left:clamp(20px,3.6vw,84px)!important;padding-right:clamp(20px,3.6vw,84px)!important}
+#por-hora .hr-grid{grid-template-columns:minmax(400px,440px) minmax(0,1fr) minmax(320px,372px)!important;max-width:none!important;gap:18px!important}
+#por-hora .hc-body{padding:20px 22px 16px}
+#por-hora .hc-head{font-size:16px}
+#por-hora .hc-hero{min-height:232px}
+#por-hora .hc-t{font-size:34px}
+#por-hora .hc-s{font-size:14px}
+#por-hora .hc-car{width:160px;height:232px}
+#por-hora .hc-car img{height:232px}
+#por-hora .hc-spec{padding:11px 12px}
+#por-hora .hc-spec b{font-size:14px}
+#por-hora .hc-spec span{font-size:12px}
+#por-hora .hc-hours{padding:13px 14px}
+#por-hora .hc .hr-btn{width:40px;height:40px}
+#por-hora .hc .hr-num b{font-size:27px}
+#por-hora .hc .hr-chips button{padding:8px 13px;font-size:13.5px}
+#por-hora .hc-inc{font-size:13px}
+#por-hora .hc-bar{padding:14px 22px 18px}
+#por-hora .hc-pr b{font-size:25px}
+#por-hora .hc-btn{height:50px;font-size:15.5px}
+#por-hora .hx-photo__tx b{font-size:30px}
+#por-hora .hx-use{padding:18px}
+#por-hora .hx-use b{font-size:16px}
+#por-hora .hx-use span{font-size:13.5px}
+#por-hora .hy{padding:24px 22px 20px}
+#por-hora .hy .hr-rule{padding:12px 2px}
+#por-hora .hy .hr-rule b{font-size:15.5px}
+#por-hora .hy .hr-rule span{font-size:13px}
+#por-hora .hy-row{font-size:14.5px}
+#por-hora .hy-row--t{font-size:16px}
+#por-hora .hy-row--t b{font-size:22px}
+@media (max-width:1180px){#por-hora .hr-grid{grid-template-columns:minmax(360px,440px) minmax(0,1fr)!important}}
+@media (max-width:860px){#por-hora .hr-grid{grid-template-columns:1fr!important}}
+
+/* ── por hora: cada columna llena su alto, sin huecos ── */
+#por-hora .hy-list{flex:1 1 auto;display:flex;flex-direction:column;gap:0}
+#por-hora .hy .hr-rule{flex:1 1 0;align-items:center;grid-template-columns:46px 1fr;gap:14px;padding:0 2px}
+#por-hora .hy .hr-rule i{width:46px;height:46px;border-radius:13px}
+#por-hora .hy .hr-rule i svg{width:22px;height:22px}
+#por-hora .hy-ex{margin-top:16px}
+#por-hora .hx-photo{min-height:0}
+#por-hora .hx-uses{gap:14px}
+#por-hora .hx-use{display:grid;grid-template-columns:42px 1fr;column-gap:12px;align-items:center;padding:16px}
+#por-hora .hx-use i{grid-row:1 / span 2;margin:0;width:42px;height:42px}
+#por-hora .hx-use b{align-self:end}
+#por-hora .hx-use span{align-self:start;margin-top:2px}
+@media (max-width:1180px){#por-hora .hy-list{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#por-hora .hy .hr-rule{padding:12px 2px}}
+@media (max-width:860px){#por-hora .hy-list{display:flex}}
+
+/* el chofer, junto al rótulo de la foto */
+#por-hora .hx-photo__tx{display:flex;align-items:center;gap:16px}
+#por-hora .hx-ic{flex:none;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#E8C547;background:rgba(11,13,19,.6);border:1px solid rgba(232,197,71,.45);box-shadow:0 10px 26px rgba(0,0,0,.45);font-style:normal}
+#por-hora .hx-ic svg{width:42px;height:42px}
+#por-hora .hx-k{margin-bottom:4px}
+
+
+
+
+/* ── entrada y salida al hacer scroll, en todo lo nuevo (dueño 2026-12-24) ──
+   Entra cuando esa parte llega a la pantalla y sale cuando se va; al volver,
+   vuelve a entrar, desde el lado por donde llega. */
+.mx{opacity:0!important;transform:translate3d(0,34px,0) scale(.985)!important;transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)!important;transition-delay:0ms!important;will-change:opacity,transform}
+.mx.mx-up{transform:translate3d(0,-34px,0) scale(.985)!important}
+.mx.mx-in{opacity:1!important;transform:none!important;transition-delay:var(--mxd,0ms)!important}
+@media (prefers-reduced-motion:reduce){.mx{opacity:1!important;transform:none!important;transition:none!important}}
+
+
+/* ── cuadro de reservar en pantallas chicas ── */
+@media (max-width:980px){
+  .h-ride{grid-template-columns:1fr!important;height:auto!important}
+  .h-ride__form{border-right:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important;padding:26px 22px 24px!important}
+  .h-ride__map{min-height:320px!important}
+  .h-ride__map::after{display:none}
+  .h-ride__cta{margin-top:22px!important}
+}
+@media (max-width:640px){
+  .h-ride{border-radius:24px}
+  .h-ride__form{border-bottom:0!important;padding:22px 18px 20px!important}
+  .h-ride__map{display:none!important}
+  .h-ride__title{font-size:28px!important}
+  .h-ride__lead{font-size:14px;margin-bottom:18px}
+  #por-hora{padding-left:16px!important;padding-right:16px!important}
+  #por-hora .hc-t{font-size:30px}
+  .aq2-title{font-size:28px}
+}
+</style>
 </head>
 <body class="has-hero">
 <header class="cruise-header">
@@ -112,7 +422,7 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
     <div class="h-ride">
       <div class="h-ride__form">
         <p class="h-ride__city"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> <span class="h-ride__cityName">Birmingham, AL, US</span> <a href="book" class="h-ride__cityLink">Change city</a></p>
-        <h2 class="h-ride__title">Request a ride</h2>
+        <h2 class="h-ride__title">Where to?</h2><p class="h-ride__lead">Book in seconds. Fixed price before you confirm.</p>
         <div class="h-ride__inputs">
           <div class="h-ride__field">
             <span class="h-ride__dot"></span>
@@ -211,7 +521,87 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
   <span class="showreel-fade"></span>
 </section>
 
-<section class="section compare" id="comparar">
+<section class="section hourly" id="por-hora">
+  <div class="sec-head reveal">
+    <h2 class="aq2-title">VIP with a chauffeur, by the hour</h2>
+    <p class="sec-sub">For events and private trips: book a Suburban or Escalade for as long as you need, and see the price before you confirm.</p>
+  </div>
+  <div class="hr-grid">
+    <div class="hc reveal">
+      <div class="hc-body">
+        <div class="hc-head">Discover VIP</div>
+        <div class="hc-hero">
+          <div class="hc-txt"><div class="hc-k">EXCLUSIVE</div><div class="hc-t">Chevy<br>Suburban</div><div class="hc-s">or Cadillac Escalade</div></div>
+          <div class="hc-car"><img src="../assets/book2/suburban-top.webp" alt="" width="312" height="660" decoding="async"></div>
+        </div>
+        <div class="hc-specs"><div class="hc-spec"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"/></svg></i><div><b>7 seats</b><span>Capacity</span></div></div><div class="hc-spec"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1M5 12h14"/></svg></i><div><b>Large bags</b><span>Cargo space</span></div></div><div class="hc-spec"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.3 1.7 2.8-.2.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.2L12 21l-2.3-1.7-2.8.2-.9-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.9-2.7 2.8.2z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></i><div><b>Professional chauffeur</b><span>Chauffeur service</span></div></div><div class="hc-spec"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3v3.5L12 11l4-4.5V3M8 21v-3.5L12 13l4 4.5V21"/></svg></i><div><b>2 to 24 hours</b><span>By the hour</span></div></div></div>
+        <div class="hc-hours">
+          <div class="hc-hours__k">HOW MANY HOURS?</div>
+          <div class="hr-step">
+            <button type="button" class="hr-btn" data-hr="-1" aria-label="One hour less">−</button>
+            <div class="hr-num"><b id="hrHours">3</b><span id="hrUnit">hours</span></div>
+            <button type="button" class="hr-btn" data-hr="1" aria-label="One hour more">+</button>
+          </div>
+          <div class="hr-chips">
+            <button type="button" data-hrset="2">2 h</button>
+            <button type="button" data-hrset="4">4 h</button>
+            <button type="button" data-hrset="6">6 h</button>
+            <button type="button" data-hrset="8">8 h</button>
+            <button type="button" data-hrset="12">12 h</button>
+          </div>
+          <div class="hc-inc"><span><b id="hrMiles">60</b> miles included</span><span>Extra mile $3</span></div>
+        </div>
+      </div>
+      <div class="hc-bar">
+        <div class="hc-pr"><b id="hrTotal">$330</b><span>2 h at $100 · then $130</span></div>
+        <a class="hc-btn" id="hrCta" href="https://wa.me/18019091813" target="_blank" rel="noopener">Book VIP by the hour</a>
+      </div>
+    </div>
+    <div class="hx reveal">
+      <div class="hx-photo">
+        <img src="../assets/media/svc-chauffeur.jpg" alt="" loading="lazy">
+        <div class="hx-photo__tx"><i class="hx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 6.9C5.6 4.7 8.4 3 12 3s6.4 1.7 6.4 3.9l-.8 1.9H6.4z"/><path d="M6.9 8.8c1.3 1 3.1 1.4 5.1 1.4s3.8-.4 5.1-1.4"/><path d="M11 5.6h2"/><path d="M8.3 10.2v.9a3.7 3.7 0 0 0 7.4 0v-.9"/><path d="M3 22v-1.2A5.3 5.3 0 0 1 8.3 15.5h7.4A5.3 5.3 0 0 1 21 20.8V22"/><path d="M9.3 15.6L12 18.6l2.7-3"/><path d="M12 18.6V22"/></svg></i><div><span class="hx-k">BY THE HOUR</span><b>Your chauffeur, for as long as you need</b></div></div>
+      </div>
+      <div class="hx-uses"><div class="hx-use"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></i><b>Events</b><span>Weddings, galas and celebrations</span></div><div class="hx-use"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg></i><b>Private trips</b><span>A chauffeur at your service</span></div><div class="hx-use"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></i><b>Business</b><span>Meetings and rides through the day</span></div></div>
+    </div>
+    <div class="hy reveal">
+      <div class="hy-k">HOW IT’S PRICED</div>
+      <div class="hy-list"><div class="hr-rule"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></i><div><b>The first 2 hours</b><span>$100 each hour · 2-hour minimum</span></div></div><div class="hr-rule"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg></i><div><b>From the third hour</b><span>$130 each hour</span></div></div><div class="hr-rule"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg></i><div><b>20 miles included per hour</b><span>Extra mile at $3</span></div></div><div class="hr-rule"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3v3.5L12 11l4-4.5V3M8 21v-3.5L12 13l4 4.5V21"/></svg></i><div><b>Extra time</b><span>$65 per 30 minutes</span></div></div><div class="hr-rule"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/><path d="M9 12l2 2 4-4.5"/></svg></i><div><b>Free cancellation</b><span>Up to 24 hours before</span></div></div></div>
+      <div class="hy-ex">
+        <div class="hy-k">EXAMPLE · 4-HOUR EVENT</div>
+        <div class="hy-row"><span>2 hours × $100</span><b>$200</b></div>
+        <div class="hy-row"><span>2 hours × $130</span><b>$260</b></div>
+        <div class="hy-row"><span>80 miles included</span><b>$0</b></div>
+        <div class="hy-row"><span>12 extra miles × $3</span><b>$36</b></div>
+        <div class="hy-row hy-row--t"><span>Total</span><b>$496</b></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var RATE=100,RATE_AFTER=130,FIRST=2,MIN=2,MAX=24,MILES=20,h=3;
+    function price(n){return Math.min(n,FIRST)*RATE+Math.max(0,n-FIRST)*RATE_AFTER;}
+    var n=document.getElementById('hrHours'),u=document.getElementById('hrUnit'),t=document.getElementById('hrTotal');
+    function paint(){
+      n.textContent=h;u.textContent=h===1?'hour':'hours';
+      t.textContent='$'+price(h).toLocaleString('en-US');
+      var mi=document.getElementById('hrMiles');if(mi)mi.textContent=h*MILES;
+      var cta=document.getElementById('hrCta');if(cta)cta.href='https://wa.me/18019091813?text='+encodeURIComponent('Hi, I would like to book VIP by the hour: '+h+(h===1?' hour':' hours')+'.');
+      document.querySelectorAll('[data-hrset]').forEach(function(b){b.classList.toggle('is-on',+b.getAttribute('data-hrset')===h);});
+      document.querySelectorAll('[data-hr]').forEach(function(b){var d=+b.getAttribute('data-hr');b.disabled=(d<0&&h<=MIN)||(d>0&&h>=MAX);});
+    }
+    document.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('[data-hr],[data-hrset]');if(!b)return;
+      if(b.hasAttribute('data-hr'))h=Math.max(MIN,Math.min(MAX,h+(+b.getAttribute('data-hr'))));
+      else h=+b.getAttribute('data-hrset');
+      paint();
+    });
+    paint();
+  })();
+  </script>
+</section>
+
+<section class="section compare" id="comparar" style="display:none" aria-hidden="true">
   <div class="sec-head reveal">
     <span class="kicker">Plan your ride</span>
     <h2 class="sec-title">Compare your <em>travel options</em></h2>
@@ -263,28 +653,33 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
   <script type="application/json" id="tripConfig">{"options": [{"key": "rideshare", "name": "Premium Rideshare", "car": "Executive sedan", "seats": "Up to 3 passengers"}, {"key": "suburban", "name": "Private Chauffeur", "car": "Chevrolet Suburban", "seats": "Up to 6 passengers"}, {"key": "hourly", "name": "Hourly", "car": "Vehicle at your disposal", "seats": "Up to 6 passengers"}], "fares": {"rideshare": {"base": 9.0, "perMile": 1.95, "perMin": 0.35, "min": 22.0}, "suburban": {"base": 28.0, "perMile": 3.2, "perMin": 0.55, "min": 85.0}, "hourly": {"hourly": 95.0, "minHours": 3}}, "center": [-86.8104, 33.5186], "book": "book", "labels": {"calc": "Calculating route…", "errFields": "Enter a pickup and a destination.", "errRoute": "We couldn't route that trip. Try a different address.", "errGeo": "We couldn't get your location.", "results": "Options for your trip", "note": "Prices are estimated from driving distance and time. The final fare is confirmed at booking.", "book": "Book", "eta": "Travel time", "dist": "Distance", "roundNote": "round trip", "hourlyNote": "{h} h minimum"}}</script>
 </section>
 
-<section class="section appqr" id="descarga">
+<section class="section appqr appqr--modern" id="descarga">
   <div class="sec-head reveal">
-    <span class="kicker">Get the app</span>
-    <h2 class="sec-title">Download the app <em>and go</em></h2>
-    <p class="sec-sub">Point your phone camera at the code and download CruiseInRide on iOS.</p>
+    <h2 class="aq2-title">Take Cruise with you</h2>
+    <p class="sec-sub">Scan the code with your camera. It opens your phone’s store: the App Store on iPhone, Google Play on Android.</p>
   </div>
-  <div class="aq-grid">
-      <div class="aq-card reveal">
-        <a class="aq-qr" href="https://apps.apple.com/us/app/cruise-in-ride/id6760517086" target="_blank" rel="noopener" aria-label="Register to ride">
-          <svg viewBox="0 0 45 45" width="45" height="45" class="segno"><path class="qrline" stroke="#fff" d="M2 2.5h7m1 0h1m4 0h4m2 0h1m1 0h1m1 0h2m3 0h1m1 0h3m1 0h7m-41 1h1m5 0h1m1 0h1m1 0h7m1 0h1m3 0h2m3 0h1m2 0h1m1 0h1m1 0h1m5 0h1m-41 1h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2m5 0h1m1 0h3m1 0h1m-41 1h1m1 0h3m1 0h1m2 0h1m2 0h2m1 0h3m1 0h3m1 0h1m3 0h6m1 0h1m1 0h3m1 0h1m-41 1h1m1 0h3m1 0h1m2 0h1m4 0h3m1 0h2m1 0h3m4 0h1m2 0h2m1 0h1m1 0h3m1 0h1m-41 1h1m5 0h1m1 0h1m1 0h3m1 0h1m3 0h3m1 0h6m2 0h1m1 0h1m1 0h1m5 0h1m-41 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-33 1h9m2 0h2m2 0h1m1 0h1m1 0h1m3 0h2m-31 1h3m1 0h1m1 0h1m7 0h1m2 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h3m2 0h3m-39 1h1m1 0h2m4 0h5m2 0h1m1 0h1m4 0h1m3 0h1m2 0h2m1 0h3m1 0h3m-39 1h2m2 0h1m2 0h3m4 0h2m2 0h1m1 0h1m2 0h3m4 0h1m2 0h2m-37 1h1m1 0h1m5 0h1m6 0h1m2 0h2m1 0h4m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1m2 0h1m-40 1h6m1 0h2m1 0h1m2 0h2m2 0h4m1 0h4m2 0h1m1 0h3m3 0h2m1 0h1m-41 1h2m2 0h1m4 0h5m1 0h3m1 0h3m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m2 0h2m-38 1h2m1 0h3m3 0h1m3 0h2m2 0h1m6 0h1m1 0h1m2 0h2m-33 1h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h3m4 0h1m1 0h4m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m-39 1h1m1 0h1m1 0h1m2 0h2m7 0h1m1 0h1m1 0h6m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m-41 1h2m1 0h1m3 0h1m2 0h1m3 0h2m2 0h1m1 0h1m1 0h5m1 0h1m1 0h3m1 0h3m3 0h1m-41 1h3m1 0h1m1 0h2m3 0h1m1 0h3m1 0h1m2 0h2m2 0h1m1 0h4m2 0h2m2 0h3m-37 1h1m1 0h1m2 0h3m1 0h1m1 0h2m2 0h2m1 0h2m2 0h4m4 0h1m1 0h1m1 0h2m1 0h1m-36 1h4m1 0h2m1 0h1m2 0h2m5 0h3m1 0h1m1 0h4m3 0h1m1 0h3m-38 1h4m3 0h2m5 0h3m3 0h2m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h3m-41 1h1m4 0h2m1 0h3m2 0h3m1 0h2m1 0h1m2 0h1m3 0h2m1 0h1m1 0h2m3 0h1m-38 1h4m3 0h1m2 0h1m1 0h2m1 0h2m1 0h4m1 0h1m3 0h1m2 0h1m1 0h1m1 0h4m-37 1h2m3 0h2m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m3 0h3m1 0h1m1 0h1m6 0h3m-38 1h2m3 0h1m2 0h1m1 0h1m1 0h2m5 0h1m1 0h1m6 0h1m1 0h5m1 0h2m-40 1h1m1 0h2m1 0h1m6 0h1m2 0h3m1 0h1m6 0h4m1 0h1m2 0h2m2 0h1m-38 1h2m1 0h1m3 0h1m4 0h1m5 0h2m1 0h2m1 0h1m4 0h7m-38 1h1m2 0h2m1 0h1m1 0h3m1 0h4m2 0h4m1 0h1m2 0h8m3 0h2m-39 1h2m2 0h2m2 0h1m2 0h4m1 0h3m1 0h3m6 0h3m2 0h1m1 0h5m-41 1h1m1 0h1m1 0h10m1 0h1m2 0h1m1 0h1m4 0h1m1 0h1m5 0h4m2 0h1m-40 1h1m4 0h1m3 0h2m2 0h1m1 0h1m2 0h1m3 0h1m4 0h1m5 0h5m1 0h1m-40 1h1m1 0h2m2 0h1m3 0h3m4 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h5m1 0h2m-32 1h1m2 0h4m1 0h2m2 0h3m2 0h2m1 0h1m3 0h1m3 0h1m3 0h1m-41 1h7m2 0h1m3 0h2m1 0h2m1 0h4m1 0h4m2 0h3m1 0h1m1 0h1m1 0h1m-39 1h1m5 0h1m2 0h1m2 0h2m1 0h3m1 0h3m1 0h1m2 0h1m3 0h1m1 0h1m3 0h2m-38 1h1m1 0h3m1 0h1m1 0h6m3 0h4m3 0h1m1 0h2m1 0h2m1 0h8m-40 1h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h1m1 0h3m2 0h2m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-41 1h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h3m1 0h3m1 0h2m1 0h2m1 0h4m2 0h1m-40 1h1m5 0h1m2 0h1m1 0h1m6 0h1m9 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-40 1h7m3 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1m2 0h5"/></svg>
-          <span class="aq-qr__badge"><img src="../assets/media/qr-ride.png" alt="" width="320" height="320"></span>
-        </a>
-        <h3>Register to ride</h3>
-        <p>Scan the QR code to download.</p>
+  <div class="aq2-grid">
+      <div class="aq2-card reveal">
+        <a class="aq2-qr" href="/get" target="_blank" rel="noopener" aria-label="To ride"><svg viewBox="0 0 37 37" class="aq2-qr__svg" shape-rendering="crispEdges" aria-hidden="true"><path stroke="#0b0d13" stroke-width="1" d="M2 2.5h7M10 2.5h1M13 2.5h4M18 2.5h5M24 2.5h1M26 2.5h1M28 2.5h7M2 3.5h1M8 3.5h1M13 3.5h4M19 3.5h1M21 3.5h1M26 3.5h1M28 3.5h1M34 3.5h1M2 4.5h1M4 4.5h3M8 4.5h1M10 4.5h1M12 4.5h2M16 4.5h2M20 4.5h1M22 4.5h5M28 4.5h1M30 4.5h3M34 4.5h1M2 5.5h1M4 5.5h3M8 5.5h1M14 5.5h1M16 5.5h2M20 5.5h4M25 5.5h1M28 5.5h1M30 5.5h3M34 5.5h1M2 6.5h1M4 6.5h3M8 6.5h1M10 6.5h1M16 6.5h1M18 6.5h2M26 6.5h1M28 6.5h1M30 6.5h3M34 6.5h1M2 7.5h1M8 7.5h1M12 7.5h1M14 7.5h2M18 7.5h1M20 7.5h3M24 7.5h1M28 7.5h1M34 7.5h1M2 8.5h7M10 8.5h1M12 8.5h1M14 8.5h1M16 8.5h1M18 8.5h1M20 8.5h1M22 8.5h1M24 8.5h1M26 8.5h1M28 8.5h7M10 9.5h3M14 9.5h1M16 9.5h1M18 9.5h1M20 9.5h1M24 9.5h1M26 9.5h1M7 10.5h2M13 10.5h2M16 10.5h1M19 10.5h4M26 10.5h1M28 10.5h1M30 10.5h1M32 10.5h1M34 10.5h1M2 11.5h1M5 11.5h3M10 11.5h6M17 11.5h3M23 11.5h3M27 11.5h1M29 11.5h2M33 11.5h1M3 12.5h1M7 12.5h3M12 12.5h1M14 12.5h9M24 12.5h1M28 12.5h2M31 12.5h3M2 13.5h1M5 13.5h1M7 13.5h1M9 13.5h1M11 13.5h1M21 13.5h3M25 13.5h1M27 13.5h1M29 13.5h1M31 13.5h4M2 14.5h1M4 14.5h1M6 14.5h1M8 14.5h5M16 14.5h1M20 14.5h1M23 14.5h1M26 14.5h1M28 14.5h4M33 14.5h2M2 15.5h1M4 15.5h1M6 15.5h2M9 15.5h4M15 15.5h3M20 15.5h1M23 15.5h1M25 15.5h1M27 15.5h6M34 15.5h1M8 16.5h1M10 16.5h5M17 16.5h1M21 16.5h2M24 16.5h1M27 16.5h7M3 17.5h1M5 17.5h1M7 17.5h1M10 17.5h2M13 17.5h2M16 17.5h1M18 17.5h1M22 17.5h1M29 17.5h1M31 17.5h2M34 17.5h1M2 18.5h1M8 18.5h4M13 18.5h1M16 18.5h2M19 18.5h1M27 18.5h1M29 18.5h3M33 18.5h2M2 19.5h2M5 19.5h2M9 19.5h1M13 19.5h3M17 19.5h1M19 19.5h1M21 19.5h3M25 19.5h2M28 19.5h1M34 19.5h1M4 20.5h1M7 20.5h3M13 20.5h1M18 20.5h2M25 20.5h1M27 20.5h2M30 20.5h3M34 20.5h1M3 21.5h2M6 21.5h1M10 21.5h2M13 21.5h5M19 21.5h2M25 21.5h3M29 21.5h1M31 21.5h4M2 22.5h2M7 22.5h2M10 22.5h4M15 22.5h1M19 22.5h1M21 22.5h1M24 22.5h1M26 22.5h1M29 22.5h3M33 22.5h1M2 23.5h1M5 23.5h1M9 23.5h1M11 23.5h1M14 23.5h1M22 23.5h2M27 23.5h4M32 23.5h1M2 24.5h1M4 24.5h2M8 24.5h2M12 24.5h2M16 24.5h2M19 24.5h1M21 24.5h1M24 24.5h3M33 24.5h1M2 25.5h1M5 25.5h1M10 25.5h1M13 25.5h2M17 25.5h1M19 25.5h4M24 25.5h2M29 25.5h1M31 25.5h2M34 25.5h1M2 26.5h2M5 26.5h4M10 26.5h1M14 26.5h1M16 26.5h1M18 26.5h1M21 26.5h1M26 26.5h5M33 26.5h2M10 27.5h2M13 27.5h1M15 27.5h1M18 27.5h2M26 27.5h1M30 27.5h3M34 27.5h1M2 28.5h7M12 28.5h2M15 28.5h2M18 28.5h4M23 28.5h1M25 28.5h2M28 28.5h1M30 28.5h1M32 28.5h2M2 29.5h1M8 29.5h1M10 29.5h2M14 29.5h1M17 29.5h2M20 29.5h1M25 29.5h2M30 29.5h4M2 30.5h1M4 30.5h3M8 30.5h1M11 30.5h1M13 30.5h3M18 30.5h1M23 30.5h1M26 30.5h5M33 30.5h2M2 31.5h1M4 31.5h3M8 31.5h1M15 31.5h3M20 31.5h2M23 31.5h3M27 31.5h1M29 31.5h5M2 32.5h1M4 32.5h3M8 32.5h1M11 32.5h1M15 32.5h2M19 32.5h1M21 32.5h2M24 32.5h3M30 32.5h5M2 33.5h1M8 33.5h1M11 33.5h3M15 33.5h3M20 33.5h2M24 33.5h1M32 33.5h1M2 34.5h7M11 34.5h2M14 34.5h4M20 34.5h1M24 34.5h5M32 34.5h2"/></svg><span class="aq2-qr__badge"><img src="../assets/media/qr-ride.png" alt=""></span></a>
+        <div class="aq2-tx">
+          <h3>To ride</h3>
+          <p>Book, follow your driver live and pay in the app.</p>
+          <div class="aq2-stores">
+            <a href="https://apps.apple.com/us/app/cruise-in-ride/id6760517086" target="_blank" rel="noopener"><img src="../assets/media/app-store.png" alt="">App Store</a>
+            <a href="https://play.google.com/store/apps/details?id=com.cruiseinride.app" target="_blank" rel="noopener"><img src="../assets/media/google-play.png" alt="">Google Play</a>
+          </div>
+        </div>
       </div>
-      <div class="aq-card reveal">
-        <a class="aq-qr" href="https://apps.apple.com/us/app/cruise-in-ride/id6760517086" target="_blank" rel="noopener" aria-label="Apply to drive">
-          <svg viewBox="0 0 45 45" width="45" height="45" class="segno"><path class="qrline" stroke="#fff" d="M2 2.5h7m1 0h1m4 0h4m2 0h1m1 0h1m1 0h2m3 0h1m1 0h3m1 0h7m-41 1h1m5 0h1m1 0h1m1 0h7m1 0h1m3 0h2m3 0h1m2 0h1m1 0h1m1 0h1m5 0h1m-41 1h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m5 0h2m5 0h1m1 0h3m1 0h1m-41 1h1m1 0h3m1 0h1m2 0h1m2 0h2m1 0h3m1 0h3m1 0h1m3 0h6m1 0h1m1 0h3m1 0h1m-41 1h1m1 0h3m1 0h1m2 0h1m4 0h3m1 0h2m1 0h3m4 0h1m2 0h2m1 0h1m1 0h3m1 0h1m-41 1h1m5 0h1m1 0h1m1 0h3m1 0h1m3 0h3m1 0h6m2 0h1m1 0h1m1 0h1m5 0h1m-41 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-33 1h9m2 0h2m2 0h1m1 0h1m1 0h1m3 0h2m-31 1h3m1 0h1m1 0h1m7 0h1m2 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h3m2 0h3m-39 1h1m1 0h2m4 0h5m2 0h1m1 0h1m4 0h1m3 0h1m2 0h2m1 0h3m1 0h3m-39 1h2m2 0h1m2 0h3m4 0h2m2 0h1m1 0h1m2 0h3m4 0h1m2 0h2m-37 1h1m1 0h1m5 0h1m6 0h1m2 0h2m1 0h4m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1m2 0h1m-40 1h6m1 0h2m1 0h1m2 0h2m2 0h4m1 0h4m2 0h1m1 0h3m3 0h2m1 0h1m-41 1h2m2 0h1m4 0h5m1 0h3m1 0h3m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m2 0h2m-38 1h2m1 0h3m3 0h1m3 0h2m2 0h1m6 0h1m1 0h1m2 0h2m-33 1h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h3m4 0h1m1 0h4m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m-39 1h1m1 0h1m1 0h1m2 0h2m7 0h1m1 0h1m1 0h6m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m-41 1h2m1 0h1m3 0h1m2 0h1m3 0h2m2 0h1m1 0h1m1 0h5m1 0h1m1 0h3m1 0h3m3 0h1m-41 1h3m1 0h1m1 0h2m3 0h1m1 0h3m1 0h1m2 0h2m2 0h1m1 0h4m2 0h2m2 0h3m-37 1h1m1 0h1m2 0h3m1 0h1m1 0h2m2 0h2m1 0h2m2 0h4m4 0h1m1 0h1m1 0h2m1 0h1m-36 1h4m1 0h2m1 0h1m2 0h2m5 0h3m1 0h1m1 0h4m3 0h1m1 0h3m-38 1h4m3 0h2m5 0h3m3 0h2m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h3m-41 1h1m4 0h2m1 0h3m2 0h3m1 0h2m1 0h1m2 0h1m3 0h2m1 0h1m1 0h2m3 0h1m-38 1h4m3 0h1m2 0h1m1 0h2m1 0h2m1 0h4m1 0h1m3 0h1m2 0h1m1 0h1m1 0h4m-37 1h2m3 0h2m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m3 0h3m1 0h1m1 0h1m6 0h3m-38 1h2m3 0h1m2 0h1m1 0h1m1 0h2m5 0h1m1 0h1m6 0h1m1 0h5m1 0h2m-40 1h1m1 0h2m1 0h1m6 0h1m2 0h3m1 0h1m6 0h4m1 0h1m2 0h2m2 0h1m-38 1h2m1 0h1m3 0h1m4 0h1m5 0h2m1 0h2m1 0h1m4 0h7m-38 1h1m2 0h2m1 0h1m1 0h3m1 0h4m2 0h4m1 0h1m2 0h8m3 0h2m-39 1h2m2 0h2m2 0h1m2 0h4m1 0h3m1 0h3m6 0h3m2 0h1m1 0h5m-41 1h1m1 0h1m1 0h10m1 0h1m2 0h1m1 0h1m4 0h1m1 0h1m5 0h4m2 0h1m-40 1h1m4 0h1m3 0h2m2 0h1m1 0h1m2 0h1m3 0h1m4 0h1m5 0h5m1 0h1m-40 1h1m1 0h2m2 0h1m3 0h3m4 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h5m1 0h2m-32 1h1m2 0h4m1 0h2m2 0h3m2 0h2m1 0h1m3 0h1m3 0h1m3 0h1m-41 1h7m2 0h1m3 0h2m1 0h2m1 0h4m1 0h4m2 0h3m1 0h1m1 0h1m1 0h1m-39 1h1m5 0h1m2 0h1m2 0h2m1 0h3m1 0h3m1 0h1m2 0h1m3 0h1m1 0h1m3 0h2m-38 1h1m1 0h3m1 0h1m1 0h6m3 0h4m3 0h1m1 0h2m1 0h2m1 0h8m-40 1h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h1m1 0h3m2 0h2m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-41 1h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h3m1 0h3m1 0h2m1 0h2m1 0h4m2 0h1m-40 1h1m5 0h1m2 0h1m1 0h1m6 0h1m9 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-40 1h7m3 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1m2 0h5"/></svg>
-          <span class="aq-qr__badge"><img src="../assets/media/qr-drive.png" alt="" width="320" height="320"></span>
-        </a>
-        <h3>Apply to drive</h3>
-        <p>Scan the QR code to download.</p>
+      <div class="aq2-card reveal">
+        <a class="aq2-qr" href="/get?d=1" target="_blank" rel="noopener" aria-label="To drive"><svg viewBox="0 0 37 37" class="aq2-qr__svg" shape-rendering="crispEdges" aria-hidden="true"><path stroke="#0b0d13" stroke-width="1" d="M2 2.5h7M10 2.5h1M13 2.5h1M15 2.5h2M19 2.5h2M24 2.5h1M26 2.5h1M28 2.5h7M2 3.5h1M8 3.5h1M14 3.5h6M21 3.5h1M26 3.5h1M28 3.5h1M34 3.5h1M2 4.5h1M4 4.5h3M8 4.5h1M10 4.5h1M12 4.5h1M14 4.5h1M16 4.5h1M18 4.5h1M20 4.5h1M23 4.5h4M28 4.5h1M30 4.5h3M34 4.5h1M2 5.5h1M4 5.5h3M8 5.5h1M16 5.5h1M20 5.5h4M25 5.5h2M28 5.5h1M30 5.5h3M34 5.5h1M2 6.5h1M4 6.5h3M8 6.5h1M10 6.5h1M16 6.5h1M19 6.5h1M22 6.5h1M26 6.5h1M28 6.5h1M30 6.5h3M34 6.5h1M2 7.5h1M8 7.5h1M12 7.5h2M15 7.5h1M17 7.5h1M20 7.5h1M22 7.5h1M24 7.5h1M28 7.5h1M34 7.5h1M2 8.5h7M10 8.5h1M12 8.5h1M14 8.5h1M16 8.5h1M18 8.5h1M20 8.5h1M22 8.5h1M24 8.5h1M26 8.5h1M28 8.5h7M10 9.5h3M16 9.5h1M18 9.5h1M20 9.5h1M22 9.5h1M24 9.5h1M26 9.5h1M7 10.5h2M13 10.5h2M16 10.5h2M19 10.5h4M26 10.5h1M28 10.5h1M30 10.5h1M32 10.5h1M34 10.5h1M2 11.5h1M4 11.5h3M9 11.5h1M11 11.5h4M17 11.5h3M23 11.5h3M27 11.5h1M29 11.5h2M33 11.5h1M3 12.5h1M5 12.5h1M7 12.5h5M14 12.5h1M17 12.5h2M20 12.5h3M24 12.5h1M28 12.5h2M31 12.5h3M2 13.5h1M4 13.5h1M7 13.5h1M12 13.5h1M15 13.5h2M21 13.5h3M25 13.5h1M27 13.5h1M29 13.5h1M31 13.5h4M2 14.5h1M4 14.5h1M6 14.5h1M8 14.5h3M15 14.5h2M19 14.5h2M23 14.5h1M26 14.5h1M28 14.5h2M31 14.5h1M33 14.5h2M2 15.5h1M4 15.5h4M11 15.5h2M16 15.5h2M19 15.5h2M23 15.5h1M25 15.5h1M27 15.5h3M31 15.5h2M34 15.5h1M4 16.5h1M8 16.5h1M13 16.5h2M16 16.5h2M21 16.5h2M24 16.5h1M27 16.5h2M30 16.5h4M3 17.5h1M7 17.5h1M10 17.5h2M13 17.5h3M18 17.5h1M20 17.5h1M22 17.5h1M29 17.5h1M31 17.5h2M34 17.5h1M2 18.5h1M4 18.5h1M8 18.5h1M10 18.5h1M13 18.5h1M16 18.5h2M22 18.5h1M27 18.5h1M29 18.5h3M3 19.5h1M5 19.5h2M9 19.5h1M12 19.5h2M15 19.5h1M19 19.5h1M23 19.5h1M25 19.5h2M28 19.5h1M34 19.5h1M3 20.5h2M7 20.5h3M13 20.5h2M19 20.5h1M21 20.5h2M25 20.5h1M28 20.5h1M30 20.5h3M34 20.5h1M4 21.5h1M7 21.5h1M10 21.5h2M14 21.5h4M19 21.5h3M25 21.5h2M29 21.5h1M31 21.5h4M3 22.5h1M6 22.5h3M10 22.5h3M14 22.5h2M18 22.5h2M24 22.5h1M29 22.5h3M33 22.5h1M2 23.5h2M5 23.5h1M7 23.5h1M9 23.5h1M11 23.5h1M13 23.5h2M23 23.5h1M25 23.5h3M29 23.5h2M32 23.5h1M2 24.5h1M4 24.5h6M12 24.5h3M16 24.5h2M19 24.5h1M24 24.5h1M33 24.5h1M2 25.5h1M5 25.5h1M7 25.5h1M10 25.5h1M13 25.5h1M18 25.5h4M24 25.5h1M29 25.5h1M31 25.5h2M34 25.5h1M2 26.5h2M5 26.5h2M8 26.5h1M10 26.5h1M14 26.5h1M16 26.5h1M18 26.5h1M26 26.5h5M33 26.5h2M10 27.5h2M13 27.5h1M15 27.5h1M18 27.5h2M26 27.5h1M30 27.5h3M34 27.5h1M2 28.5h7M11 28.5h1M13 28.5h1M15 28.5h1M18 28.5h4M23 28.5h1M25 28.5h2M28 28.5h1M30 28.5h1M32 28.5h2M2 29.5h1M8 29.5h1M10 29.5h1M14 29.5h2M17 29.5h2M25 29.5h2M30 29.5h4M2 30.5h1M4 30.5h3M8 30.5h1M11 30.5h6M18 30.5h3M23 30.5h1M26 30.5h5M33 30.5h2M2 31.5h1M4 31.5h3M8 31.5h1M11 31.5h1M16 31.5h2M19 31.5h3M24 31.5h2M27 31.5h1M29 31.5h4M34 31.5h1M2 32.5h1M4 32.5h3M8 32.5h1M11 32.5h1M19 32.5h1M21 32.5h3M25 32.5h2M30 32.5h5M2 33.5h1M8 33.5h1M11 33.5h1M13 33.5h1M17 33.5h1M19 33.5h1M21 33.5h1M24 33.5h1M32 33.5h1M2 34.5h7M11 34.5h2M15 34.5h1M17 34.5h3M23 34.5h1M25 34.5h4M31 34.5h1M33 34.5h1"/></svg><span class="aq2-qr__badge"><img src="../assets/media/qr-drive.png" alt=""></span></a>
+        <div class="aq2-tx">
+          <h3>To drive</h3>
+          <p>Sign up as a driver and start getting rides.</p>
+          <div class="aq2-stores">
+            <a href="https://apps.apple.com/us/app/cruise-in-ride/id6760517086" target="_blank" rel="noopener"><img src="../assets/media/app-store.png" alt="">App Store</a>
+            <a href="https://play.google.com/store/apps/details?id=com.cruiseinride.app" target="_blank" rel="noopener"><img src="../assets/media/google-play.png" alt="">Google Play</a>
+          </div>
+        </div>
       </div>
   </div>
 </section>
@@ -408,7 +803,7 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
   </div>
 </footer>
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.js"></script>
-<script src="../assets/home.js?v=20261115a"></script>
+<script src="../assets/home.js?v=20261224a"></script>
 <a class="wa-fab" href="https://wa.me/18019091813" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 <script src="../assets/account.js?v=20261222a" defer></script>
 <script src="../assets/nav-role.js?v=20261017a" defer></script>
@@ -419,6 +814,43 @@ document.addEventListener('click',function(e){
   if(!a)return;
   try{localStorage.setItem('cir_lang',/^\/en(\/|$)/.test(new URL(a.href,location.href).pathname)?'en':'es');}catch(_){}
 },true);
+</script>
+<script id="modern-motion">
+/* Entrada y salida de lo nuevo al hacer scroll. Un solo observador; nada de
+   esto corre con "reducir movimiento" ni en navegadores sin IntersectionObserver
+   (ahí todo queda visible). */
+(function(){
+  if(!('IntersectionObserver' in window))return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var GROUPS=[
+    '#por-hora .sec-head','#por-hora .hc','#por-hora .hx-photo','#por-hora .hx-use','#por-hora .hy',
+    '#descarga .sec-head','#descarga .aq2-card'
+  ];
+  var els=[];
+  GROUPS.forEach(function(sel){
+    var list=document.querySelectorAll(sel);
+    for(var k=0;k<list.length;k++){
+      var el=list[k];
+      el.classList.add('mx');
+      /* las que van en fila entran una tras otra */
+      el.style.setProperty('--mxd',(list.length>1?k*90:0)+'ms');
+      els.push(el);
+    }
+  });
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var el=e.target,r=e.boundingClientRect;
+      var shown=e.isIntersecting&&(e.intersectionRatio>=0.16||e.intersectionRect.height>=150);
+      if(shown){el.classList.remove('mx-up');el.classList.add('mx-in');}
+      else{
+        el.classList.remove('mx-in');
+        /* se fue por arriba: sale hacia arriba y, al volver, baja desde ahí */
+        el.classList.toggle('mx-up',r.top<0);
+      }
+    });
+  },{threshold:[0,0.08,0.16,0.3,0.6]});
+  els.forEach(function(el){io.observe(el);});
+})();
 </script>
 </body>
 </html>
