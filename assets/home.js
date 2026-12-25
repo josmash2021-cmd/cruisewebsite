@@ -356,52 +356,11 @@
       ['road-primary', 'road-secondary-tertiary', 'road-primary-link', 'road-secondary-tertiary-link', 'bridge-primary', 'bridge-secondary-tertiary', 'bridge-primary-link', 'tunnel-primary', 'tunnel-secondary-tertiary', 'tunnel-primary-link'].forEach(function (lid) { _sp(lid, 'line-color', GREY_ROAD); });
       ['road-primary-case', 'road-secondary-tertiary-case', 'bridge-primary-case', 'bridge-secondary-tertiary-case', 'tunnel-primary-case', 'tunnel-secondary-tertiary-case'].forEach(function (lid) { _sp(lid, 'line-color', GREY_CASE); });
       ['road-street', 'road-minor', 'road-minor-low', 'road-street-low', 'road-service-link', 'road-path', 'road-pedestrian', 'bridge-street', 'bridge-minor', 'tunnel-street', 'tunnel-minor'].forEach(function (lid) { _sp(lid, 'line-color', GREY_MINOR); });
-      /* ── mapa "de noche" con la lectura de Google (dueño 2026-12-24) ──
-         dark-v11 dibuja TODAS las calles en una sola capa (road-simple) y de un
-         solo gris: no se distinguía una autopista de una calle de barrio (los
-         ids de arriba son de un estilo anterior y casi ninguno existe). Aquí:
-         jerarquía por clase (autopista dorado apagado > avenida > calle), agua
-         más oscura que la tierra, parques en verde oscuro, letra Roboto y solo
-         los nombres de las vías principales hasta acercarse. */
-      (function () {
-        function pp(id, prop, val) { try { if (map.getLayer(id)) map.setPaintProperty(id, prop, val); } catch (e) {} }
-        function sl(id, prop, val) { try { if (map.getLayer(id)) map.setLayoutProperty(id, prop, val); } catch (e) {} }
-        var LAND = '#111a31';
-        var byClass = ['match', ['get', 'class'],
-          ['motorway', 'trunk'], '#9a8647',
-          ['motorway_link', 'trunk_link'], '#7d6f43',
-          'primary', '#5c6b93',
-          ['secondary', 'tertiary'], '#445278',
-          '#2c3858'];
-        ['road-simple', 'bridge-simple', 'tunnel-simple'].forEach(function (id) { pp(id, 'line-color', byClass); });
-        pp('bridge-case-simple', 'line-color', '#0a1124');
-        pp('land', 'background-color', LAND);
-        pp('water', 'fill-color', '#060c1a');
-        pp('waterway', 'line-color', '#060c1a');
-        pp('landuse', 'fill-color', ['match', ['get', 'class'], ['park', 'pitch', 'golf_course', 'cemetery', 'grass', 'wood', 'scrub'], '#112b2c', '#141f3b']);
-        pp('landcover', 'fill-color', '#112b2c');
-        pp('national-park', 'fill-color', '#112b2c');
-        pp('aeroway-polygon', 'fill-color', '#1c2a4d');
-        pp('aeroway-line', 'line-color', '#31416d');
-        pp('building', 'fill-color', '#17223f');
-        var FONT = ['Roboto Medium', 'Arial Unicode MS Regular'];
-        ['road-label-simple', 'settlement-major-label', 'settlement-minor-label', 'settlement-subdivision-label',
-         'poi-label', 'airport-label', 'natural-point-label', 'natural-line-label', 'water-point-label',
-         'water-line-label', 'waterway-label', 'state-label'].forEach(function (id) { sl(id, 'text-font', FONT); });
-        pp('road-label-simple', 'text-color', '#93a0bd');
-        pp('road-label-simple', 'text-halo-color', LAND);
-        pp('road-label-simple', 'text-halo-width', 1.2);
-        try {
-          if (map.getLayer('road-label-simple')) map.setFilter('road-label-simple', ['all', ['has', 'name'],
-            ['step', ['zoom'], ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary'], true, false], 14, true]]);
-        } catch (e) {}
-        ['settlement-major-label', 'settlement-minor-label'].forEach(function (id) {
-          pp(id, 'text-color', '#e3e8f4'); pp(id, 'text-halo-color', LAND); pp(id, 'text-halo-width', 1.4);
-        });
-        pp('settlement-subdivision-label', 'text-color', '#8591ad');
-        pp('poi-label', 'text-color', '#94a6cc');
-        pp('airport-label', 'text-color', '#c9d3ea');
-      })();
+      /* mapa "de noche": el mismo de la página de reservar (assets/map-style.js):
+         autopistas en azul claro, de cerca calles anchas con carriles, escudos
+         de ruta, semáforos y flechas. Los comercios quedan apagados aquí (más
+         abajo se esconde poi-label): en esta página el mapa es fondo. */
+      if (window.CruiseMapStyle) { window.CruiseMapStyle.night(map); window.CruiseMapStyle.detail(map); }
       /* pines dorados animados y ruta dibujándose: recogida → aeropuerto.
          Reutilizable: arranque (ciudad default), GPS en vivo y "Cambiar ciudad". */
       function removeDemoLayers() {
