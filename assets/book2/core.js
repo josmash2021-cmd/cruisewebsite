@@ -652,6 +652,33 @@ function _ease(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;}
    pantalla de reservar (un punto, zoom 15) no debe volver cada vez que la
    hoja cambia de alto — dejaba el mapa del viaje mirando a otro lado */
 function _tripOwnsCamera(){try{return !!(window.B2Trip&&B2Trip.active&&B2Trip.active());}catch(_){return false;}}
+var _cineEnd=0;   /* hasta cuándo dura el vuelo de entrada de una ruta (0 = no hay) */
+var _fitSeq=0;
+/* Con la cámara ya puesta se comprueba que la ruta ENTERA quedó dentro del
+   hueco visible (dueño 2026-12-24: "debe verse completa la ruta"). Inclinada,
+   el encuadre de Mapbox es aproximado, y en el teléfono el hueco entre el
+   borde de arriba y la hoja es angosto. Si algo quedó fuera, se aleja lo
+   justo sin mover el centro del hueco; hasta 3 veces. */
+function _ensureWhole(coords,seq,tries){
+  try{
+    if(seq!==_fitSeq||userMoved||!lastFit||lastFit.coords!==coords||_tripOwnsCamera())return;
+    if(map.isMoving()||Date.now()<_cineEnd-60)return;
+    var pad=_pad(lastFit.o.padding,true),W=mapEl.clientWidth,H=mapEl.clientHeight;
+    var x0=pad.left,x1=W-pad.right,y0=pad.top,y1=H-pad.bottom,bw=Math.max(40,x1-x0),bh=Math.max(40,y1-y0),over=0;
+    var step=Math.max(1,Math.floor(coords.length/240));
+    var see=function(c){
+      var q=map.project(c);
+      var ex=Math.max(x0-q.x,q.x-x1,0)/bw,ey=Math.max(y0-q.y,q.y-y1,0)/bh;
+      if(ex>over)over=ex;if(ey>over)over=ey;
+    };
+    for(var i=0;i<coords.length;i+=step)see(coords[i]);
+    see(coords[coords.length-1]);
+    if(over<=0.012||(tries||0)>=3)return;
+    var dz=Math.log(1+2*over+0.04)/Math.LN2;
+    map.easeTo({zoom:map.getZoom()-dz,around:map.unproject([(x0+x1)/2,(y0+y1)/2]),duration:reduceMotion?0:260,essential:true});
+    map.once('moveend',function(){_ensureWhole(coords,seq,(tries||0)+1);});
+  }catch(_){}
+}
 function fit(coords,o){
   o=o||{};
   if(!coords||!coords.length||_tripOwnsCamera())return Promise.resolve();
@@ -659,6 +686,9 @@ function fit(coords,o){
   return mapReady.then(function(){
     if(!lastFit||lastFit.coords!==coords)return;
     var pad=_pad(o.padding,true),dur=reduceMotion?0:(o.duration!=null?o.duration:750);
+    var seq=++_fitSeq;
+    /* un encuadre largo con inclinación propia es el vuelo de entrada */
+    _cineEnd=(o.pitch!=null&&dur>=900)?Date.now()+dur:0;
     /* nunca padding persistente en el mapa: con un easeTo({padding}) suelto el
        centro de TODOS los encuadres siguientes quedaba corrido */
     try{var tp=map.getPadding();if(tp&&(tp.top||tp.bottom||tp.left||tp.right))map.setPadding({top:0,bottom:0,left:0,right:0});}catch(_){}
@@ -669,7 +699,8 @@ function fit(coords,o){
     var b=new mapboxgl.LngLatBounds(coords[0],coords[0]);
     for(var i=1;i<coords.length;i++)b.extend(coords[i]);
     map.fitBounds(b,{padding:pad,maxZoom:o.maxZoom||16.2,bearing:0,pitch:o.pitch!=null?o.pitch:REST_PITCH,linear:true,duration:dur,easing:_ease,essential:true});
-    if(!dur)_labelSides();
+    if(!dur){_labelSides();_ensureWhole(coords,seq,0);}
+    else map.once('moveend',function(){_ensureWhole(coords,seq,0);});
   });
 }
 /* ── botón de recentrar: solo existe mientras el mapa está movido ─────────
@@ -695,7 +726,12 @@ function recentered(){userMoved=false;_rcShow(false);}
 function refit(dur){
   if(!lastFit||_tripOwnsCamera())return;
   var o={};for(var k in lastFit.o)o[k]=lastFit.o[k];
-  o.duration=dur==null?450:dur;
+  /* En el teléfono la hoja cambia de alto mientras la ruta entra (llegan los
+     precios, se acomoda la lista) y cada cambio re-encuadraba en 0,4 s: el
+     vuelo de entrada de 2,2 s se cortaba y no se veía. Ahora el vuelo sigue
+     hacia el encuadre nuevo con el tiempo que le queda. */
+  var left=_cineEnd-Date.now();
+  o.duration=(left>250&&o.pitch!=null)?left:(dur==null?450:dur);
   fit(lastFit.coords,o);
 }
 function setFitPadding(p){_padOverride=p||null;}

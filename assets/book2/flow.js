@@ -151,7 +151,14 @@ function getRoute(){
   var p=S.pickup,d=S.dropoff;if(!p||!d)return Promise.resolve(null);
   var k=routeKey(p,d);
   if(S.route&&S.route.key===k)return Promise.resolve(S.route);
-  if(_routeCache[k])return _routeCache[k];
+  /* La ruta ya pedida antes sale de la memoria, pero también hay que volver a
+     ponerla como la ruta del viaje: sin esto, al elegir por segunda vez el
+     mismo destino (o volver atrás y entrar de nuevo) la ruta quedaba vacía y
+     no había línea, ni animación de entrada, ni encuadre, ni precios. */
+  if(_routeCache[k])return _routeCache[k].then(function(out){
+    if(out&&S.pickup===p&&S.dropoff===d)S.route=out;
+    return out;
+  });
   var u=MBX+'/directions/v5/mapbox/driving/'+p.lng+','+p.lat+';'+d.lng+','+d.lat+'?geometries=geojson&overview=full&access_token='+encodeURIComponent(CFG.mapbox);
   var pr=fetch(u).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
     var r=j&&j.routes&&j.routes[0];if(!r)throw new Error('no route');
