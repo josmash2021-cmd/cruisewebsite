@@ -1634,32 +1634,46 @@ function restoreFlow(){
 function locate(){
   if(!navigator.geolocation)return;
   S.locating=true;
-  var best=Infinity;
+  var best=Infinity,gotPrecise=false,geoAt=null,wid=null;
   function got(pos,precise){
     S.locating=false;
     var acc=pos.coords.accuracy>0?pos.coords.accuracy:9999;
-    /* la lectura precisa manda; una peor nunca reemplaza a una mejor */
-    if(!(acc<best||(precise&&acc<=60)))return;
+    /* manda la lectura más precisa; una peor nunca reemplaza a una mejor */
+    var firstPrecise=precise&&!gotPrecise&&acc<=60;
+    if(!(acc<best*0.8||firstPrecise||best===Infinity))return;
+    if(precise)gotPrecise=true;
     best=Math.min(best,acc);
     var g={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    if(S.gps&&geoAt&&km(geoAt,g)<0.02){g.address=S.gps.address;g.area=S.gps.area;g.state=S.gps.state;}
     S.gps=g;lsSet('b2_last_loc',JSON.stringify(g));
     var first=!S.pickup;
-    if(first)S.pickup={lat:g.lat,lng:g.lng,address:'',sub:'',current:true};
+    if(first)S.pickup={lat:g.lat,lng:g.lng,address:g.address||'',sub:g.area||'',current:true};
     else if(S.pickup.current&&S.step===1&&!S.dropoff){S.pickup.lat=g.lat;S.pickup.lng=g.lng;}
-    reverseGeocode(g.lat,g.lng).then(function(r){
-      if(r){g.address=r.address;g.area=r.area;g.state=r.state;}
-      if(S.pickup&&S.pickup.current&&S.pickup.lat===g.lat&&S.pickup.lng===g.lng){S.pickup.address=g.address||'';S.pickup.sub=g.area||'';S.pickup.state=g.state||null;}
-      if(S.step===1)renderHome();
-    });
+    if(!g.address){
+      geoAt={lat:g.lat,lng:g.lng};
+      reverseGeocode(g.lat,g.lng).then(function(r){
+        if(r){g.address=r.address;g.area=r.area;g.state=r.state;}
+        if(S.pickup&&S.pickup.current&&S.pickup.lat===g.lat&&S.pickup.lng===g.lng){S.pickup.address=g.address||'';S.pickup.sub=g.area||'';S.pickup.state=g.state||null;}
+        if(S.step===1)renderHome();
+      });
+    }
     if(S.step===1)renderHome();
     checkInstant();
+    if(precise&&acc<=8)stop();
   }
+  function stop(){if(wid!=null){try{navigator.geolocation.clearWatch(wid);}catch(_){ }wid=null;}}
   /* Primero la rápida (red, puede quedar a decenas de metros o ser de hace un
-     rato) para no esperar; luego la del GPS, que tarda unos segundos y es la
-     que deja el punto en la casa correcta (dueño 2026-12-25: "yo no estoy en
-     esa ubicación, estoy en la primera casa"). */
+     rato) para no esperar. Luego se escucha al GPS medio minuto y se queda la
+     lectura más precisa: la primera del GPS suele caer a una casa de
+     distancia y se afina en los segundos siguientes (dueño 2026-12-25: "yo no
+     estoy en esa ubicación, estoy en la primera casa"). */
   navigator.geolocation.getCurrentPosition(function(p){got(p,false);},function(){S.locating=false;if(S.step===1)renderHome();},{enableHighAccuracy:false,timeout:9000,maximumAge:60000});
-  navigator.geolocation.getCurrentPosition(function(p){got(p,true);},function(){},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  try{
+    wid=navigator.geolocation.watchPosition(function(p){got(p,true);},function(){},{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+    setTimeout(stop,30000);
+  }catch(_){
+    navigator.geolocation.getCurrentPosition(function(p){got(p,true);},function(){},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  }
 }
 
 /* ── viaje activo al abrir la página (como book.html ~L6348-6510) ─── */
