@@ -192,8 +192,10 @@ function detail(map){
       filter:['all',LINE,X,['==',['to-string',['get','oneway']],'true'],filter],layout:lay,
       paint:{'icon-opacity':['interpolate',['linear'],['zoom'],16.4,0,16.9,1]}});
   }
-  arrows('b2-arrows'+S,['match',['get','class'],['motorway','trunk','tertiary','street','motorway_link','trunk_link','primary_link','secondary_link'],true,false],false);
-  arrows('b2-arrows-m'+S,MID,true);
+  /* solo en las vías a nivel del suelo: en un cruce de puentes unas flechas
+     salían cruzadas encima de otra vía (dueño 2026-12-25) */
+  if(!S){arrows('b2-arrows'+S,['match',['get','class'],['motorway','trunk','tertiary','street','motorway_link','trunk_link','primary_link','secondary_link'],true,false],false);
+    arrows('b2-arrows-m'+S,MID,true);}
   }
   /* el borde ancho y oscuro que el estilo base pone a los puentes asomaba a
      los lados de estas vías y se cortaba en seco donde empieza el puente */
