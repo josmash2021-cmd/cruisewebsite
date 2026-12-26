@@ -64,11 +64,12 @@
   .cruise-auth__inner{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;}
   /* Screens — stacked absolute overlays filling the full section, only one visible at a time */
   .cruise-auth__screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:26px 22px;overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;transform:translateY(14px);transition:opacity 500ms var(--ca-ease),transform 500ms var(--ca-ease);will-change:opacity,transform;}
+  .cruise-auth__screen{padding-bottom:calc(26px + var(--ca-cookie,0px));}
   .cruise-auth__screen.is-active{display:flex;opacity:1;transform:translateY(0);transition:opacity 560ms var(--ca-ease) 160ms,transform 560ms var(--ca-ease) 160ms;}
   .cruise-auth__screen.is-leaving{display:flex;opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity 380ms var(--ca-ease),transform 380ms var(--ca-ease);}
   .cruise-auth__screen::-webkit-scrollbar{display:none;}
   @media (max-width:480px){
-    .cruise-auth__screen{padding:20px 16px;}
+    .cruise-auth__screen{padding:20px 16px;padding-bottom:calc(20px + var(--ca-cookie,0px));}
   }
   /* ═══════════ GATE ═══════════ */
   .cruise-auth__gate{align-items:center;justify-content:center;}
@@ -1335,6 +1336,9 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
     _fetch('/auth/web/send-otp',{method:'POST',body:{identifier:_identifier,lang:lang}})
       .then(function(d){
         if(d&&d.masked) _otpMasked=d.masked;
+        /* cuentas de prueba (Apple y la del dueño): el servidor dice que no
+           hay código que escribir y entran directo, como en la app */
+        if(d&&d.no_code){_enterWithoutCode();return;}
         _resetOtp();
         _updateOtpTexts();
         _startResendTimer();
@@ -1343,6 +1347,22 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
       .catch(function(e){
         if(e&&e.status===429) _toast('Too many attempts, wait a few minutes','err');
         else _toast('Could not send the code. Please try again.','err');
+      });
+  }
+
+  /* Solo como pasajero: la cuenta de prueba no existe como conductor */
+  function _enterWithoutCode(){
+    _fetch('/auth/web/verify-otp',{method:'POST',body:{identifier:_identifier,code:'000000'}})
+      .then(function(d){
+        if(!(d&&d.ok&&d.otp_token)) throw new Error('no token');
+        _otpToken=d.otp_token;
+        _accounts=(Array.isArray(d.accounts)?d.accounts:[]).filter(function(a){return a.role==='rider';});
+        if(_accounts.length&&!_accounts[0].is_new_user) _loginWithOtp('rider');
+        else _routeAfterOtp();
+      })
+      .catch(function(){
+        var en=(document.documentElement.lang||'es').indexOf('en')===0;
+        _toast(en?'Could not sign in. Please try again.':'No se pudo iniciar sesión. Inténtalo de nuevo.','err');
       });
   }
 
@@ -1404,6 +1424,7 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
         d.value=val;
         if(val && idx<otpDigits.length-1) _focusOtpDigit(idx+1);
         _checkOtpComplete();
+        _autoSubmitOtp();
       });
       d.addEventListener('keydown',function(e){
         if(e.key==='Backspace' && !d.value && idx>0){
@@ -1418,6 +1439,7 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
         if(paste.length<6) _focusOtpDigit(paste.length);
         else if(otpDigits[5]) otpDigits[5].focus();
         _checkOtpComplete();
+        _autoSubmitOtp();
       });
       d.addEventListener('focus',function(){d.select();});
     });
@@ -1503,7 +1525,16 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
   var roleBack=$('[data-ca-role-back]');
   if(roleBack) roleBack.addEventListener('click',function(){_go('otp');});
 
+  /* Con el sexto dígito continúa solo: en el teléfono "Siguiente" podía
+     quedar debajo del aviso de cookies y no había cómo seguir (2026-12-25) */
+  var _otpBusy=false;
+  function _autoSubmitOtp(){
+    if(_otpBusy||_otpValue().length!==6) return;
+    setTimeout(function(){if(!_otpBusy&&_otpValue().length===6) _handleOtpNext();},150);
+  }
+
   function _handleOtpNext(){
+    if(_otpBusy) return;
     var v=_otpValue();
     if(!v.length){
       if(otpErr){otpErr.textContent='This field is required';otpErr.classList.add('is-visible');}
@@ -1517,6 +1548,7 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
     }
     if(otpErr){otpErr.textContent='';otpErr.classList.remove('is-visible');}
     if(otpNext) otpNext.disabled=true;
+    _otpBusy=true;
     _fetch('/auth/web/verify-otp',{method:'POST',body:{identifier:_identifier,code:v}})
       .then(function(d){
         if(d&&d.ok&&d.otp_token){
@@ -1530,10 +1562,24 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
       .catch(function(e){
         if(otpErr){otpErr.textContent=(e&&e.status===429)?'Too many attempts, wait a few minutes':'Could not verify the code. Please try again.';otpErr.classList.add('is-visible');}
       })
-      .then(function(){if(otpNext) otpNext.disabled=false;});
+      .then(function(){_otpBusy=false;if(otpNext) otpNext.disabled=false;});
   }
 
   if(otpNext) otpNext.addEventListener('click',_handleOtpNext);
+
+  /* El aviso de cookies no tapa los botones: mientras está en pantalla,
+     cada paso deja libre abajo el alto del aviso */
+  (function(){
+    function fit(){
+      var c=document.querySelector('.cir-cookie');
+      var h=c?Math.ceil(c.getBoundingClientRect().height):0;
+      root.style.setProperty('--ca-cookie',h+'px');
+    }
+    fit();
+    try{new MutationObserver(fit).observe(document.body,{childList:true});}catch(_){}
+    window.addEventListener('resize',fit);
+    setTimeout(fit,600);setTimeout(fit,2000);
+  })();
   if(otpChange) otpChange.addEventListener('click',function(){_go('identifier');});
   if(otpResend) otpResend.addEventListener('click',function(){
     if(otpResend.disabled) return;
