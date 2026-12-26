@@ -246,6 +246,15 @@ function detail(map){
       map.addImage(name,x.getImageData(0,0,w*k,h*k),{pixelRatio:k});
     }catch(e){}
   }
+  /* asfalto + rayas de carril, para line-pattern (alto = ancho de la vía) */
+  img('b2-pat-hw',26,48,function(x,w,h){
+    x.fillStyle='#6272a4';x.fillRect(0,0,w,h);x.fillStyle='rgba(236,240,250,.62)';
+    x.fillRect(0,h/2-h/6-1.1,11,2.2);x.fillRect(0,h/2+h/6-1.1,11,2.2);
+  });
+  img('b2-pat-av',26,48,function(x,w,h){
+    x.fillStyle='#465480';x.fillRect(0,0,w,h);x.fillStyle='rgba(236,240,250,.5)';
+    x.fillRect(0,h/2-1.2,11,2.4);
+  });
   /* ── imágenes ── */
   var POI={ /* clase del tile → color y dibujo (viewBox 24) */
     food:{c:'#f08a3c',d:'M8 3v6.5a2.2 2.2 0 0 0 1.6 2.1V21h1.8v-9.4A2.2 2.2 0 0 0 13 9.5V3h-1.3v5.4h-.9V3H9.6v5.4h-.9V3zM17.5 3c-1.5.6-2.5 2.6-2.5 5.2V13h1.7v8h1.8V3z'},
@@ -294,39 +303,43 @@ function detail(map){
   function add(l){try{if(!has(l.id))map.addLayer(l,before);}catch(e){}}
   /* rampas de entrada y salida: también calle, más angostas */
   var RAMP=['match',['get','class'],['motorway_link','trunk_link'],true,false];
-  add({id:'b2-ramp-case',type:'line',source:SRC,'source-layer':'road',minzoom:13.5,filter:['all',LINE,RAMP],
+  /* Dos pasadas: primero lo que va a nivel del suelo y luego los puentes,
+     para que la calle de arriba tape las rayas de carril de la de abajo
+     (dueño 2026-12-25: las rayas de una vía salían encima del puente). */
+  function surf(S,X){
+  add({id:'b2-ramp-case'+S,type:'line',source:SRC,'source-layer':'road',minzoom:13.5,filter:['all',LINE,X,RAMP],
     layout:{'line-cap':'round','line-join':'round'},
     paint:{'line-color':'#0b1226','line-width':wide(.62)}});
-  add({id:'b2-ramp',type:'line',source:SRC,'source-layer':'road',minzoom:13.5,filter:['all',LINE,RAMP],
+  add({id:'b2-ramp'+S,type:'line',source:SRC,'source-layer':'road',minzoom:13.5,filter:['all',LINE,X,RAMP],
     layout:{'line-cap':'round','line-join':'round'},
     paint:{'line-color':'#56669a','line-width':wide(.52)}});
-  add({id:'b2-hw-case',type:'line',source:SRC,'source-layer':'road',minzoom:13.5,filter:['all',LINE,BIG],
+  add({id:'b2-hw-case'+S,type:'line',source:SRC,'source-layer':'road',minzoom:13.5,filter:['all',LINE,X,BIG],
     layout:{'line-cap':'butt','line-join':'round'},
     paint:{'line-color':'#0b1226','line-width':wide(1.1)}});
-  add({id:'b2-hw',type:'line',source:SRC,'source-layer':'road',minzoom:13.5,filter:['all',LINE,BIG],
+  add({id:'b2-hw'+S,type:'line',source:SRC,'source-layer':'road',minzoom:13.5,filter:['all',LINE,X,BIG],
     layout:{'line-cap':'butt','line-join':'round'},
     paint:{'line-color':'#6272a4','line-width':wide(1)}});
-  add({id:'b2-av-case',type:'line',source:SRC,'source-layer':'road',minzoom:14.5,filter:['all',LINE,MID],
+  add({id:'b2-av-case'+S,type:'line',source:SRC,'source-layer':'road',minzoom:14.5,filter:['all',LINE,X,MID],
     layout:{'line-cap':'butt','line-join':'round'},
     paint:{'line-color':'#0b1226','line-width':wide(.78)}});
-  add({id:'b2-av',type:'line',source:SRC,'source-layer':'road',minzoom:14.5,filter:['all',LINE,MID],
+  add({id:'b2-av'+S,type:'line',source:SRC,'source-layer':'road',minzoom:14.5,filter:['all',LINE,X,MID],
     layout:{'line-cap':'butt','line-join':'round'},
     paint:{'line-color':'#465480','line-width':wide(.68)}});
-  /* rayas de carril: dos en autopista (3 carriles), una en avenida */
-  function lane(id,filter,off){
-    add({id:id,type:'line',source:SRC,'source-layer':'road',minzoom:15.4,filter:['all',LINE,filter],
-      layout:{'line-cap':'butt'},
-      paint:{'line-color':'rgba(236,240,250,.62)','line-dasharray':[5,7],
-        'line-width':['interpolate',['linear'],['zoom'],15.4,.6,18,1.5],
-        'line-offset':['interpolate',['exponential',1.6],['zoom'],15,8*off,16,13*off,17,21*off,18,33*off],
-        'line-opacity':['interpolate',['linear'],['zoom'],15.4,0,16,1]}});
+  /* rayas de carril: dos en autopista (3 carriles), una en avenida. Van
+     DENTRO del dibujo de la calle (un patrón: asfalto + rayas), no en una
+     capa aparte: así la vía que pasa por encima tapa entera a la de abajo y
+     sus rayas no se ven a través (dueño 2026-12-25). */
+  function pat(id,filter,image,k,z0){
+    add({id:id,type:'line',source:SRC,'source-layer':'road',minzoom:z0,filter:['all',LINE,X,filter],
+      layout:{'line-cap':'butt','line-join':'round'},
+      paint:{'line-pattern':image,'line-width':wide(k),
+        'line-opacity':['interpolate',['linear'],['zoom'],z0,0,z0+.6,1]}});
   }
-  lane('b2-lane-a',BIG,1/6);lane('b2-lane-b',BIG,-1/6);
-  add({id:'b2-lane-c',type:'line',source:SRC,'source-layer':'road',minzoom:15.8,filter:['all',LINE,MID],
-    layout:{'line-cap':'butt'},
-    paint:{'line-color':'rgba(236,240,250,.5)','line-dasharray':[5,7],
-      'line-width':['interpolate',['linear'],['zoom'],15.8,.5,18,1.2],
-      'line-opacity':['interpolate',['linear'],['zoom'],15.8,0,16.4,1]}});
+  pat('b2-lane-a'+S,BIG,'b2-pat-hw',1,15.4);
+  pat('b2-lane-c'+S,MID,'b2-pat-av',.68,15.8);
+  }
+  surf('',['!=',['get','structure'],'bridge']);
+  surf('-br',['==',['get','structure'],'bridge']);
   /* flechas del sentido de la vía, muy de cerca (dueño: "faltan las flechas si
      se le hace mucho zoom"). Solo en vías de un sentido: el tile dice cuáles
      son y la línea viene dibujada en el sentido en que se maneja. */
