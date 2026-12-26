@@ -42,53 +42,182 @@
 <!-- sesion: la cabecera no puede parpadear como "sin sesion" al refrescar -->
 <style>html.cir-authed .ch-login{display:none!important}</style>
 <style>
-/* Centro de Ayuda (estilo help center) */
+/* ===== Centro de ayuda 2026 ===== */
 .help-view[hidden]{display:none}
-.help-head{text-align:center;max-width:720px;margin:0 auto}
-.help-head .sec-title{margin:10px 0 12px}
-.help-sub{color:#aab0bb;max-width:560px;margin:0 auto;line-height:1.6}
-.help-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:980px;margin:38px auto 0}
-.help-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 22px 32px;background:#181c23;border:1px solid rgba(255,255,255,.09);border-radius:18px;color:#f2f3f5;font:inherit;cursor:pointer;text-align:center;transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease}
-.help-tile:hover,.help-tile:focus-visible{border-color:#d4af37;transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.5);outline:none}
-.help-tile__ico{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:rgba(212,175,55,.12);color:#d4af37}
-.help-tile__ico svg{width:26px;height:26px}
-.help-tile__name{font-family:Cinzel,serif;font-size:1.12rem;font-weight:600;letter-spacing:.05em;color:#f5d77a}
-.help-tile__desc{font-size:.9rem;color:#aab0bb;line-height:1.5}
-.help-tile__go{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#d4af37}
-.help-tile__go svg{width:15px;height:15px;transition:transform .25s ease}
-.help-tile:hover .help-tile__go svg{transform:translateX(4px)}
-.help-back{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid rgba(255,255,255,.14);border-radius:26px;color:#f2f3f5;font:inherit;font-size:.9rem;font-weight:600;padding:10px 18px;cursor:pointer;transition:border-color .25s ease,color .25s ease;margin-bottom:26px}
-.help-back:hover,.help-back:focus-visible{border-color:#d4af37;color:#f5d77a;outline:none}
-.help-back svg{width:16px;height:16px}
-.acc-group{max-width:840px;margin:8px auto 0;display:flex;flex-direction:column;gap:12px}
-.acc{background:#181c23;border:1px solid rgba(255,255,255,.09);border-radius:18px;overflow:hidden;transition:border-color .25s ease}
-.acc.open{border-color:rgba(212,175,55,.55)}
-.acc-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:19px 22px;background:none;border:0;color:#fff;font:inherit;font-size:1rem;font-weight:600;cursor:pointer;text-align:left}
-.acc-head:focus-visible{outline:2px solid #d4af37;outline-offset:-2px}
-.acc-head .chev{flex:none;width:18px;height:18px;color:#d4af37;transition:transform .3s ease}
-.acc.open>.acc-head .chev{transform:rotate(180deg)}
-.acc-panel{max-height:0;overflow:hidden;transition:max-height .35s ease}
-.acc-body{padding:2px 22px 20px;color:#c3c8d0;line-height:1.65;font-size:.95rem}
-.acc-body a{color:#f5d77a;text-decoration:none;border-bottom:1px solid rgba(212,175,55,.4)}
-.acc-body a:hover{color:#d4af37}
-.acc-body .acc{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.08);border-radius:0}
-.acc-body .acc:first-child{border-top:0}
-.acc-body .acc.open{border-color:transparent}
-.acc-body .acc-head{padding:15px 2px;font-size:.94rem;color:#e8eaee}
-.acc-body .acc-body{padding:0 2px 16px}
-.help-support{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:980px;margin:38px auto 0}
-.help-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:36px 22px;background:#181c23;border:1px solid rgba(255,255,255,.09);border-radius:18px;color:#f2f3f5;text-decoration:none;text-align:center;transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease}
-.help-card:hover,.help-card:focus-visible{border-color:#d4af37;transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.5);outline:none}
-.help-card__ico{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:rgba(212,175,55,.12);color:#d4af37}
-.help-card__ico svg{width:26px;height:26px}
-.help-card__name{font-family:Cinzel,serif;font-size:1.05rem;font-weight:600;letter-spacing:.05em;color:#f5d77a}
-.help-card__val{font-size:.92rem;color:#c3c8d0;word-break:break-word}
-.help-card__hint{font-size:.8rem;color:#aab0bb}
-.help-note{display:flex;align-items:center;justify-content:center;gap:8px;color:#aab0bb;font-size:.88rem;margin:26px auto 0}
-.help-note svg{width:16px;height:16px;color:#d4af37}
-@media(max-width:820px){.help-tiles,.help-support{grid-template-columns:1fr;max-width:480px}}
+.hp{max-width:1240px;padding-top:clamp(120px,15vh,168px);padding-bottom:72px;font-family:'Inter',system-ui,sans-serif;position:relative}
+.hp *{box-sizing:border-box}
+.hp-glow{position:absolute;left:50%;top:40px;width:min(900px,96vw);height:420px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(212,175,55,.16),rgba(212,175,55,0) 70%);pointer-events:none;z-index:0}
+.hp>*:not(.hp-glow){position:relative;z-index:1}
+.hp>.hp-hero,.hp>.hp-top{z-index:6}
+.hp-search{z-index:5}
+.hp-hero{text-align:center;max-width:820px;margin:0 auto}
+.hp-kick{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 12px;border-radius:999px;background:#14171e;border:1px solid rgba(255,255,255,.1);font-size:12.5px;font-weight:600;letter-spacing:.02em;color:#d9dce2}
+.hp-kick i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.55);animation:hpPulse 2.2s ease-out infinite}
+.hp-title{font-family:'Inter',system-ui,sans-serif;font-size:clamp(34px,5vw,62px);font-weight:700;letter-spacing:-.035em;line-height:1.04;color:#fff;margin:20px 0 14px;text-transform:none}
+.hp-title em{font-style:normal;background:linear-gradient(120deg,#f5d77a,#d4af37 60%,#e9c860);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hp-title--sm{font-size:clamp(28px,3.4vw,44px);margin:14px 0 10px}
+.hp-sub{color:#a4abb7;font-size:16.5px;line-height:1.6;max-width:600px;margin:0 auto}
+.hp-sub a,.hp-a__in a{color:#f5d77a;text-decoration:none;border-bottom:1px solid rgba(212,175,55,.4)}
+.hp-sub a:hover,.hp-a__in a:hover{color:#fff;border-color:#f5d77a}
+/* buscador */
+.hp-search{position:relative;max-width:680px;margin:30px auto 0;text-align:left}
+.hp-search__box{display:flex;align-items:center;gap:12px;height:62px;padding:0 18px 0 20px;border-radius:20px;background:#14171e;border:1px solid rgba(255,255,255,.12);transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.hp-search__box:focus-within{border-color:#d4af37;background:#171b23;box-shadow:0 0 0 4px rgba(212,175,55,.14),0 18px 44px rgba(0,0,0,.5)}
+.hp-search__box>svg{flex:none;width:21px;height:21px;color:#d4af37}
+.hp-search input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16.5px}
+.hp-search input::placeholder{color:#7d8491}
+.hp-search input::-webkit-search-cancel-button{display:none}
+.hp-search__x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#cfd3da;cursor:pointer;display:grid;place-items:center;transition:background .2s ease}
+.hp-search__x:hover{background:rgba(255,255,255,.16)}
+.hp-search__x[hidden]{display:none}
+.hp-search__x svg{width:14px;height:14px}
+.hp-search__key{flex:none;font-size:11.5px;font-weight:600;color:#7d8491;border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:3px 7px}
+.hp-results{position:absolute;left:0;right:0;top:calc(100% + 10px);z-index:30;padding:8px;border-radius:20px;background:#14171e;border:1px solid rgba(255,255,255,.12);box-shadow:0 28px 70px rgba(0,0,0,.7);opacity:0;transform:translateY(-6px);pointer-events:none;visibility:hidden;transition:opacity .2s ease,transform .25s cubic-bezier(.22,1,.36,1),visibility .2s}
+.hp-results.is-open{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.hp-res{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border:0;border-radius:14px;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer;transition:background .15s ease}
+.hp-res:hover,.hp-res:focus-visible{background:rgba(212,175,55,.1);outline:none}
+.hp-res__tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hp-res__q{font-size:15px;font-weight:600;line-height:1.35}
+.hp-res__m{font-size:12.5px;color:#8f96a3}
+.hp-res>svg{flex:none;width:16px;height:16px;color:#d4af37;transition:transform .2s ease}
+.hp-res:hover>svg{transform:translateX(3px)}
+.hp-res--foot{border-top:1px solid rgba(255,255,255,.08);border-radius:0 0 14px 14px;margin-top:6px;padding-top:14px}
+.hp-res--foot .hp-res__q{color:#f5d77a;font-weight:600}
+.hp-nores{padding:16px 14px 6px;color:#a4abb7;font-size:14.5px}
+.hp-search--sm{margin:0;max-width:420px;flex:1}
+.hp-search--sm .hp-search__box{height:50px;border-radius:16px;padding:0 14px 0 16px}
+.hp-search--sm input{font-size:15px}
+.hp-search--sm .hp-search__key{display:none}
+/* lo mas buscado */
+.hp-pop{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:20px auto 0;max-width:820px}
+.hp-pop>span{flex:none;white-space:nowrap;font-size:12.5px;font-weight:600;color:#7d8491;margin-right:4px}
+.hp-chip{border:1px solid rgba(255,255,255,.12);background:none;color:#d9dce2;font:inherit;font-size:13.5px;font-weight:500;padding:8px 14px;border-radius:999px;cursor:pointer;transition:border-color .2s ease,color .2s ease,background .2s ease,transform .2s ease}
+.hp-chip:hover,.hp-chip:focus-visible{border-color:#d4af37;color:#f5d77a;background:rgba(212,175,55,.08);transform:translateY(-1px);outline:none}
+/* tres accesos */
+.hp-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:56px auto 0}
+.hp-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:26px 26px 24px;min-height:250px;border-radius:24px;background:#12151c;border:1px solid rgba(255,255,255,.09);color:#fff;font:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:border-color .25s ease,transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,background .25s ease}
+.hp-tile::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(212,175,55,.2),rgba(212,175,55,0));opacity:0;transition:opacity .35s ease;pointer-events:none}
+.hp-tile:hover,.hp-tile:focus-visible{border-color:rgba(212,175,55,.75);transform:translateY(-5px);box-shadow:0 26px 60px rgba(0,0,0,.6);background:#151920;outline:none}
+.hp-tile:hover::after,.hp-tile:focus-visible::after{opacity:1}
+.hp-tile__top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:22px}
+.hp-ic{display:grid;place-items:center;color:#f0cf6a;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.hp-ic svg{width:36px;height:36px;stroke-width:1.5}
+.hp-tile:hover .hp-ic,.hp-ch:hover .hp-ic{transform:scale(1.08)}
+.hp-go{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);color:#cfd3da;transition:background .25s ease,color .25s ease,border-color .25s ease,transform .3s cubic-bezier(.22,1,.36,1)}
+.hp-go svg{width:16px;height:16px}
+.hp-tile:hover .hp-go,.hp-tile:focus-visible .hp-go{background:#d4af37;border-color:#d4af37;color:#14100a;transform:translateX(3px)}
+.hp-tile__name{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.hp-tile__desc{font-size:14.5px;color:#a4abb7;line-height:1.5;margin-top:6px}
+.hp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:20px}
+.hp-tags span{font-size:12px;font-weight:500;color:#c3c8d0;background:rgba(255,255,255,.06);border-radius:999px;padding:5px 10px}
+.hp-tile--gold{background:linear-gradient(150deg,#1d1a10,#12151c 62%);border-color:rgba(212,175,55,.4)}
+/* franja hablar con una persona */
+.hp-talk{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-top:18px;padding:26px 28px;border-radius:24px;background:#12151c;border:1px solid rgba(255,255,255,.09)}
+.hp-talk__t{font-size:21px;font-weight:700;letter-spacing:-.02em;color:#fff;margin:0}
+.hp-talk__s{display:flex;align-items:center;gap:8px;font-size:14px;color:#a4abb7;margin:6px 0 0}
+.hp-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#3ddc84;animation:hpPulse 2.2s ease-out infinite}
+.hp-btns{display:flex;flex-wrap:wrap;gap:10px}
+.hp-btn{display:inline-flex;align-items:center;gap:9px;height:48px;padding:0 20px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:none;color:#fff;font:inherit;font-size:14.5px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;transition:border-color .2s ease,background .2s ease,color .2s ease,transform .2s ease}
+.hp-btn svg{width:18px;height:18px;flex:none}
+.hp-btn:hover,.hp-btn:focus-visible{border-color:#d4af37;color:#f5d77a;background:rgba(212,175,55,.08);transform:translateY(-2px);outline:none}
+.hp-btn--gold{background:linear-gradient(135deg,#f0cf6a,#d4af37 60%,#b8922a);border-color:transparent;color:#14100a}
+.hp-btn--gold:hover,.hp-btn--gold:focus-visible{color:#14100a;background:linear-gradient(135deg,#f7dc85,#deba45 60%,#c29c32);border-color:transparent;box-shadow:0 12px 28px rgba(212,175,55,.3)}
+/* vistas de temas */
+.hp-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+.hp-back{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:none;color:#e8eaee;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .2s ease,color .2s ease,background .2s ease}
+.hp-back svg{width:16px;height:16px;transition:transform .25s ease}
+.hp-back:hover,.hp-back:focus-visible{border-color:#d4af37;color:#f5d77a;outline:none}
+.hp-back:hover svg{transform:translateX(-3px)}
+.hp-head2{max-width:720px;margin:0 0 34px}
+.hp-head2 .hp-sub{margin:0}
+.hp-label{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#d4af37}
+.hp-cols{display:grid;grid-template-columns:310px minmax(0,1fr);gap:26px;align-items:start}
+.hp-cats{position:sticky;top:104px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:22px;background:#12151c;border:1px solid rgba(255,255,255,.09)}
+.hp-cat{position:relative;display:flex;align-items:center;gap:13px;width:100%;padding:12px 12px;border:0;border-radius:15px;background:none;color:#cfd3da;font:inherit;text-align:left;cursor:pointer;transition:background .2s ease,color .2s ease}
+.hp-cat:hover,.hp-cat:focus-visible{background:rgba(255,255,255,.05);color:#fff;outline:none}
+.hp-cat__ic{flex:none;width:28px;height:28px;display:grid;place-items:center;color:#8f96a3;transition:color .2s ease}
+.hp-cat__ic svg{width:24px;height:24px}
+.hp-cat__tx{display:flex;flex-direction:column;gap:2px;font-size:15px;font-weight:600;line-height:1.25}
+.hp-cat__tx small{font-size:12.5px;font-weight:500;color:#7d8491}
+.hp-cat.is-on{background:#1a1e27;color:#fff}
+.hp-cat.is-on .hp-cat__ic,.hp-cat:hover .hp-cat__ic{color:#f0cf6a}
+.hp-pane{display:none}
+.hp-pane.is-on{display:block;animation:hpUp .45s cubic-bezier(.22,1,.36,1) both}
+.hp-pane__t{font-size:24px;font-weight:700;letter-spacing:-.02em;color:#fff;margin:6px 0 16px}
+.hp-qa{border-radius:18px;background:#12151c;border:1px solid rgba(255,255,255,.09);margin-bottom:10px;transition:border-color .25s ease,background .25s ease,box-shadow .4s ease}
+.hp-qa:hover{border-color:rgba(255,255,255,.2)}
+.hp-qa.is-open{border-color:rgba(212,175,55,.55);background:#151920}
+.hp-qa.is-hit{box-shadow:0 0 0 4px rgba(212,175,55,.22)}
+.hp-q{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:20px 22px;border:0;background:none;color:#fff;font:inherit;font-size:16.5px;font-weight:600;line-height:1.35;text-align:left;cursor:pointer}
+.hp-q:focus-visible{outline:2px solid #d4af37;outline-offset:-2px;border-radius:18px}
+.hp-q__pm{flex:none;position:relative;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);transition:background .25s ease,transform .35s cubic-bezier(.22,1,.36,1)}
+.hp-q__pm::before,.hp-q__pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:#d4af37;transition:transform .35s cubic-bezier(.22,1,.36,1),background .25s ease}
+.hp-q__pm::after{transform:rotate(90deg)}
+.hp-qa.is-open .hp-q__pm{background:#d4af37;transform:rotate(180deg)}
+.hp-qa.is-open .hp-q__pm::before,.hp-qa.is-open .hp-q__pm::after{background:#14100a}
+.hp-qa.is-open .hp-q__pm::after{transform:rotate(0deg)}
+.hp-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1)}
+.hp-qa.is-open .hp-a{grid-template-rows:1fr}
+.hp-a>div{overflow:hidden}
+.hp-a__in{padding:0 22px 22px;color:#c3c8d0;font-size:15.5px;line-height:1.7;max-width:760px}
+.hp-more{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:22px;padding:22px 24px;border-radius:20px;background:linear-gradient(150deg,#1d1a10,#12151c 60%);border:1px solid rgba(212,175,55,.3)}
+.hp-more__t{font-size:17px;font-weight:700;color:#fff;margin:0}
+.hp-more__s{font-size:14px;color:#a4abb7;margin:4px 0 0}
+/* soporte */
+.hp-chs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.hp-ch{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:24px 22px 20px;min-height:250px;border-radius:22px;background:#12151c;border:1px solid rgba(255,255,255,.09);color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:border-color .25s ease,transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,background .25s ease}
+.hp-ch:hover,.hp-ch:focus-visible{border-color:rgba(212,175,55,.75);transform:translateY(-5px);box-shadow:0 26px 60px rgba(0,0,0,.6);background:#151920;outline:none}
+.hp-ch--gold{background:linear-gradient(150deg,#1d1a10,#12151c 62%);border-color:rgba(212,175,55,.45)}
+.hp-ch__tag{position:absolute;right:16px;top:18px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#14100a;background:#d4af37;border-radius:999px;padding:4px 9px}
+.hp-ch__name{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-top:20px}
+.hp-ch__val{font-size:14.5px;color:#f0cf6a;font-weight:600;margin-top:5px;word-break:break-word}
+.hp-ch__hint{font-size:13.5px;color:#a4abb7;line-height:1.5;margin-top:8px}
+.hp-ch__cta{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:20px;font-size:14px;font-weight:600;color:#fff}
+.hp-ch__cta svg{width:15px;height:15px;color:#d4af37;transition:transform .25s ease}
+.hp-ch:hover .hp-ch__cta svg{transform:translateX(4px)}
+.hp-emerg{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:14px 18px;border-radius:16px;background:#14171e;border:1px solid rgba(255,255,255,.09);color:#c3c8d0;font-size:14px}
+.hp-emerg svg{flex:none;width:18px;height:18px;color:#ff7a6b}
+.hp-emerg a{color:#fff;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
+/* entrada */
+.hp-an{opacity:1}
+.help-view.hp-in .hp-an{animation:hpUp .65s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes hpUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes hpPulse{0%{box-shadow:0 0 0 0 rgba(61,220,132,.55)}70%{box-shadow:0 0 0 9px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+@media (prefers-reduced-motion:reduce){.help-view.hp-in .hp-an,.hp-pane.is-on{animation:none}.hp-kick i,.hp-dot{animation:none}}
+@media(max-width:1100px){.hp-chs{grid-template-columns:repeat(2,1fr)}.hp-ch{min-height:210px}}
+@media(max-width:900px){
+  .hp{padding-top:104px;padding-bottom:48px}
+  .hp-tiles{grid-template-columns:1fr;gap:12px;margin-top:36px}
+  .hp-tile{min-height:0;padding:20px}
+  .hp-tile__top{margin-bottom:16px}
+  .hp-tags{padding-top:16px}
+  .hp-talk{padding:20px}
+  .hp-btns{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .hp-btn{justify-content:center;padding:0 12px}
+  .hp-cols{grid-template-columns:1fr;gap:16px}
+  .hp-cats{position:static;flex-direction:row;overflow-x:auto;gap:8px;padding:0;background:none;border:0;border-radius:0;margin:0 -24px;padding:0 24px 4px;scrollbar-width:none}
+  .hp-cats::-webkit-scrollbar{display:none}
+  .hp-cat{flex:none;width:auto;gap:8px;padding:9px 15px 9px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px}
+  .hp-cat__ic{width:20px;height:20px}
+  .hp-cat__ic svg{width:19px;height:19px}
+  .hp-cat__tx{font-size:13.5px;white-space:nowrap}
+  .hp-cat__tx small{display:none}
+  .hp-cat.is-on{border-color:#d4af37;background:rgba(212,175,55,.1)}
+  .hp-pane__t{font-size:20px;margin-top:10px}
+  .hp-q{padding:17px 16px;font-size:15.5px}
+  .hp-a__in{padding:0 16px 18px;font-size:15px}
+  .hp-top{margin-bottom:24px}
+  .hp-search--sm{max-width:none;flex:1 1 100%}
+  .hp-search__key{display:none}
+  .hp-search__box{height:56px;border-radius:18px}
+  .hp-pop{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin:16px -24px 0;padding:0 24px 4px;scrollbar-width:none}
+  .hp-pop::-webkit-scrollbar{display:none}
+  .hp-chip{flex:none}
+  .hp-hero{text-align:left}
+  .hp-sub{margin:0}
+}
+@media(max-width:560px){.hp-chs{grid-template-columns:1fr}.hp-ch{min-height:0}.hp-ch__cta{padding-top:16px}.hp-more .hp-btns{grid-template-columns:1fr}}
 /* Chat de soporte en la web */
-button.help-card{font:inherit;cursor:pointer}
 /* panel flotante: sube suavemente desde abajo a la derecha, nunca tapa el header */
 /* panel flotante: entrada y salida suaves desde abajo a la derecha */
 .sc-panel{position:fixed;top:76px;right:20px;bottom:20px;z-index:1200;width:400px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;background:#181c23;border:1px solid rgba(212,175,55,.35);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden;transform-origin:100% 100%;opacity:0;transform:translateY(40px) scale(.96);pointer-events:none;visibility:hidden;transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1),visibility .42s}
@@ -100,8 +229,7 @@ body.sc-open .wa-fab{display:none}
 body.sc-has-chat .wa-fab{display:none!important}
 body.sc-has-chat:not(.sc-open) .sc-fab{display:flex}
 /* en movil ocultamos el footer del sitio para que no se asome detras del panel/teclado */
-body.sc-open{overflow:hidden}
-body.sc-open .cruise-footer{display:none}
+@media(max-width:640px){body.sc-open{overflow:hidden}body.sc-open .cruise-footer{display:none}}
 .sc-fab{position:fixed;right:20px;bottom:20px;z-index:1100;width:56px;height:56px;border-radius:50%;background:#d4af37;color:#14100a;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4);border:0;cursor:pointer;transition:transform .2s ease,opacity .2s ease}
 .sc-fab:hover,.sc-fab:focus-visible{transform:scale(1.06);outline:none}
 .sc-fab svg{width:26px;height:26px}
@@ -158,6 +286,51 @@ body.sc-open .cruise-footer{display:none}
   .sc-panel{top:76px;right:0;left:0;bottom:0;width:100%;max-width:100%;height:calc(100vh - 76px);max-height:calc(100vh - 76px);height:calc(100dvh - 76px);max-height:calc(100dvh - 76px);border-radius:0;border:0;overscroll-behavior:contain}
   .sc-form{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 }
+/* ===== chat 2026 ===== */
+.sc-panel{background:#0f1218;border:1px solid rgba(255,255,255,.12);border-radius:24px;width:412px;font-family:'Inter',system-ui,sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.sc-head{padding:14px 14px 14px 16px;background:#151922;border-bottom:1px solid rgba(255,255,255,.07)}
+.sc-head__t{font-family:'Inter',system-ui,sans-serif;letter-spacing:0;gap:12px;color:#fff;min-width:0}
+.sc-ava{flex:none;position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f0cf6a,#d4af37 60%,#b8922a);color:#14100a}
+.sc-ava svg{width:22px;height:22px}
+.sc-ava::after{content:"";position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#3ddc84;border:2px solid #151922}
+.sc-head__txt{font-size:15.5px;font-weight:700;line-height:1.2}
+.sc-head__txt small{font-family:inherit;font-size:12px;font-weight:500;letter-spacing:0;color:#9aa1ad;margin-top:2px}
+.sc-head__btns{display:flex;align-items:center;gap:8px;flex:none}
+.sc-min{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:#cfd3da;display:grid;place-items:center;cursor:pointer;transition:background .2s ease,color .2s ease}
+.sc-min:hover,.sc-min:focus-visible{background:rgba(255,255,255,.14);color:#fff;outline:none}
+.sc-min svg{width:16px;height:16px}
+.sc-end{border-radius:999px;border-color:rgba(255,255,255,.16);color:#e8eaee;font-size:12.5px;padding:8px 13px;letter-spacing:0}
+.sc-end:hover,.sc-end:focus-visible{border-color:#ff7a6b;color:#ff9c90;background:rgba(255,122,107,.08)}
+.sc-msgs{background:#0f1218;padding:18px 14px;gap:8px}
+.sc-msg{border-radius:20px;padding:11px 15px;font-size:14.5px;box-shadow:none}
+.sc-msg--in{background:#1b2029;border-bottom-left-radius:6px}
+.sc-msg--out{background:linear-gradient(135deg,#f0cf6a,#d4af37);border-bottom-right-radius:6px}
+.sc-msg__who{letter-spacing:.04em;font-size:11px;text-transform:none;color:#d4af37}
+.sc-typing{display:flex;align-items:center;gap:10px;font-style:normal;background:#0f1218;padding:4px 16px 10px;font-size:12.5px}
+.sc-typing[hidden]{display:none}
+.sc-dots{display:inline-flex;gap:4px;padding:10px 12px;border-radius:16px;background:#1b2029}
+.sc-dots i{width:6px;height:6px;border-radius:50%;background:#9aa1ad;animation:scDot 1.1s ease-in-out infinite}
+.sc-dots i:nth-child(2){animation-delay:.15s}.sc-dots i:nth-child(3){animation-delay:.3s}
+@keyframes scDot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.sc-chips{background:#0f1218;padding:4px 14px 12px}
+.sc-chip{border-color:rgba(255,255,255,.16);color:#e8eaee;font-size:13px;padding:8px 13px}
+.sc-form{background:#151922;border-top:1px solid rgba(255,255,255,.07);padding:12px;align-items:center}
+.sc-form input{background:#0f1218;border:1px solid rgba(255,255,255,.1);border-radius:999px;height:44px;padding:0 16px;font-size:14.5px}
+.sc-form>button{width:44px;height:44px;background:linear-gradient(135deg,#f0cf6a,#d4af37 60%,#b8922a)}
+.sc-form>.sc-attach{background:none;border:0;color:#9aa1ad;width:38px}
+.sc-form>.sc-attach:hover{color:#f0cf6a}
+.sc-amenu{background:#151922;border-color:rgba(255,255,255,.12);border-radius:16px}
+.sc-gate{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 28px;gap:0;background:#0f1218}
+.sc-panel.sc-gated .sc-gate{display:flex}
+.sc-panel.sc-gated .sc-msgs,.sc-panel.sc-gated .sc-form,.sc-panel.sc-gated .sc-chips,.sc-panel.sc-gated .sc-typing,.sc-panel.sc-gated .sc-end{display:none}
+.sc-gate__ic{display:grid;place-items:center;color:#f0cf6a}
+.sc-gate__ic svg{width:44px;height:44px;stroke-width:1.5}
+.sc-gate__t{font-size:20px;font-weight:700;letter-spacing:-.02em;color:#fff;margin:20px 0 8px}
+.sc-gate__s{font-size:14.5px;line-height:1.55;color:#a4abb7;margin:0 0 24px;max-width:290px}
+.sc-gate .hp-btn{width:100%;justify-content:center;margin-top:10px;font-family:inherit}
+.sc-fab{background:linear-gradient(135deg,#f0cf6a,#d4af37 60%,#b8922a);width:58px;height:58px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+@media(min-width:641px){.sc-panel.sc-gated{top:auto;height:470px}}
+@media(max-width:640px){.sc-panel{border-radius:0;width:100%}}
 </style>
 <script>
 (function(){
@@ -216,263 +389,120 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
   </div>
 </header><main>
 
-<!-- Vista principal: 3 accesos -->
-<section class="section help-view" id="help-home">
-  <div class="help-head">
-    <span class="kicker">Centro de Ayuda</span>
-    <h1 class="sec-title">¿Cómo podemos <em>ayudarte?</em></h1>
-    <p class="help-sub">Encuentra respuestas rápidas sobre tus viajes, tu cuenta o la app, o habla directamente con nuestro equipo. Estamos disponibles 24/7.</p>
-  </div>
-  <div class="help-tiles">
-    <button class="help-tile" type="button" data-help-view="rider">
-      <span class="help-tile__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="6.6" r="3.1"/><path d="M4.6 19.6c.75-3.5 3.3-5.4 6.4-5.4 1.5 0 2.9.5 4 1.4"/><path d="M17.4 4.8h3.8M18.9 8.4h2.3M19.9 12h1.5"/></svg></span>
-      <span class="help-tile__name">Pasajero</span>
-      <span class="help-tile__desc">Viajes, pagos, tu cuenta y seguridad</span>
-      <span class="help-tile__go">Ver ayuda <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </button>
-    <button class="help-tile" type="button" data-help-view="driver">
-      <span class="help-tile__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 15.2V21M9 11.2 3.4 9.6M15 11.2l5.6-1.6"/></svg></span>
-      <span class="help-tile__name">Conductor</span>
-      <span class="help-tile__desc">Requisitos, ganancias y documentos</span>
-      <span class="help-tile__go">Ver ayuda <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </button>
-    <button class="help-tile" type="button" data-help-view="support">
-      <span class="help-tile__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M20 19a3 3 0 01-3 2h-3"/></svg></span>
-      <span class="help-tile__name">Contactar soporte</span>
-      <span class="help-tile__desc">WhatsApp, correo o chat, 24/7</span>
-      <span class="help-tile__go">Ver ayuda <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </button>
-  </div>
+<!-- Centro de ayuda 2026 -->
+<section class="section help-view hp" id="help-home">
+<div class="hp-glow" aria-hidden="true"></div>
+<div class="hp-hero">
+<span class="hp-kick hp-an" style="--i:0"><i></i>Centro de ayuda · 24/7</span>
+<h1 class="hp-title hp-an" style="--i:1">¿Cómo podemos <em>ayudarte?</em></h1>
+<p class="hp-sub hp-an" style="--i:2">Encuentra respuestas rápidas sobre tus viajes, tu cuenta o la app, o habla directamente con nuestro equipo. Estamos disponibles 24/7.</p>
+<div class="hp-search hp-an" style="--i:3" data-hp-search><div class="hp-search__box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="search" placeholder="Busca tu duda: cobro, cancelar, objeto olvidado…" aria-label="Buscar en el centro de ayuda" autocomplete="off" spellcheck="false"><button class="hp-search__x" type="button" aria-label="Borrar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="hp-search__key" aria-hidden="true">/</span></div><div class="hp-results" role="listbox"></div></div>
+<div class="hp-pop hp-an" style="--i:4"><span>Lo más buscado</span>
+<button class="hp-chip" type="button" data-go="rider/0/0">Mi chófer no llegó</button>
+<button class="hp-chip" type="button" data-go="rider/0/1">Creo que me cobraron de más</button>
+<button class="hp-chip" type="button" data-go="rider/0/3">Quiero cancelar mi viaje</button>
+<button class="hp-chip" type="button" data-go="rider/4/1">Olvidé algo en el vehículo</button>
+<button class="hp-chip" type="button" data-go="rider/2/1">No me llega el código de verificación</button>
+<button class="hp-chip" type="button" data-go="driver/0/1">¿Cómo aplico para ser chófer?</button>
+</div></div>
+<div class="hp-tiles">
+<button class="hp-tile hp-an" style="--i:5" type="button" data-help-view="rider"><span class="hp-tile__top"><span class="hp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="6.6" r="3.1"/><path d="M4.6 19.6c.75-3.5 3.3-5.4 6.4-5.4 1.5 0 2.9.5 4 1.4"/><path d="M17.4 4.8h3.8M18.9 8.4h2.3M19.9 12h1.5"/></svg></span><span class="hp-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="hp-tile__name">Pasajero</span><span class="hp-tile__desc">Viajes, pagos, tu cuenta y seguridad</span><span class="hp-tags"><span>Problemas con un viaje</span><span>Pagos y métodos de pago</span><span>Mi cuenta</span><span>Viajes programados</span><span>Seguridad</span></span></button>
+<button class="hp-tile hp-an" style="--i:6" type="button" data-help-view="driver"><span class="hp-tile__top"><span class="hp-ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" stroke="none" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM4.5 10.2a7.7 7.7 0 0 1 15 0c-2.2-.9-4.7-1.4-7.5-1.4s-5.3.5-7.5 1.4zM4.4 13.1c1.9 0 3.5.3 4.7 1.1 1 .6 1.4 1.6 1.4 2.9l.1 2.5a7.7 7.7 0 0 1-6.2-6.5zM19.6 13.1c-1.9 0-3.5.3-4.7 1.1-1 .6-1.4 1.6-1.4 2.9l-.1 2.5a7.7 7.7 0 0 0 6.2-6.5zM12 10.7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></span><span class="hp-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="hp-tile__name">Conductor</span><span class="hp-tile__desc">Requisitos, ganancias y documentos</span><span class="hp-tags"><span>Empezar a conducir</span><span>Pagos y ganancias</span><span>La app del conductor</span><span>Documentos</span></span></button>
+<button class="hp-tile hp-tile--gold hp-an" style="--i:7" type="button" data-help-view="support"><span class="hp-tile__top"><span class="hp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M20 19a3 3 0 01-3 2h-3"/></svg></span><span class="hp-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="hp-tile__name">Contactar soporte</span><span class="hp-tile__desc">WhatsApp, correo o chat, 24/7</span><span class="hp-tags"><span>Chat en vivo</span><span>WhatsApp</span><span>Llamar</span><span>Correo</span></span></button>
+</div>
+<div class="hp-talk hp-an" style="--i:8"><div><p class="hp-talk__t">¿Prefieres hablar con una persona?</p><p class="hp-talk__s"><span class="hp-dot"></span>Disponible ahora · 24/7</p></div><div class="hp-btns"><button class="hp-btn hp-btn--gold" type="button" data-support-chat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.4c-1.4 0-2.7-.3-3.8-.9L3 20.5l1.6-5.2a8.3 8.3 0 01-1.1-3.8A8.4 8.4 0 0112 3.1a8.4 8.4 0 019 8.4z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>Chat en vivo</button><a class="hp-btn" href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20necesito%20ayuda." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</a><a class="hp-btn" href="tel:+16593052974"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.6 16.4a1 1 0 0 0 1.2-.3l.4-.5a2 2 0 0 1 1.6-.8h2.4a1.8 1.8 0 0 1 1.8 1.8v2.6a1.8 1.8 0 0 1-1.8 1.8A17.2 17.2 0 0 1 3 3.8 1.8 1.8 0 0 1 4.8 2h2.6a1.8 1.8 0 0 1 1.8 1.8v2.4a2 2 0 0 1-.8 1.6l-.5.4a1 1 0 0 0-.3 1.2 13.4 13.4 0 0 0 7 7z"/></svg>Llamar</a><a class="hp-btn" href="mailto:support@cruiseinride.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.8"/><path d="M21.5 7.5 12 13.4 2.5 7.5"/></svg>Correo</a></div></div>
 </section>
-
-<!-- Vista Pasajero -->
-<section class="section help-view" id="help-rider" hidden>
-  <button class="help-back" type="button" data-help-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Centro de Ayuda</button>
-  <div class="help-head">
-    <span class="kicker">Pasajeros</span>
-    <h2 class="sec-title">Ayuda para <em>pasajeros</em></h2>
-    <p class="help-sub">Todo sobre tus viajes con CruiseInRide. Si no encuentras tu respuesta, escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20necesito%20ayuda%20con%20mi%20viaje." target="_blank" rel="noopener">WhatsApp</a>.</p>
-  </div>
-  <div class="acc-group">
-    <div class="acc">
-      <button class="acc-head" type="button" aria-expanded="false">Problemas con un viaje <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="acc-panel"><div class="acc-body">
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">Mi chófer no llegó <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Si pasaron más de 10 minutos de la hora acordada y no tienes noticias de tu chófer, llámanos al <a href="tel:+16593052974">+1 (659) 305-2974</a> o escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20mi%20ch%C3%B3fer%20no%20lleg%C3%B3." target="_blank" rel="noopener">WhatsApp</a>: localizamos a tu chófer o te reasignamos otro vehículo de inmediato, sin costo adicional.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">Creo que me cobraron de más <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Revisamos cada tarifa caso por caso. Escríbenos a <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a> con la fecha, hora y ruta de tu viaje, y te respondemos con el desglose completo. Si hubo un error, ajustamos o reembolsamos la diferencia.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">Veo un cargo en mi tarjeta después de cancelar <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Tranquilo: no es un cobro. Al reservar, tu banco aplica una <strong>retención temporal</strong> (pre-autorización) para verificar la tarjeta. Si cancelas dentro del período gratuito, la retención se libera automáticamente en un plazo de 3 a 7 días hábiles según tu banco. Si pasado ese plazo sigue apareciendo, contáctanos y lo gestionamos.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">Quiero cancelar mi viaje <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Puedes cancelar sin cargo hasta 2 horas antes de la hora de recogida. Llámanos al <a href="tel:+16593052974">+1 (659) 305-2974</a> o escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20quiero%20cancelar%20mi%20viaje." target="_blank" rel="noopener">WhatsApp</a> con tu número de reserva. Las cancelaciones con menos de 2 horas pueden tener un cargo por asignación del vehículo.</div></div>
-        </div>
-      </div></div>
-    </div>
-    <div class="acc">
-      <button class="acc-head" type="button" aria-expanded="false">Pagos y métodos de pago <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="acc-panel"><div class="acc-body">
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cómo agrego una tarjeta? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Inicia sesión en tu cuenta y ve a la sección de métodos de pago para agregar tu tarjeta de crédito o débito. Tus datos viajan cifrados y nunca se almacenan en nuestros servidores: el cobro lo procesa de forma segura nuestra pasarela de pagos.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Aceptan Apple Pay o Google Pay? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Sí. Al pagar tu reserva desde un dispositivo compatible verás las opciones de Apple Pay o Google Pay junto a la tarjeta. El cargo se confirma con tu huella, Face ID o PIN, sin escribir números.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Puedo dejar propina al chófer? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Por supuesto, aunque nunca es obligatoria. Puedes dejarla en efectivo al final del viaje o indicarnos al reservar que deseas agregarla al cargo. El 100% de la propina es para tu chófer.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Puedo pagar en efectivo? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Sí, aceptamos efectivo en la mayoría de los servicios. Indícalo al reservar para que tu chófer esté al tanto. Aun así podríamos pedir una tarjeta como garantía de la reserva.</div></div>
-        </div>
-      </div></div>
-    </div>
-    <div class="acc">
-      <button class="acc-head" type="button" aria-expanded="false">Mi cuenta <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="acc-panel"><div class="acc-body">
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cómo entro a mi cuenta? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Entra en <a href="auth">Iniciar sesión</a> con tu correo o teléfono. Te enviaremos un código de verificación (OTP) de un solo uso: escríbelo y listo, sin contraseñas que recordar.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">No me llega el código de verificación <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Espera unos segundos y revisa la carpeta de spam si es por correo. Verifica que escribiste bien tu número o email y solicita un código nuevo. Si sigue sin llegar, escríbenos a <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a> y verificamos tu cuenta manualmente.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cómo edito mis datos personales? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Con la sesión iniciada, abre tu perfil y toca editar para actualizar nombre, teléfono o correo. Algunos cambios pueden pedir un nuevo código de verificación para proteger tu cuenta.</div></div>
-        </div>
-      </div></div>
-    </div>
-    <div class="acc">
-      <button class="acc-head" type="button" aria-expanded="false">Viajes programados <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="acc-panel"><div class="acc-body">
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cómo programo un viaje con anticipación? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">En <a href="book">Reservar</a> elige la fecha y hora de recogida, el origen y el destino, y confirma. Puedes programar con días o semanas de anticipación: ideal para aeropuertos, eventos y citas importantes. Te enviamos confirmación y recordatorio.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Puedo cancelar un viaje programado sin cargo? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Sí: cancela con al menos 2 horas de anticipación y no se te cobra nada; cualquier retención en tu tarjeta se libera automáticamente. Cancelaciones dentro de las últimas 2 horas pueden tener un cargo, pues el vehículo ya fue asignado para ti.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">Necesito cambiar la hora o la dirección <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20necesito%20modificar%20mi%20reserva." target="_blank" rel="noopener">WhatsApp</a> o llama al <a href="tel:+16593052974">+1 (659) 305-2974</a> con tu número de reserva. Ajustamos hora, origen o destino sin costo si el vehículo aún no va en camino.</div></div>
-        </div>
-      </div></div>
-    </div>
-    <div class="acc">
-      <button class="acc-head" type="button" aria-expanded="false">Seguridad <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="acc-panel"><div class="acc-body">
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cómo sé que mi chófer es de confianza? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Todos nuestros chóferes pasan verificación de antecedentes, revisión de licencia y seguro, y conducen vehículos de nuestra flota Chevrolet Suburban inspeccionados regularmente. Antes de tu viaje recibes el nombre de tu chófer y los datos del vehículo.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">Olvidé algo en el vehículo <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Contáctanos cuanto antes por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20olvid%C3%A9%20algo%20en%20el%20veh%C3%ADculo." target="_blank" rel="noopener">WhatsApp</a> o al <a href="tel:+16593052974">+1 (659) 305-2974</a> con la fecha y hora de tu viaje. Localizamos al chófer y coordinamos la devolución de tu artículo lo antes posible.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cómo reporto un incidente de seguridad? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Tu seguridad es lo primero. Si es una emergencia, llama al 911. Luego repórtanos el incidente al <a href="tel:+16593052974">+1 (659) 305-2974</a> o a <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a>; nuestro equipo lo atiende con prioridad máxima, 24/7.</div></div>
-        </div>
-      </div></div>
-    </div>
-  </div>
-</section>
-
-<!-- Vista Conductor -->
-<section class="section help-view" id="help-driver" hidden>
-  <button class="help-back" type="button" data-help-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Centro de Ayuda</button>
-  <div class="help-head">
-    <span class="kicker">Conductores</span>
-    <h2 class="sec-title">Ayuda para <em>conductores</em></h2>
-    <p class="help-sub">¿Quieres conducir con CruiseInRide o ya eres parte del equipo? Aquí tienes lo esencial. Para aplicar, escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20quiero%20conducir%20con%20ustedes." target="_blank" rel="noopener">WhatsApp</a>.</p>
-  </div>
-  <div class="acc-group">
-    <div class="acc">
-      <button class="acc-head" type="button" aria-expanded="false">Empezar a conducir <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="acc-panel"><div class="acc-body">
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Qué requisitos necesito? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Licencia de conducir vigente, seguro al día, récord de manejo limpio y pasar nuestra verificación de antecedentes. Buscamos personas puntuales, con trato profesional y conocimiento de Alabama y el Sur de Florida.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cómo aplico para ser chófer? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20quiero%20conducir%20con%20ustedes." target="_blank" rel="noopener">WhatsApp</a> o a <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a> con tu nombre, ciudad y experiencia. Nuestro equipo te contacta para la entrevista y el proceso de verificación.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Necesito vehículo propio? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">No necesariamente. La mayoría de nuestros chóferes conducen vehículos de la flota CruiseInRide (Chevrolet Suburban). Si tienes un vehículo que cumple nuestros estándares premium, también podemos evaluarlo.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cuánto tarda el proceso? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Normalmente entre 3 y 7 días, dependiendo de la verificación de antecedentes y de tus documentos. Te mantenemos informado en cada paso por WhatsApp.</div></div>
-        </div>
-      </div></div>
-    </div>
-    <div class="acc">
-      <button class="acc-head" type="button" aria-expanded="false">Pagos y ganancias <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="acc-panel"><div class="acc-body">
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cuándo y cómo recibo mis pagos? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Las ganancias se liquidan semanalmente por depósito directo a tu cuenta bancaria. Cada corte incluye el detalle viaje por viaje para que siempre sepas de dónde viene cada dólar.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cómo se calculan mis ganancias? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Recibes un porcentaje de cada tarifa más bonos por horas pico, servicios nocturnos y viajes al aeropuerto. Las tarifas exactas se confirman durante tu incorporación.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Las propinas son 100% mías? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Sí. Toda propina, en efectivo o agregada al pago con tarjeta, es íntegramente para ti. CruiseInRide no retiene ningún porcentaje de las propinas.</div></div>
-        </div>
-      </div></div>
-    </div>
-    <div class="acc">
-      <button class="acc-head" type="button" aria-expanded="false">La app del conductor <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="acc-panel"><div class="acc-body">
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cómo recibo y acepto viajes? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Los viajes asignados te llegan como notificación con origen, destino, hora y tarifa. Tienes unos segundos para aceptar; al confirmar verás los datos del pasajero y las instrucciones de recogida.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Puedo rechazar un viaje? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Sí, puedes rechazarlo antes de aceptarlo sin penalización ocasional. Si ya lo aceptaste y surge un imprevisto, avísanos de inmediato por WhatsApp para reasignarlo sin afectar al pasajero.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">La app no me funciona, ¿qué hago? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Cierra y vuelve a abrir la app y verifica tu conexión. Si el problema continúa, escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20tengo%20un%20problema%20con%20la%20app%20de%20conductor." target="_blank" rel="noopener">WhatsApp</a>: soporte técnico está disponible 24/7, incluso mientras estás en ruta.</div></div>
-        </div>
-      </div></div>
-    </div>
-    <div class="acc">
-      <button class="acc-head" type="button" aria-expanded="false">Documentos <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="acc-panel"><div class="acc-body">
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Qué documentos debo presentar? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Licencia de conducir vigente, comprobante de seguro, identificación oficial y autorización para la verificación de antecedentes. Puedes enviarlos por WhatsApp al aplicar.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">Mi licencia o seguro está por vencer <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Te avisamos antes del vencimiento. Envíanos el documento renovado por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20env%C3%ADo%20mi%20documento%20renovado." target="_blank" rel="noopener">WhatsApp</a> para mantener tu cuenta activa sin interrupciones; conducir con documentos vencidos suspende la cuenta temporalmente.</div></div>
-        </div>
-        <div class="acc">
-          <button class="acc-head" type="button" aria-expanded="false">¿Cómo actualizo mis datos bancarios? <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-          <div class="acc-panel"><div class="acc-body">Por seguridad, los cambios de cuenta bancaria se hacen con verificación previa. Escríbenos a <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a> desde tu correo registrado y te guiamos en el proceso.</div></div>
-        </div>
-      </div></div>
-    </div>
-  </div>
-</section>
-
-<!-- Vista Soporte -->
-<section class="section help-view" id="help-support" hidden>
-  <button class="help-back" type="button" data-help-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Centro de Ayuda</button>
-  <div class="help-head">
-    <span class="kicker">Soporte</span>
-    <h2 class="sec-title">Contactar <em>soporte</em></h2>
-    <p class="help-sub">Elige la vía que prefieras. Nuestro equipo está disponible 24/7, todos los días del año.</p>
-  </div>
-  <div class="help-support">
-    <a class="help-card help-card--chat" href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20necesito%20ayuda." target="_blank" rel="noopener">
-      <span class="help-card__ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></span>
-      <span class="help-card__name">WhatsApp</span>
-      <span class="help-card__val">+1 (801) 909-1813</span>
-      <span class="help-card__hint">Chat con atención al cliente 24/7: respuesta en minutos</span>
-    </a>
-    <a class="help-card" href="mailto:support@cruiseinride.com">
-      <span class="help-card__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M22 7l-10 6L2 7"/></svg></span>
-      <span class="help-card__name">Correo</span>
-      <span class="help-card__val">support@cruiseinride.com</span>
-      <span class="help-card__hint">Respondemos en menos de 24 horas</span>
-    </a>
-    <button class="help-card" type="button" data-support-chat>
-      <span class="help-card__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.4c-1.4 0-2.7-.3-3.8-.9L3 20.5l1.6-5.2a8.3 8.3 0 01-1.1-3.8A8.4 8.4 0 0112 3.1a8.4 8.4 0 019 8.4z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></span>
-      <span class="help-card__name">Contactar soporte</span>
-      <span class="help-card__hint">Chat en la web, 24/7</span>
-    </button>
-  </div>
-  <p class="help-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg> Atención 24/7, todos los días del año.</p>
-</section>
+<section class="section help-view hp" id="help-rider" hidden>
+<div class="hp-top"><button class="hp-back hp-an" style="--i:0" type="button" data-help-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Centro de Ayuda</button><div class="hp-search hp-search--sm hp-an" style="--i:1" data-hp-search><div class="hp-search__box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="search" placeholder="Buscar en la ayuda…" aria-label="Buscar en el centro de ayuda" autocomplete="off" spellcheck="false"><button class="hp-search__x" type="button" aria-label="Borrar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="hp-search__key" aria-hidden="true">/</span></div><div class="hp-results" role="listbox"></div></div></div>
+<div class="hp-head2"><span class="hp-label hp-an" style="--i:1">Pasajeros</span><h2 class="hp-title hp-title--sm hp-an" style="--i:2">Ayuda para <em>pasajeros</em></h2><p class="hp-sub hp-an" style="--i:3">Todo sobre tus viajes con CruiseInRide. Si no encuentras tu respuesta, escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20necesito%20ayuda%20con%20mi%20viaje." target="_blank" rel="noopener">WhatsApp</a>.</p></div>
+<div class="hp-cols hp-an" style="--i:4"><nav class="hp-cats" role="tablist" aria-label="Temas">
+<button class="hp-cat is-on" type="button" role="tab" aria-selected="true" data-aud="rider" data-hp-cat="0"><span class="hp-cat__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16.5V12l1.7-4.2A2 2 0 0 1 8.6 6.5h6.8a2 2 0 0 1 1.9 1.3L19 12v4.5"/><path d="M3.5 12h17"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/><path d="M9.1 16.5h5.8"/></svg></span><span class="hp-cat__tx">Problemas con un viaje<small>4 respuestas</small></span></button>
+<button class="hp-cat" type="button" role="tab" aria-selected="false" data-aud="rider" data-hp-cat="1"><span class="hp-cat__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.6"/><path d="M2.5 10h19M6.5 15h3.5"/></svg></span><span class="hp-cat__tx">Pagos y métodos de pago<small>4 respuestas</small></span></button>
+<button class="hp-cat" type="button" role="tab" aria-selected="false" data-aud="rider" data-hp-cat="2"><span class="hp-cat__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4"/></svg></span><span class="hp-cat__tx">Mi cuenta<small>3 respuestas</small></span></button>
+<button class="hp-cat" type="button" role="tab" aria-selected="false" data-aud="rider" data-hp-cat="3"><span class="hp-cat__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13v2.6l1.7 1"/></svg></span><span class="hp-cat__tx">Viajes programados<small>3 respuestas</small></span></button>
+<button class="hp-cat" type="button" role="tab" aria-selected="false" data-aud="rider" data-hp-cat="4"><span class="hp-cat__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 2.8v5.4c0 4.6-3 8-7.5 9.8-4.5-1.8-7.5-5.2-7.5-9.8V5.8L12 3z"/><path d="M8.8 12.2l2.3 2.3 4.2-4.6"/></svg></span><span class="hp-cat__tx">Seguridad<small>3 respuestas</small></span></button>
+</nav><div class="hp-panes">
+<div class="hp-pane is-on" role="tabpanel"><h3 class="hp-pane__t">Problemas con un viaje</h3>
+<div class="hp-qa" id="q-rider-0-0" data-go-id="rider/0/0" data-cat="Problemas con un viaje" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>Mi chófer no llegó</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Si pasaron más de 10 minutos de la hora acordada y no tienes noticias de tu chófer, llámanos al <a href="tel:+16593052974">+1 (659) 305-2974</a> o escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20mi%20ch%C3%B3fer%20no%20lleg%C3%B3." target="_blank" rel="noopener">WhatsApp</a>: localizamos a tu chófer o te reasignamos otro vehículo de inmediato, sin costo adicional.</div></div></div></div>
+<div class="hp-qa" id="q-rider-0-1" data-go-id="rider/0/1" data-cat="Problemas con un viaje" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>Creo que me cobraron de más</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Revisamos cada tarifa caso por caso. Escríbenos a <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a> con la fecha, hora y ruta de tu viaje, y te respondemos con el desglose completo. Si hubo un error, ajustamos o reembolsamos la diferencia.</div></div></div></div>
+<div class="hp-qa" id="q-rider-0-2" data-go-id="rider/0/2" data-cat="Problemas con un viaje" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>Veo un cargo en mi tarjeta después de cancelar</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Tranquilo: no es un cobro. Al reservar, tu banco aplica una <strong>retención temporal</strong> (pre-autorización) para verificar la tarjeta. Si cancelas sin cargo, la retención se libera automáticamente en un plazo de 3 a 7 días hábiles según tu banco. Si pasado ese plazo sigue apareciendo, contáctanos y lo gestionamos.</div></div></div></div>
+<div class="hp-qa" id="q-rider-0-3" data-go-id="rider/0/3" data-cat="Problemas con un viaje" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>Quiero cancelar mi viaje</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Puedes cancelarlo tú mismo desde tu viaje en la app o en la web. Es gratis antes de que se asigne un conductor y durante los primeros 2 minutos después. Pasado ese tiempo, si tu conductor ya va en camino, el cargo es lo que ya manejó hacia ti (mínimo $5) y siempre ves el monto antes de confirmar. También puedes llamarnos al <a href="tel:+16593052974">+1 (659) 305-2974</a> o escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20quiero%20cancelar%20mi%20viaje." target="_blank" rel="noopener">WhatsApp</a> con tu número de reserva.</div></div></div></div>
+</div>
+<div class="hp-pane" role="tabpanel"><h3 class="hp-pane__t">Pagos y métodos de pago</h3>
+<div class="hp-qa" id="q-rider-1-0" data-go-id="rider/1/0" data-cat="Pagos y métodos de pago" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cómo agrego una tarjeta?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Inicia sesión en tu cuenta y ve a la sección de métodos de pago para agregar tu tarjeta de crédito o débito. Tus datos viajan cifrados y nunca se almacenan en nuestros servidores: el cobro lo procesa de forma segura nuestra pasarela de pagos.</div></div></div></div>
+<div class="hp-qa" id="q-rider-1-1" data-go-id="rider/1/1" data-cat="Pagos y métodos de pago" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>¿Aceptan Apple Pay o Google Pay?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Sí. Al pagar tu reserva desde un dispositivo compatible verás las opciones de Apple Pay o Google Pay junto a la tarjeta. El cargo se confirma con tu huella, Face ID o PIN, sin escribir números.</div></div></div></div>
+<div class="hp-qa" id="q-rider-1-2" data-go-id="rider/1/2" data-cat="Pagos y métodos de pago" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>¿Puedo dejar propina al chófer?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Por supuesto, aunque nunca es obligatoria. Puedes dejarla en la app o en la web al terminar el viaje, o en efectivo. El 100% de la propina es para tu chófer.</div></div></div></div>
+<div class="hp-qa" id="q-rider-1-3" data-go-id="rider/1/3" data-cat="Pagos y métodos de pago" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>¿Puedo pagar en efectivo?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Sí, aceptamos efectivo en la mayoría de los servicios. Indícalo al reservar para que tu chófer esté al tanto. Aun así podríamos pedir una tarjeta como garantía de la reserva.</div></div></div></div>
+</div>
+<div class="hp-pane" role="tabpanel"><h3 class="hp-pane__t">Mi cuenta</h3>
+<div class="hp-qa" id="q-rider-2-0" data-go-id="rider/2/0" data-cat="Mi cuenta" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cómo entro a mi cuenta?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Entra en <a href="auth">Iniciar sesión</a> con tu correo o teléfono. Te enviaremos un código de verificación (OTP) de un solo uso: escríbelo y listo, sin contraseñas que recordar.</div></div></div></div>
+<div class="hp-qa" id="q-rider-2-1" data-go-id="rider/2/1" data-cat="Mi cuenta" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>No me llega el código de verificación</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Espera unos segundos y revisa la carpeta de spam si es por correo. Verifica que escribiste bien tu número o email y solicita un código nuevo. Si sigue sin llegar, escríbenos a <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a> y verificamos tu cuenta manualmente.</div></div></div></div>
+<div class="hp-qa" id="q-rider-2-2" data-go-id="rider/2/2" data-cat="Mi cuenta" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cómo edito mis datos personales?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Con la sesión iniciada, abre tu perfil y toca editar para actualizar nombre, teléfono o correo. Algunos cambios pueden pedir un nuevo código de verificación para proteger tu cuenta.</div></div></div></div>
+</div>
+<div class="hp-pane" role="tabpanel"><h3 class="hp-pane__t">Viajes programados</h3>
+<div class="hp-qa" id="q-rider-3-0" data-go-id="rider/3/0" data-cat="Viajes programados" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cómo programo un viaje con anticipación?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">En <a href="book">Reservar</a> elige la fecha y hora de recogida, el origen y el destino, y confirma. Puedes programar con días o semanas de anticipación: ideal para aeropuertos, eventos y citas importantes. Te enviamos confirmación y recordatorio.</div></div></div></div>
+<div class="hp-qa" id="q-rider-3-1" data-go-id="rider/3/1" data-cat="Viajes programados" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>¿Puedo cancelar un viaje programado sin cargo?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Sí: es gratis mientras falte más de 1 hora para tu recogida o mientras no tengas conductor asignado, y cualquier retención en tu tarjeta se libera automáticamente. En la última hora, con conductor asignado, el cargo es de $5 ($10 en VIP). Cuando tu conductor ya sale a buscarte, se cobra como cualquier viaje.</div></div></div></div>
+<div class="hp-qa" id="q-rider-3-2" data-go-id="rider/3/2" data-cat="Viajes programados" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>Necesito cambiar la hora o la dirección</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20necesito%20modificar%20mi%20reserva." target="_blank" rel="noopener">WhatsApp</a> o llama al <a href="tel:+16593052974">+1 (659) 305-2974</a> con tu número de reserva. Cambiamos la hora, el origen o el destino. Si cambia la ruta, el precio se ajusta a la nueva.</div></div></div></div>
+</div>
+<div class="hp-pane" role="tabpanel"><h3 class="hp-pane__t">Seguridad</h3>
+<div class="hp-qa" id="q-rider-4-0" data-go-id="rider/4/0" data-cat="Seguridad" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cómo sé que mi chófer es de confianza?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Todos nuestros chóferes pasan verificación de antecedentes, revisión de licencia y seguro, y conducen vehículos de nuestra flota Chevrolet Suburban inspeccionados regularmente. Antes de tu viaje recibes el nombre de tu chófer y los datos del vehículo.</div></div></div></div>
+<div class="hp-qa" id="q-rider-4-1" data-go-id="rider/4/1" data-cat="Seguridad" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>Olvidé algo en el vehículo</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Contáctanos cuanto antes por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20olvid%C3%A9%20algo%20en%20el%20veh%C3%ADculo." target="_blank" rel="noopener">WhatsApp</a> o al <a href="tel:+16593052974">+1 (659) 305-2974</a> con la fecha y hora de tu viaje. Localizamos al chófer y coordinamos la devolución de tu artículo lo antes posible.</div></div></div></div>
+<div class="hp-qa" id="q-rider-4-2" data-go-id="rider/4/2" data-cat="Seguridad" data-aud-name="Pasajeros"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cómo reporto un incidente de seguridad?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Tu seguridad es lo primero. Si es una emergencia, llama al 911. Luego repórtanos el incidente al <a href="tel:+16593052974">+1 (659) 305-2974</a> o a <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a>; nuestro equipo lo atiende con prioridad máxima, 24/7.</div></div></div></div>
+</div>
+<div class="hp-more"><div><p class="hp-more__t">¿No encontraste tu respuesta?</p><p class="hp-more__s">Escríbenos y lo resolvemos contigo.</p></div><div class="hp-btns"><button class="hp-btn hp-btn--gold" type="button" data-support-chat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.4c-1.4 0-2.7-.3-3.8-.9L3 20.5l1.6-5.2a8.3 8.3 0 01-1.1-3.8A8.4 8.4 0 0112 3.1a8.4 8.4 0 019 8.4z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>Chat en vivo</button><a class="hp-btn" href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20necesito%20ayuda." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</a></div></div>
+</div></div></section>
+<section class="section help-view hp" id="help-driver" hidden>
+<div class="hp-top"><button class="hp-back hp-an" style="--i:0" type="button" data-help-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Centro de Ayuda</button><div class="hp-search hp-search--sm hp-an" style="--i:1" data-hp-search><div class="hp-search__box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="search" placeholder="Buscar en la ayuda…" aria-label="Buscar en el centro de ayuda" autocomplete="off" spellcheck="false"><button class="hp-search__x" type="button" aria-label="Borrar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="hp-search__key" aria-hidden="true">/</span></div><div class="hp-results" role="listbox"></div></div></div>
+<div class="hp-head2"><span class="hp-label hp-an" style="--i:1">Conductores</span><h2 class="hp-title hp-title--sm hp-an" style="--i:2">Ayuda para <em>conductores</em></h2><p class="hp-sub hp-an" style="--i:3">¿Quieres conducir con CruiseInRide o ya eres parte del equipo? Aquí tienes lo esencial. Para aplicar, escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20quiero%20conducir%20con%20ustedes." target="_blank" rel="noopener">WhatsApp</a>.</p></div>
+<div class="hp-cols hp-an" style="--i:4"><nav class="hp-cats" role="tablist" aria-label="Temas">
+<button class="hp-cat is-on" type="button" role="tab" aria-selected="true" data-aud="driver" data-hp-cat="0"><span class="hp-cat__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.6c3.4-1.8 6 1.6 9.6 0 1.5-.7 2.9-.8 4.4-.2v9.2c-1.5-.6-2.9-.5-4.4.2-3.6 1.6-6.2-1.8-9.6 0"/></svg></span><span class="hp-cat__tx">Empezar a conducir<small>4 respuestas</small></span></button>
+<button class="hp-cat" type="button" role="tab" aria-selected="false" data-aud="driver" data-hp-cat="1"><span class="hp-cat__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.4c-.5-.9-1.5-1.4-2.8-1.4-1.7 0-2.9.8-2.9 2 0 2.9 5.9 1.3 5.9 4.1 0 1.2-1.2 2-3 2-1.4 0-2.5-.6-3-1.5M12 6.3V8M12 16.1v1.6"/></svg></span><span class="hp-cat__tx">Pagos y ganancias<small>3 respuestas</small></span></button>
+<button class="hp-cat" type="button" role="tab" aria-selected="false" data-aud="driver" data-hp-cat="2"><span class="hp-cat__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.2h3"/></svg></span><span class="hp-cat__tx">La app del conductor<small>3 respuestas</small></span></button>
+<button class="hp-cat" type="button" role="tab" aria-selected="false" data-aud="driver" data-hp-cat="3"><span class="hp-cat__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.8H7.2a2 2 0 0 0-2 2v14.4a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V7.6L14 2.8z"/><path d="M14 2.8v4.8h4.8M8.6 12.6h6.8M8.6 16.2h6.8"/></svg></span><span class="hp-cat__tx">Documentos<small>3 respuestas</small></span></button>
+</nav><div class="hp-panes">
+<div class="hp-pane is-on" role="tabpanel"><h3 class="hp-pane__t">Empezar a conducir</h3>
+<div class="hp-qa" id="q-driver-0-0" data-go-id="driver/0/0" data-cat="Empezar a conducir" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Qué requisitos necesito?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Licencia de conducir vigente, seguro al día, récord de manejo limpio y pasar nuestra verificación de antecedentes. Buscamos personas puntuales, con trato profesional y conocimiento de Alabama y el Sur de Florida.</div></div></div></div>
+<div class="hp-qa" id="q-driver-0-1" data-go-id="driver/0/1" data-cat="Empezar a conducir" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cómo aplico para ser chófer?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20quiero%20conducir%20con%20ustedes." target="_blank" rel="noopener">WhatsApp</a> o a <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a> con tu nombre, ciudad y experiencia. Nuestro equipo te contacta para la entrevista y el proceso de verificación.</div></div></div></div>
+<div class="hp-qa" id="q-driver-0-2" data-go-id="driver/0/2" data-cat="Empezar a conducir" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Necesito vehículo propio?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">No necesariamente. La mayoría de nuestros chóferes conducen vehículos de la flota CruiseInRide (Chevrolet Suburban). Si tienes un vehículo que cumple nuestros estándares premium, también podemos evaluarlo.</div></div></div></div>
+<div class="hp-qa" id="q-driver-0-3" data-go-id="driver/0/3" data-cat="Empezar a conducir" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cuánto tarda el proceso?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Normalmente entre 3 y 7 días, dependiendo de la verificación de antecedentes y de tus documentos. Te mantenemos informado en cada paso por WhatsApp.</div></div></div></div>
+</div>
+<div class="hp-pane" role="tabpanel"><h3 class="hp-pane__t">Pagos y ganancias</h3>
+<div class="hp-qa" id="q-driver-1-0" data-go-id="driver/1/0" data-cat="Pagos y ganancias" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cuándo y cómo recibo mis pagos?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Las ganancias se liquidan semanalmente por depósito directo a tu cuenta bancaria. Cada corte incluye el detalle viaje por viaje para que siempre sepas de dónde viene cada dólar.</div></div></div></div>
+<div class="hp-qa" id="q-driver-1-1" data-go-id="driver/1/1" data-cat="Pagos y ganancias" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cómo se calculan mis ganancias?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Recibes un porcentaje de cada tarifa, más el 100% de tus propinas. El porcentaje exacto se confirma durante tu incorporación.</div></div></div></div>
+<div class="hp-qa" id="q-driver-1-2" data-go-id="driver/1/2" data-cat="Pagos y ganancias" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Las propinas son 100% mías?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Sí. Toda propina, en efectivo o agregada al pago con tarjeta, es íntegramente para ti. CruiseInRide no retiene ningún porcentaje de las propinas.</div></div></div></div>
+</div>
+<div class="hp-pane" role="tabpanel"><h3 class="hp-pane__t">La app del conductor</h3>
+<div class="hp-qa" id="q-driver-2-0" data-go-id="driver/2/0" data-cat="La app del conductor" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cómo recibo y acepto viajes?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Los viajes asignados te llegan como notificación con origen, destino, hora y tarifa. Tienes unos segundos para aceptar; al confirmar verás los datos del pasajero y las instrucciones de recogida.</div></div></div></div>
+<div class="hp-qa" id="q-driver-2-1" data-go-id="driver/2/1" data-cat="La app del conductor" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Puedo rechazar un viaje?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Sí, puedes rechazarlo antes de aceptarlo sin penalización ocasional. Si ya lo aceptaste y surge un imprevisto, avísanos de inmediato por WhatsApp para reasignarlo sin afectar al pasajero.</div></div></div></div>
+<div class="hp-qa" id="q-driver-2-2" data-go-id="driver/2/2" data-cat="La app del conductor" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>La app no me funciona, ¿qué hago?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Cierra y vuelve a abrir la app y verifica tu conexión. Si el problema continúa, escríbenos por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20tengo%20un%20problema%20con%20la%20app%20de%20conductor." target="_blank" rel="noopener">WhatsApp</a>: soporte técnico está disponible 24/7, incluso mientras estás en ruta.</div></div></div></div>
+</div>
+<div class="hp-pane" role="tabpanel"><h3 class="hp-pane__t">Documentos</h3>
+<div class="hp-qa" id="q-driver-3-0" data-go-id="driver/3/0" data-cat="Documentos" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Qué documentos debo presentar?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Licencia de conducir vigente, comprobante de seguro, identificación oficial y autorización para la verificación de antecedentes. Puedes enviarlos por WhatsApp al aplicar.</div></div></div></div>
+<div class="hp-qa" id="q-driver-3-1" data-go-id="driver/3/1" data-cat="Documentos" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>Mi licencia o seguro está por vencer</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Te avisamos antes del vencimiento. Envíanos el documento renovado por <a href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20env%C3%ADo%20mi%20documento%20renovado." target="_blank" rel="noopener">WhatsApp</a> para mantener tu cuenta activa sin interrupciones; conducir con documentos vencidos suspende la cuenta temporalmente.</div></div></div></div>
+<div class="hp-qa" id="q-driver-3-2" data-go-id="driver/3/2" data-cat="Documentos" data-aud-name="Conductores"><button class="hp-q" type="button" aria-expanded="false"><span>¿Cómo actualizo mis datos bancarios?</span><i class="hp-q__pm" aria-hidden="true"></i></button><div class="hp-a"><div><div class="hp-a__in">Por seguridad, los cambios de cuenta bancaria se hacen con verificación previa. Escríbenos a <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a> desde tu correo registrado y te guiamos en el proceso.</div></div></div></div>
+</div>
+<div class="hp-more"><div><p class="hp-more__t">¿No encontraste tu respuesta?</p><p class="hp-more__s">Escríbenos y lo resolvemos contigo.</p></div><div class="hp-btns"><button class="hp-btn hp-btn--gold" type="button" data-support-chat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.4c-1.4 0-2.7-.3-3.8-.9L3 20.5l1.6-5.2a8.3 8.3 0 01-1.1-3.8A8.4 8.4 0 0112 3.1a8.4 8.4 0 019 8.4z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>Chat en vivo</button><a class="hp-btn" href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20necesito%20ayuda." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</a></div></div>
+</div></div></section>
+<section class="section help-view hp" id="help-support" hidden>
+<div class="hp-top"><button class="hp-back hp-an" style="--i:0" type="button" data-help-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Centro de Ayuda</button></div>
+<div class="hp-head2"><span class="hp-label hp-an" style="--i:1">Soporte</span><h2 class="hp-title hp-title--sm hp-an" style="--i:2">Contactar <em>soporte</em></h2><p class="hp-sub hp-an" style="--i:3">Elige la vía que prefieras. Nuestro equipo está disponible 24/7, todos los días del año.</p></div>
+<div class="hp-chs">
+<button class="hp-ch hp-ch--gold hp-an" style="--i:4" type="button" data-support-chat><span class="hp-ch__tag">Recomendado</span><span class="hp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.4c-1.4 0-2.7-.3-3.8-.9L3 20.5l1.6-5.2a8.3 8.3 0 01-1.1-3.8A8.4 8.4 0 0112 3.1a8.4 8.4 0 019 8.4z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></span><span class="hp-ch__name">Chat en vivo</span><span class="hp-ch__val">Chat en la web, 24/7</span><span class="hp-ch__hint">Inicia sesión y escríbenos sin salir de la página</span><span class="hp-ch__cta">Abrir chat <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+<a class="hp-ch hp-an" style="--i:5" href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20necesito%20ayuda." target="_blank" rel="noopener"><span class="hp-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></span><span class="hp-ch__name">WhatsApp</span><span class="hp-ch__val">+1 (801) 909-1813</span><span class="hp-ch__hint">Chat con atención al cliente 24/7: respuesta en minutos</span><span class="hp-ch__cta">Escribir por WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<a class="hp-ch hp-an" style="--i:6" href="tel:+16593052974"><span class="hp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.6 16.4a1 1 0 0 0 1.2-.3l.4-.5a2 2 0 0 1 1.6-.8h2.4a1.8 1.8 0 0 1 1.8 1.8v2.6a1.8 1.8 0 0 1-1.8 1.8A17.2 17.2 0 0 1 3 3.8 1.8 1.8 0 0 1 4.8 2h2.6a1.8 1.8 0 0 1 1.8 1.8v2.4a2 2 0 0 1-.8 1.6l-.5.4a1 1 0 0 0-.3 1.2 13.4 13.4 0 0 0 7 7z"/></svg></span><span class="hp-ch__name">Llamar</span><span class="hp-ch__val">+1 (659) 305-2974</span><span class="hp-ch__hint">Habla con una persona de nuestro equipo</span><span class="hp-ch__cta">Llamar ahora <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<a class="hp-ch hp-an" style="--i:7" href="mailto:support@cruiseinride.com"><span class="hp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.8"/><path d="M21.5 7.5 12 13.4 2.5 7.5"/></svg></span><span class="hp-ch__name">Correo</span><span class="hp-ch__val">support@cruiseinride.com</span><span class="hp-ch__hint">Respondemos en menos de 24 horas</span><span class="hp-ch__cta">Enviar correo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+</div><p class="hp-emerg hp-an" style="--i:8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4L12 3.5z"/><path d="M12 10v4.2M12 17v.2"/></svg><span>¿Es una emergencia? Llama primero al <a href="tel:911">911</a>.</span></p></section>
 
 <!-- Chat de soporte en la web (solo usuarios con sesion) -->
 <div class="sc-panel" id="sc-panel" role="dialog" aria-label="Chat de soporte">
   <div class="sc-head">
-    <span class="sc-head__t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.3 13.3a7.7 7.7 0 0115.4 0"/><rect x="2.8" y="13.2" width="4.2" height="6.5" rx="2.1"/><rect x="17" y="13.2" width="4.2" height="6.5" rx="2.1"/><path d="M20.5 19.5a3 3 0 01-3 3h-3.6"/></svg><span class="sc-head__txt">Cruise Support<small>Powered by AI</small></span></span>
-    <button class="sc-end" type="button" id="sc-end" aria-label="Finalizar chat">Finalizar chat</button>
+    <span class="sc-head__t"><span class="sc-ava"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M20 19a3 3 0 01-3 2h-3"/></svg></span><span class="sc-head__txt">Soporte Cruise<small>En línea · asistente con IA</small></span></span>
+    <span class="sc-head__btns"><button class="sc-end" type="button" id="sc-end" aria-label="Finalizar chat">Finalizar chat</button><button class="sc-min" type="button" id="sc-min" aria-label="Minimizar chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
   </div>
+  <div class="sc-gate" id="sc-gate"><span class="sc-gate__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.6"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><p class="sc-gate__t">Inicia sesión para chatear</p><p class="sc-gate__s">Con tu cuenta vemos tus viajes y te ayudamos más rápido.</p><button class="hp-btn hp-btn--gold" type="button" id="sc-gate-in">Iniciar sesión</button><a class="hp-btn" href="https://wa.me/18019091813?text=Hola%20CruiseInRide%2C%20necesito%20ayuda." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Mejor por WhatsApp</a></div>
   <div class="sc-msgs" id="sc-msgs"></div>
   <div class="sc-chips" id="sc-chips" hidden></div>
-  <div class="sc-typing" id="sc-typing" hidden>El asistente está escribiendo…</div>
+  <div class="sc-typing" id="sc-typing" hidden><span class="sc-dots"><i></i><i></i><i></i></span><span id="sc-typing-tx"></span></div>
   <form class="sc-form" id="sc-form">
     <button type="button" class="sc-attach" id="sc-attach" aria-label="Adjuntar foto o documento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 1 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
     <div class="sc-amenu" id="sc-amenu">
@@ -541,62 +571,140 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
 </footer>
 <script>
 (function(){
-  var views={
-    home:document.getElementById('help-home'),
-    rider:document.getElementById('help-rider'),
-    driver:document.getElementById('help-driver'),
-    support:document.getElementById('help-support')
-  };
-  var pushed=false;
-  function current(){var h=(location.hash||'').replace('#','');return views[h]?h:'home';}
+  var L={"nores": "No encontramos nada con esas palabras.", "ask": "Hablar con soporte"};
+  var ids=['home','rider','driver','support'],views={};
+  ids.forEach(function(k){views[k]=document.getElementById('help-'+k);});
+  var pushed=false,shown=null;
+  function parse(){
+    var h=(location.hash||'').replace('#','').split('/');
+    function n(x){var v=parseInt(x,10);return isNaN(v)?null:v;}
+    return {v:views[h[0]]?h[0]:'home',c:n(h[1]),q:n(h[2])};
+  }
+  function play(sec){sec.classList.remove('hp-in');void sec.offsetWidth;sec.classList.add('hp-in');}
+  function selectCat(aud,i){
+    var sec=views[aud];if(!sec)return;
+    var cats=sec.querySelectorAll('.hp-cat'),panes=sec.querySelectorAll('.hp-pane');
+    if(!cats[i])return;
+    cats.forEach(function(c,k){c.classList.toggle('is-on',k===i);c.setAttribute('aria-selected',k===i?'true':'false');});
+    panes.forEach(function(p,k){p.classList.toggle('is-on',k===i);});
+    if(cats[i].scrollIntoView&&window.matchMedia('(max-width:900px)').matches){cats[i].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}
+  }
+  function setOpen(qa,open){
+    qa.classList.toggle('is-open',open);
+    qa.querySelector('.hp-q').setAttribute('aria-expanded',open?'true':'false');
+  }
+  function openQ(aud,c,q){
+    var qa=document.getElementById('q-'+aud+'-'+c+'-'+q);if(!qa)return;
+    views[aud].querySelectorAll('.hp-qa.is-open').forEach(function(o){if(o!==qa)setOpen(o,false);});
+    setOpen(qa,true);
+    setTimeout(function(){
+      qa.scrollIntoView({block:'center',behavior:'smooth'});
+      qa.classList.add('is-hit');setTimeout(function(){qa.classList.remove('is-hit');},1600);
+    },160);
+  }
   function render(){
-    var v=current(),k;
-    for(k in views){if(views.hasOwnProperty(k)){views[k].hidden=(k!==v);}}
-    if(v!=='home'){window.scrollTo(0,0);}
-  }
-  window.addEventListener('hashchange',render);
-  document.querySelectorAll('[data-help-view]').forEach(function(el){
-    el.addEventListener('click',function(e){
-      e.preventDefault();
-      location.hash=el.getAttribute('data-help-view');
-      pushed=true;
-    });
-  });
-  document.querySelectorAll('[data-help-back]').forEach(function(el){
-    el.addEventListener('click',function(e){
-      e.preventDefault();
-      if(pushed&&history.length>1){pushed=false;history.back();}
-      else{location.hash='';}
-    });
-  });
-  function closeSiblings(acc){
-    var group=acc.parentElement;
-    group.querySelectorAll(':scope > .acc.open').forEach(function(o){
-      if(o!==acc){
-        o.classList.remove('open');
-        var p=o.querySelector(':scope > .acc-panel');if(p){p.style.maxHeight='0px';}
-        var h=o.querySelector(':scope > .acc-head');if(h){h.setAttribute('aria-expanded','false');}
-      }
-    });
-  }
-  function reflow(acc){
-    var p=acc.parentElement?acc.parentElement.closest('.acc.open'):null;
-    while(p){
-      var panel=p.querySelector(':scope > .acc-panel');
-      if(panel){panel.style.maxHeight=panel.scrollHeight+'px';}
-      p=p.parentElement?p.parentElement.closest('.acc.open'):null;
+    var st=parse(),k;
+    for(k in views){if(views.hasOwnProperty(k)){views[k].hidden=(k!==st.v);}}
+    closeAll();
+    if(shown!==st.v){if(shown!==null||st.v!=='home')window.scrollTo(0,0);play(views[st.v]);shown=st.v;}
+    if(st.v==='rider'||st.v==='driver'){
+      if(st.c!==null)selectCat(st.v,st.c);
+      if(st.c!==null&&st.q!==null)openQ(st.v,st.c,st.q);
     }
   }
-  document.querySelectorAll('.acc > .acc-head').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      var acc=btn.parentElement,panel=acc.querySelector(':scope > .acc-panel');
-      var willOpen=!acc.classList.contains('open');
-      closeSiblings(acc);
-      acc.classList.toggle('open',willOpen);
-      btn.setAttribute('aria-expanded',willOpen?'true':'false');
-      panel.style.maxHeight=willOpen?panel.scrollHeight+'px':'0px';
-      if(willOpen){reflow(acc);}
+  function go(h){location.hash=h;pushed=true;}
+  window.addEventListener('hashchange',render);
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-help-view],[data-go],[data-help-back]');
+    if(!el)return;
+    e.preventDefault();
+    if(el.hasAttribute('data-help-back')){
+      if(pushed&&history.length>1){pushed=false;history.back();}else{location.hash='';}
+      return;
+    }
+    go(el.getAttribute('data-help-view')||el.getAttribute('data-go'));
+  });
+  document.querySelectorAll('.hp-cat').forEach(function(b){
+    b.addEventListener('click',function(){selectCat(b.getAttribute('data-aud'),parseInt(b.getAttribute('data-hp-cat'),10));});
+  });
+  document.querySelectorAll('.hp-q').forEach(function(b){
+    b.addEventListener('click',function(){
+      var qa=b.parentElement,will=!qa.classList.contains('is-open');
+      qa.parentElement.querySelectorAll('.hp-qa.is-open').forEach(function(o){if(o!==qa)setOpen(o,false);});
+      setOpen(qa,will);
     });
+  });
+
+  /* buscador */
+  var STOP={de:1,la:1,el:1,los:1,las:1,un:1,una:1,mi:1,mis:1,que:1,con:1,en:1,por:1,para:1,como:1,es:1,se:1,me:1,lo:1,al:1,del:1,the:1,my:1,to:1,of:1,an:1,is:1,in:1,on:1,how:1,mas:1,no:1,muy:1,more:1,not:1,do:1,can:1,and:1,for:1,it:1,was:1};
+  function norm(s){s=(s||'').toLowerCase();try{s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}catch(_){}return s;}
+  function stem(t){return t.length>=7?t.slice(0,t.length-3):(t.length>=5?t.slice(0,t.length-1):t);}
+  var INDEX=[];
+  document.querySelectorAll('.hp-qa').forEach(function(el){
+    INDEX.push({go:el.getAttribute('data-go-id'),t:el.querySelector('.hp-q span').textContent,
+      nt:norm(el.querySelector('.hp-q span').textContent),na:norm(el.querySelector('.hp-a__in').textContent),
+      cat:el.getAttribute('data-cat'),nc:norm(el.getAttribute('data-cat')),aud:el.getAttribute('data-aud-name')});
+  });
+  function find(term){
+    var toks=norm(term).split(/[^a-z0-9]+/).filter(function(x){return x.length>1&&!STOP[x];}).map(stem);
+    if(!toks.length)return null;
+    var out=[];
+    INDEX.forEach(function(it){
+      var s=0,hits=0;
+      toks.forEach(function(tk){
+        if(it.nt.indexOf(tk)>-1){s+=10;hits++;}
+        else if(it.nc.indexOf(tk)>-1){s+=4;hits++;}
+        else if(it.na.indexOf(tk)>-1){s+=1;hits++;}
+      });
+      if(hits)out.push({it:it,s:s});
+    });
+    out.sort(function(a,b){return b.s-a.s;});
+    var top=out.length?out[0].s:0;
+    return out.filter(function(o){return o.s>=top*0.5;}).slice(0,6).map(function(o){return o.it;});
+  }
+  var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  var boxes=[];
+  function closeAll(){boxes.forEach(function(b){b.close();});}
+  document.querySelectorAll('[data-hp-search]').forEach(function(root){
+    var input=root.querySelector('input'),res=root.querySelector('.hp-results'),x=root.querySelector('.hp-search__x');
+    function close(){res.classList.remove('is-open');}
+    function draw(){
+      var v=input.value.trim();
+      x.hidden=!v;
+      if(v.length<2){close();return;}
+      var list=find(v),h='';
+      if(list&&list.length){
+        list.forEach(function(it){
+          h+='<button type="button" class="hp-res" data-go="'+it.go+'"><span class="hp-res__tx"><span class="hp-res__q">'+esc(it.t)+'</span><span class="hp-res__m">'+esc(it.aud)+' · '+esc(it.cat)+'</span></span>'+ARROW+'</button>';
+        });
+      }else{h+='<div class="hp-nores">'+esc(L.nores)+'</div>';}
+      h+='<button type="button" class="hp-res hp-res--foot" data-go="support"><span class="hp-res__tx"><span class="hp-res__q">'+esc(L.ask)+'</span></span>'+ARROW+'</button>';
+      res.innerHTML=h;res.classList.add('is-open');
+    }
+    input.addEventListener('input',draw);
+    input.addEventListener('focus',draw);
+    input.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){close();input.blur();}
+      else if(e.key==='Enter'){e.preventDefault();var f=res.querySelector('.hp-res');if(f&&res.classList.contains('is-open')){input.value='';x.hidden=true;f.click();}}
+      else if(e.key==='ArrowDown'){var f2=res.querySelector('.hp-res');if(f2){e.preventDefault();f2.focus();}}
+    });
+    res.addEventListener('keydown',function(e){
+      var cur=document.activeElement;
+      if(e.key==='ArrowDown'&&cur.nextElementSibling){e.preventDefault();cur.nextElementSibling.focus();}
+      else if(e.key==='ArrowUp'){e.preventDefault();(cur.previousElementSibling&&cur.previousElementSibling.classList.contains('hp-res')?cur.previousElementSibling:input).focus();}
+      else if(e.key==='Escape'){close();input.focus();}
+    });
+    res.addEventListener('click',function(e){if(e.target.closest('.hp-res')){input.value='';x.hidden=true;close();}});
+    x.addEventListener('click',function(){input.value='';x.hidden=true;close();input.focus();});
+    boxes.push({close:close,root:root});
+  });
+  document.addEventListener('click',function(e){boxes.forEach(function(b){if(!b.root.contains(e.target))b.close();});});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='/'&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){
+      var vis=views[parse().v].querySelector('[data-hp-search] input');
+      if(vis){e.preventDefault();vis.focus();}
+    }
   });
   render();
 })();
@@ -654,7 +762,7 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
       head=panel.querySelector('.sc-head');
   if(!panel)return;
   input.placeholder=t('placeholder')||'Escribe tu mensaje…';
-  typing.textContent=t('typing');
+  document.getElementById('sc-typing-tx').textContent=t('typing');
   input.addEventListener('focus',function(){setTimeout(function(){scrollEnd();},120);});
 
   var chatId=null,pollTimer=null,seen={},opening=false,awaitingReply=0,hasUserMsg=false,chatClosed=false,ending=false,rateLimitUntil=0;
@@ -783,7 +891,8 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
   }
 
   function openChat(){
-    if(!token()){goAuth();return;}
+    if(!token()){panel.classList.add('sc-gated','is-open');document.body.classList.add('sc-open');return;}
+    panel.classList.remove('sc-gated');
     panel.classList.add('is-open');
     document.body.classList.add('sc-open');
     input.focus();
@@ -892,6 +1001,11 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
     el.addEventListener('click',function(e){e.preventDefault();openChat();});
   });
   endBtn.addEventListener('click',endChat);
+  var minBtn=document.getElementById('sc-min'),gateIn=document.getElementById('sc-gate-in');
+  if(minBtn)minBtn.addEventListener('click',closeChat);
+  if(gateIn)gateIn.addEventListener('click',function(){try{sessionStorage.setItem('vr_chat_after_auth','1');}catch(_){}goAuth();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('is-open'))closeChat();});
+  try{if(token()&&sessionStorage.getItem('vr_chat_after_auth')){sessionStorage.removeItem('vr_chat_after_auth');setTimeout(openChat,400);}}catch(_){}
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var text=(input.value||'').trim();
