@@ -1199,17 +1199,26 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
   (function(){
     if(!idInput)return;
     var cc=$('[data-ca-id-cc]'),clr=$('[data-ca-id-clear]');
+    var prevDigits='';
     function sync(){
       var v=idInput.value||'';
       var mail=/[a-z@]/i.test(v);
       if(!mail&&v.charAt(0)!=='+'){
         var d=v.replace(/\D/g,'');
-        if(d.length===11&&d.charAt(0)==='1')d=d.slice(1);
-        if(d.length<=10){
-          var f=d.length>6?'('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6):d.length>3?'('+d.slice(0,3)+') '+d.slice(3):d;
-          if(f!==v){idInput.value=f;v=f;}
+        /* un teléfono son 10 dígitos: el undécimo no entra (antes se podía
+           seguir escribiendo y, si empezaba por 1, se comía el primer
+           dígito). Un número pegado con el 1 del país delante lo pierde. */
+        if(d.length>10){
+          if(prevDigits.length>=10) d=prevDigits;
+          else{
+            if(d.length===11&&d.charAt(0)==='1')d=d.slice(1);
+            d=d.slice(0,10);
+          }
         }
-      }
+        prevDigits=d;
+        var f=d.length>6?'('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6):d.length>3?'('+d.slice(0,3)+') '+d.slice(3):d;
+        if(f!==v){idInput.value=f;v=f;}
+      }else{prevDigits='';}
       if(cc)cc.hidden=mail||v.charAt(0)==='+';
       if(clr)clr.hidden=!v;
       if(idContinue&&!idContinue.disabled||idContinue&&!_isValidIdentifier(v)){

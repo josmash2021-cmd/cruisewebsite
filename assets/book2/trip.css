@@ -9,7 +9,8 @@
 :where(.b2t) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
 :where(.b2t) button:disabled{opacity:.45;cursor:default}
 .b2t [hidden]{display:none!important}
-.b2t-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px 14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+.b2t-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px 14px;scrollbar-width:none}
+.b2t-scroll::-webkit-scrollbar{display:none}
 .b2t-foot{flex:none;padding:14px 24px 22px;border-top:1px solid var(--line);display:grid;gap:12px}
 .b2t-in>*{animation:b2tIn .34s cubic-bezier(.22,1,.36,1) both}
 .b2t-in>*:nth-child(2){animation-delay:.03s}.b2t-in>*:nth-child(3){animation-delay:.06s}.b2t-in>*:nth-child(4){animation-delay:.09s}
