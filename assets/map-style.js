@@ -139,7 +139,9 @@ function detail(map){
      (dueño 2026-12-25: las rayas de una vía salían encima del puente). */
   function surf(S,X){
   add({id:'b2-ramp-case'+S,type:'line',source:SRC,'source-layer':'road',minzoom:13.5,filter:['all',LINE,X,RAMP],
-    layout:{'line-cap':'round','line-join':'round'},
+    /* borde sin punta redonda: en la unión con otra vía la punta dibujaba un
+       arco oscuro encima del asfalto (dueño 2026-12-25: "arregla esas uniones") */
+    layout:{'line-cap':'butt','line-join':'round'},
     paint:{'line-color':'#0b1226','line-width':wide(.62)}});
   add({id:'b2-ramp'+S,type:'line',source:SRC,'source-layer':'road',minzoom:13.5,filter:['all',LINE,X,RAMP],
     layout:{'line-cap':'round','line-join':'round'},
@@ -169,6 +171,9 @@ function detail(map){
   pat('b2-lane-a'+S,BIG,'b2-pat-hw',1,15.4);
   pat('b2-lane-c'+S,MID,'b2-pat-av',.68,15.8);
   }
+  /* el borde ancho y oscuro que el estilo base pone a los puentes asomaba a
+     los lados de estas vías y se cortaba en seco donde empieza el puente */
+  try{if(has('bridge-case-simple'))map.setPaintProperty('bridge-case-simple','line-opacity',['interpolate',['linear'],['zoom'],13.3,1,14,0]);}catch(e){}
   surf('',['!=',['get','structure'],'bridge']);
   surf('-br',['==',['get','structure'],'bridge']);
   /* flechas del sentido de la vía, muy de cerca (dueño: "faltan las flechas si
