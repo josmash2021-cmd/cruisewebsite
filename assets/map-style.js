@@ -134,6 +134,12 @@ function detail(map){
   function add(l){try{if(!has(l.id))map.addLayer(l,before);}catch(e){}}
   /* rampas de entrada y salida: también calle, más angostas */
   var RAMP=['match',['get','class'],['motorway_link','trunk_link'],true,false];
+  /* flecha del sentido de la vía, como la pintada en el asfalto: fina, para
+     que quepa dentro de un carril sin pisar las rayas */
+  img('b2-arrow',20,8,function(x,w,h){
+    x.fillStyle='rgba(236,240,250,.9)';
+    x.beginPath();x.moveTo(1,3.1);x.lineTo(11.5,3.1);x.lineTo(11.5,.8);x.lineTo(19,4);x.lineTo(11.5,7.2);x.lineTo(11.5,4.9);x.lineTo(1,4.9);x.closePath();x.fill();
+  });
   /* Dos pasadas: primero lo que va a nivel del suelo y luego los puentes,
      para que la calle de arriba tape las rayas de carril de la de abajo
      (dueño 2026-12-25: las rayas de una vía salían encima del puente). */
@@ -170,27 +176,30 @@ function detail(map){
   }
   pat('b2-lane-a'+S,BIG,'b2-pat-hw',1,15.4);
   pat('b2-lane-c'+S,MID,'b2-pat-av',.68,15.8);
+  /* flechas del sentido, muy de cerca (dueño: "faltan las flechas si se le
+     hace mucho zoom"). Solo en vías de un sentido: el tile dice cuáles son y
+     la línea viene dibujada en el sentido en que se maneja. Van en cada
+     pasada, para que un puente tape las flechas de la vía de abajo, y en
+     avenida (raya al centro) van en el carril derecho, no encima de la raya
+     (dueño 2026-12-25: "arregla las flechas"). */
+  function arrows(id,filter,off){
+    var lay={'symbol-placement':'line','symbol-spacing':['interpolate',['linear'],['zoom'],16.4,170,18,260],
+      'icon-image':'b2-arrow','icon-rotation-alignment':'map','icon-pitch-alignment':'map',
+      'icon-size':['interpolate',['linear'],['zoom'],16.4,.7,18,1.05],
+      'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-padding':2};
+    if(off)lay['icon-offset']=['interpolate',['linear'],['zoom'],16.4,['literal',[0,3.5]],18,['literal',[0,5.4]]];
+    add({id:id,type:'symbol',source:SRC,'source-layer':'road',minzoom:16.4,
+      filter:['all',LINE,X,['==',['to-string',['get','oneway']],'true'],filter],layout:lay,
+      paint:{'icon-opacity':['interpolate',['linear'],['zoom'],16.4,0,16.9,1]}});
+  }
+  arrows('b2-arrows'+S,['match',['get','class'],['motorway','trunk','tertiary','street','motorway_link','trunk_link','primary_link','secondary_link'],true,false],false);
+  arrows('b2-arrows-m'+S,MID,true);
   }
   /* el borde ancho y oscuro que el estilo base pone a los puentes asomaba a
      los lados de estas vías y se cortaba en seco donde empieza el puente */
   try{if(has('bridge-case-simple'))map.setPaintProperty('bridge-case-simple','line-opacity',['interpolate',['linear'],['zoom'],13.3,1,14,0]);}catch(e){}
   surf('',['!=',['get','structure'],'bridge']);
   surf('-br',['==',['get','structure'],'bridge']);
-  /* flechas del sentido de la vía, muy de cerca (dueño: "faltan las flechas si
-     se le hace mucho zoom"). Solo en vías de un sentido: el tile dice cuáles
-     son y la línea viene dibujada en el sentido en que se maneja. */
-  img('b2-arrow',18,10,function(x,w,h){
-    x.fillStyle='rgba(214,223,246,.82)';
-    x.beginPath();x.moveTo(1,3.6);x.lineTo(10.5,3.6);x.lineTo(10.5,.8);x.lineTo(17,5);x.lineTo(10.5,9.2);x.lineTo(10.5,6.4);x.lineTo(1,6.4);x.closePath();x.fill();
-  });
-  add({id:'b2-arrows',type:'symbol',source:SRC,'source-layer':'road',minzoom:16.4,
-    filter:['all',LINE,['==',['to-string',['get','oneway']],'true'],
-      ['match',['get','class'],['motorway','trunk','primary','secondary','tertiary','street','motorway_link','trunk_link','primary_link','secondary_link'],true,false]],
-    layout:{'symbol-placement':'line','symbol-spacing':['interpolate',['linear'],['zoom'],16.4,150,18,230],
-      'icon-image':'b2-arrow','icon-rotation-alignment':'map','icon-pitch-alignment':'map',
-      'icon-size':['interpolate',['linear'],['zoom'],16.4,.7,18,1.05],
-      'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-padding':2},
-    paint:{'icon-opacity':['interpolate',['linear'],['zoom'],16.4,0,16.9,1]}});
   /* semáforos y escudos van por encima de los nombres de calle */
   function top(l){try{if(!has(l.id))map.addLayer(l,has('poi-label')?'poi-label':undefined);}catch(e){}}
   /* UN semáforo por cruce, en el centro (dueño: "en Google sale uno"). El
