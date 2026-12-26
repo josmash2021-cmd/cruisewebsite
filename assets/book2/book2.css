@@ -88,6 +88,24 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.3px;margin:0}
 .b2-promo b{font-size:15px}.b2-promo .b2-sub{margin:0}
 .b2-promo__ic{color:var(--gold);display:grid}
 
+/* tus reservas (dueño 2026-12-26, dibujo Ux3Z1PSTktHMyFYLtBJMUn) */
+.b2-rv{margin-top:16px;border:1px solid rgba(232,197,71,.35);background:linear-gradient(180deg,rgba(232,197,71,.07),rgba(255,255,255,.02));border-radius:18px;padding:14px 14px 6px;color:#fff}
+.b2-rv__hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.b2-rv__t{font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.b2-rv__n{background:#E8C547;color:#0A0D1A;border-radius:999px;font-size:12px;font-weight:800;padding:1px 8px;line-height:18px}
+.b2-rv__all{color:#E8C547;font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.b2-rv__all:hover{text-decoration:underline}
+.b2-rv__row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 2px;border:0;border-top:1px solid rgba(255,255,255,.06);border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.b2-rv__row:first-of-type{border-top:0}
+.b2-rv__row:focus-visible{outline:2px solid #E8C547;outline-offset:2px;border-radius:10px}
+.b2-rv__ic{width:40px;height:40px;border-radius:12px;background:#101014;display:grid;place-items:center;flex:none}
+.b2-rv__sp{flex:1;min-width:0;display:flex;flex-direction:column}
+.b2-rv__w{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b2-rv__r{font-size:12.5px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b2-rv__st{font-size:12.5px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b2-rv__st.ok{color:#3DDC84}.b2-rv__st.wait{color:#E8C547}
+.b2-rv__chev{color:rgba(255,255,255,.35);font-size:18px;flex:none}
+
 /* filas de lista */
 .b2-li{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;width:100%;padding:11px 4px;border-bottom:1px solid var(--line);border-radius:0}
 .b2-li:last-child{border-bottom:0}
@@ -357,6 +375,8 @@ input.b2-cf-in,select.b2-cf-in{padding:0 12px}
   .b2-panel.is-full{top:0;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top)}
   .b2-panel.is-full:before{display:none}
   .b2-panel.is-half{max-height:58%}
+  /* con "Tus reservas" la hoja crece lo justo para que la tarjeta quepa entera (360 px de ancho) */
+  .b2-panel.is-half:has(.b2-rv){max-height:calc(100% - 200px)}
   .b2-panel.is-under{visibility:hidden}
   .b2-view{flex:0 1 auto}
   .b2-panel.is-full .b2-view{flex:1 1 auto}

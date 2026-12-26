@@ -392,6 +392,73 @@ function arriveMs(){return S.when&&S.route?S.when+S.route.seconds*1000:null;}
 var _render=null;
 function rerender(){if(_render)_render();}
 
+/* ── tus reservas (dueño 2026-12-26, dibujo Ux3Z1PSTktHMyFYLtBJMUn) ──
+   Soporte puede crear varias reservas para un pasajero desde el panel. La
+   página ya no abre sola una que falta más de una hora: con sesión, el
+   inicio las lista bajo Programar/Aeropuerto/Puerto, la más próxima primero
+   (hasta 3), y tocar una abre su viaje como cualquier viaje del servidor
+   (adoptServer). GET /auth/web/reservations se pide al abrir, al volver a la
+   pestaña y al volver al inicio; nunca en un sondeo. La hora es la del lugar
+   de recogida (regla #68): el servidor la manda en pickup_local. */
+var RV={list:null,busy:false,sig:''};
+var RV_PLANE='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="#E8C547"/></svg>';
+var RV_CAL='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="#E8C547" stroke-width="2.2"/><path d="M8 3v4M16 3v4M4 10h16" stroke="#E8C547" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function rvWhen(x){
+  var L=x&&x.pickup_local;
+  if(!L){var ms=x&&Date.parse(x.scheduled_at);return isFinite(ms)?dayLabel(ms)+' · '+B2.fmtTime(ms,x.pickup_lat,x.pickup_lng):'';}
+  /* Hoy / Mañana contra el día de HOY en la zona de la recogida */
+  var off=Number(L.day_offset);
+  try{if(L.zone&&L.date){var n=B2.parts(Date.now(),L.zone),p=String(L.date).split('-');var o=Math.round((Date.UTC(+p[0],+p[1]-1,+p[2])-Date.UTC(n.y,n.m-1,n.d))/864e5);if(isFinite(o))off=o;}}catch(_){}
+  var day=off===0?t('today'):off===1?t('tomorrow'):(EN?t('wd_'+L.weekday)+' '+t('mo_'+L.month)+' '+L.day:t('wd_'+L.weekday)+' '+L.day+' '+t('mo_'+L.month));
+  return day+' · '+(L.clock||'');
+}
+function rvStatus(x){
+  var n=x.driver_name||t('rvDriver'),s=String(x.status||'').toLowerCase();
+  if(!x.driver_assigned)return {c:'wait',s:t('rvSearching')};
+  if(/^(in_trip|in_progress|on_trip|rider_onboard)$/.test(s))return {c:'ok',s:t('rvOnTrip')};
+  if(s.indexOf('arrived')>=0)return {c:'ok',s:t('rvArrived',{n:n})};
+  if(/^(driver_en_route|en_route_to_pickup|driver_arriving)$/.test(s))return {c:'ok',s:t('rvOnWay',{n:n})};
+  return {c:'ok',s:t('rvConfirmed',{n:n})};
+}
+function rvRowHtml(x){
+  var st=rvStatus(x),route=[x.pickup_name||'',x.dropoff_name||''].filter(Boolean).join(' → ');
+  return '<button type="button" class="b2-rv__row" data-rv="'+esc(String(x.id))+'"><span class="b2-rv__ic">'+(x.airport_code?RV_PLANE:RV_CAL)+'</span>'+
+    '<span class="b2-rv__sp"><b class="b2-rv__w">'+esc(rvWhen(x))+'</b><span class="b2-rv__r">'+esc(route)+'</span><span class="b2-rv__st '+st.c+'">● '+esc(st.s)+'</span></span>'+
+    '<span class="b2-rv__chev" aria-hidden="true">›</span></button>';
+}
+function resvCardHtml(){
+  var l=RV.list;if(!isMember()||!l||!l.length)return '';
+  return '<div class="b2-rv"><div class="b2-rv__hd"><b class="b2-rv__t">'+esc(t('rvTitle'))+' <span class="b2-rv__n">'+l.length+'</span></b>'+
+    '<a class="b2-rv__all" href="'+href('profile')+'#scheduled">'+esc(t('rvAll'))+' ›</a></div>'+l.slice(0,3).map(rvRowHtml).join('')+'</div>';
+}
+/* la tarjeta se cambia en su lugar: el inicio no se vuelve a pintar (ni el mapa se mueve) */
+function paintResv(){$$('[data-rvslot]').forEach(function(el){var h=resvCardHtml();if(el.__h!==h){el.__h=h;el.innerHTML=h;}});}
+function loadResv(){
+  if(!isMember()){if(RV.list){RV.list=null;RV.sig='';paintResv();}return;}
+  if(RV.busy)return;RV.busy=true;
+  B2.railway('/auth/web/reservations').then(function(d){
+    RV.busy=false;
+    var l=d&&Array.isArray(d.reservations)?d.reservations:[];
+    var sig=JSON.stringify(l.map(function(x){return [x.id,x.status,x.scheduled_at,x.driver_name,x.pickup_name,x.dropoff_name];}));
+    RV.list=l;if(sig!==RV.sig){RV.sig=sig;paintResv();}
+  }).catch(function(){RV.busy=false;});
+}
+function openResv(id){
+  var x=null;(RV.list||[]).forEach(function(r){if(String(r.id)===String(id))x=r;});
+  if(!x||S.step===9)return;
+  B2.api('/bookings/web/'+encodeURIComponent(String(x.id))+'/status').catch(function(){return null;}).then(function(d){
+    if(S.step===9)return;
+    var trip={},k;
+    for(k in x)if(Object.prototype.hasOwnProperty.call(x,k))trip[k]=x[k];
+    if(d&&typeof d==='object')for(k in d)if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]!=null)trip[k]=d[k];
+    trip.booking_id=x.id;
+    if(!trip.scheduled_at)trip.scheduled_at=x.scheduled_at;
+    _resumed=false;
+    /* ya terminó o se canceló: la lista estaba vieja */
+    if(!adoptServer(trip))loadResv();
+  });
+}
+
 /* ── paso 1: inicio ───────────────────────────────────────────────── */
 function renderHome(){
   S.step=1;_render=renderHome;closeConoce(true);
@@ -412,6 +479,7 @@ function renderHome(){
       '<button type="button" class="b2-chip ghost" data-a="airport">'+IC.plane+'<span>'+esc(t('airport'))+'</span></button>'+
       '<button type="button" class="b2-chip ghost" data-a="port">'+IC.ship+'<span>'+esc(t('port'))+'</span></button>'+
     '</div>'+
+    '<div data-rvslot>'+resvCardHtml()+'</div>'+
     (promo?'<div class="b2-card b2-promo"><span class="b2-promo__ic">'+IC.gift+'</span><div><b>'+esc(t('promoTitle',{amt:moneyShort(promo.off)}))+'</b><div class="b2-sub">'+esc(t('promoSub'))+'</div></div></div>':'')+
     (rec.length?'<div class="b2-sec">'+esc(t('recent'))+'</div>'+rec.map(function(r,i){
       return '<button type="button" class="b2-li" data-rec="'+i+'"><i>'+(r.airport?IC.plane:(r.kind==='port'?IC.ship:IC.pin))+'</i><span><b>'+esc(r.name||String(r.address).split(',')[0])+'</b><span>'+esc(r.sub||r.address||'')+'</span></span><em>'+esc(distLabel(r))+'</em></button>';
@@ -420,8 +488,9 @@ function renderHome(){
   (pk&&dr?'<div class="b2-foot"><button type="button" class="b2-btn" data-a="next">'+esc(t('seeCars'))+'</button></div>':'');
   var v=B2._setView(h,{back:null,half:true,logo:true});
   v.addEventListener('click',function(e){
-    var b=e.target.closest('[data-a],[data-rec]');if(!b)return;
+    var b=e.target.closest('[data-a],[data-rec],[data-rv]');if(!b)return;
     var a=b.getAttribute('data-a');
+    if(b.hasAttribute('data-rv')){openResv(b.getAttribute('data-rv'));return;}
     if(b.hasAttribute('data-rec')){var r=rec[+b.getAttribute('data-rec')];if(r)pickPlace('dropoff',{lat:r.lat,lng:r.lng,address:r.address,name:r.name,sub:r.sub,state:r.state,kind:r.kind,category:r.airport?'airport':''});return;}
     if(a==='pickup')renderSearch('pickup');
     else if(a==='dropoff')renderSearch('dropoff');
@@ -1615,7 +1684,7 @@ function resetFlow(){
   S.dropoff=null;S.route=null;S.quote=null;S.quoteErr=false;S.when=null;S.whenWall=null;S.whenArrive=null;S.whenMode='depart';
   S.airport=null;S.seen={};S.tier='STANDARD';S.busy=false;
 }
-B2._home=function(){_resumed=false;resetFlow();closeConoce(true);B2.setFitPadding(null);renderHome();};
+B2._home=function(){_resumed=false;resetFlow();closeConoce(true);B2.setFitPadding(null);renderHome();loadResv();};
 
 /* el flujo sobrevive al viaje de ida y vuelta a auth (como vr_book_state) */
 function saveFlow(){
@@ -1704,9 +1773,15 @@ function adoptServer(trip){
   if(st==='completed'||st==='cancelled'||st==='canceled')return false;
   try{var lc=JSON.parse(lsGet('vr_last_cancel')||'null');if(lc&&lc.id&&String(lc.id)===String(trip.booking_id)&&(Date.now()-(lc.ts||0))<10*60000)return false;}catch(_){}
   var rec={id:trip.booking_id,ts:Date.now(),scheduled_at:trip.scheduled_at||null,pickup:trip.pickup_address||'',dropoff:trip.dropoff_address||'',
-    vehicle:trip.vehicle||trip.vehicle_name||'',tier:trip.tier||'',dist_mi:typeof trip.dist_mi==='number'?trip.dist_mi:null,dur_min:typeof trip.dur_min==='number'?trip.dur_min:null,
+    vehicle:trip.vehicle||trip.vehicle_name||'',tier:trip.tier||trip.vehicle_type||'',dist_mi:typeof trip.dist_mi==='number'?trip.dist_mi:null,dur_min:typeof trip.dur_min==='number'?trip.dur_min:null,
     pickup_lat:typeof trip.pickup_lat==='number'?trip.pickup_lat:null,pickup_lng:typeof trip.pickup_lng==='number'?trip.pickup_lng:null,
-    dropoff_lat:typeof trip.dropoff_lat==='number'?trip.dropoff_lat:null,dropoff_lng:typeof trip.dropoff_lng==='number'?trip.dropoff_lng:null};
+    dropoff_lat:typeof trip.dropoff_lat==='number'?trip.dropoff_lat:null,dropoff_lng:typeof trip.dropoff_lng==='number'?trip.dropoff_lng:null,
+    /* abierto desde el servidor nunca es "¡Viaje reservado!" recién hecho */
+    _fresh:false};
+  if(trip.pickup_name)rec.pickup_name=trip.pickup_name;
+  if(trip.dropoff_name)rec.dropoff_name=trip.dropoff_name;
+  /* la aerolínea solo cuando el aeropuerto es el destino (trip.js la pone en el destino) */
+  if(trip.airport_end==='dropoff'&&trip.airport_code){rec.airport_code=trip.airport_code;if(trip.airline)rec.airline=trip.airline;}
   lsSet('vr_active_booking',JSON.stringify(rec));
   resume(rec,trip);
   return true;
@@ -1719,7 +1794,7 @@ function serverActive(){
   B2.railway('/auth/web/active-trip').then(function(d){
     if(!d||d.active!==true||!d.trip||!d.trip.booking_id)return;
     if(S.step===9)return;   /* ya hay un viaje en pantalla */
-    if(local&&String(local.id)===String(d.trip.booking_id))return;
+    if(local&&String(local.id)===String(d.trip.booking_id)&&String(local.id)!==_skipLocal)return;
     adoptServer(d.trip);
   }).catch(function(){});
 }
@@ -1734,24 +1809,40 @@ function paintHeader(){
   }else{a.textContent=t('signIn');a.href=href('auth')+'?return='+encodeURIComponent(location.pathname);}
 }
 /* sesión iniciada/cerrada en otra pestaña: se repinta (evento, no sondeo) */
-addEventListener('storage',function(e){if(e.key==='vr_at'||e.key==='vr_au'){paintHeader();S.quote=null;rerender();}});
+addEventListener('storage',function(e){if(e.key==='vr_at'||e.key==='vr_au'){paintHeader();S.quote=null;RV.list=null;RV.sig='';rerender();loadResv();}});
 /* al volver a la pestaña se revisa que la hora elegida siga siendo válida */
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.step===6&&S.when&&S.when<earliestMs())rerender();});
+/* y la lista de reservas, que pudo cambiar mientras tanto (soporte, el conductor) */
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.step!==9)loadResv();});
 
 /* ── arranque ─────────────────────────────────────────────────────── */
 /* Primero trip.js decide si reabre el viaje guardado (B2Trip.resume respeta
    la marca vr_last_cancel); solo si no, se muestra el paso 1 (o el flujo que
    volvió de auth). Después, con sesión, se pregunta por un viaje del servidor. */
+/* Con sesión, la reserva guardada que falta más de una hora no se reabre
+   sola (dueño 2026-12-26): se queda en "Tus reservas" del inicio. La que se
+   acaba de reservar (2 min) sí. Un invitado no tiene esa tarjeta: sigue como
+   siempre. */
+var _skipLocal='';
+function farReservation(p){
+  if(!p||!p.scheduled_at)return false;
+  var at=Date.parse(p.scheduled_at);if(!isFinite(at))return false;
+  var ts=Number(p.ts)||0;
+  if(ts&&Date.now()-ts<120000)return false;
+  if(ts&&at-ts<3*60000)return false;   /* un viaje "para ahora" */
+  return at-Date.now()>60*60000;
+}
 function boot(){
   if(_booted)return;_booted=true;
-  var resumed=false;
-  try{resumed=!!(window.B2Trip&&typeof B2Trip.resume==='function'&&B2Trip.resume());}catch(e){console.warn('[B2] B2Trip.resume',e);}
+  var resumed=false,local=readLocal();
+  if(isMember()&&farReservation(local))_skipLocal=String(local.id);
+  else try{resumed=!!(window.B2Trip&&typeof B2Trip.resume==='function'&&B2Trip.resume());}catch(e){console.warn('[B2] B2Trip.resume',e);}
   if(resumed){S.step=9;_render=null;_resumed=true;}
   else if(prefillFromUrl()){}
   else if(restoreFlow())toCars();
   else renderHome();
   locate();
-  if(!resumed)serverActive();
+  if(!resumed){serverActive();loadResv();}
 }
 var _booted=false;
 /* La portada cotiza y abre /book?pickup=…&pickupLat=…&dropoff=…&dropoffLat=…

@@ -274,3 +274,10 @@
   .b2t-tight .b2-pin__img{transform:scale(.6);transition:transform .3s ease}
 }
 @media (prefers-reduced-motion:reduce){.b2-panel.b2t-sheet{transition:none}}
+/* otra reserva del pasajero (dueño 2026-12-26, dibujo NNoXJBHT4a1oksL19Gum4H) */
+.b2t-otherslot:empty{display:none}
+.b2t-other{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:rgba(232,197,71,.08);border:1px solid rgba(232,197,71,.3);font:600 13px Inter,system-ui,sans-serif;color:#fff;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.b2t-other svg{flex:none}
+.b2t-other b{color:#E8C547;flex:none;white-space:nowrap}
+.b2t-other span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(255,255,255,.75);font-weight:500}
+.b2t-other:focus-visible{outline:2px solid #E8C547;outline-offset:2px}

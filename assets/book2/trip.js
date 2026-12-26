@@ -95,7 +95,8 @@ es:{
  codeTitle:'Código de recogida',codeSub:'Díselo al conductor al subir.',
  note:'Nota para el conductor',noteEdit:'Editar',noteAdd:'Agregar',noteEmpty:'Agrega una nota para tu conductor',noteHint:'ej. Estoy en la entrada principal',
  noteSub:'Tu conductor la ve antes de recogerte.',noteSave:'Guardar',noteSaved:'Nota guardada. Tu conductor ya la ve.',
- noteFail:'No se pudo guardar la nota. Intenta de nuevo.',noteLate:'Tu viaje ya empezó: ya no se puede cambiar la nota.'
+ noteFail:'No se pudo guardar la nota. Intenta de nuevo.',noteLate:'Tu viaje ya empezó: ya no se puede cambiar la nota.',
+ otherRes:'Otra reserva'
 },
 en:{
  resTitle:'Your reservation',booked:'Ride reserved!',bookedSub:'We will let you know when a driver takes it.',
@@ -155,7 +156,8 @@ en:{
  codeTitle:'Pickup code',codeSub:'Tell it to your driver when you get in.',
  note:'Note for driver',noteEdit:'Edit',noteAdd:'Add',noteEmpty:'Add a note for your driver',noteHint:"e.g. I'm at the front entrance",
  noteSub:'Your driver sees it before picking you up.',noteSave:'Save',noteSaved:'Note saved. Your driver can see it.',
- noteFail:'Could not save the note. Please try again.',noteLate:'Your ride has started: the note can no longer be changed.'
+ noteFail:'Could not save the note. Please try again.',noteLate:'Your ride has started: the note can no longer be changed.',
+ otherRes:'Another reservation'
 }};
 var stringsAdded=false;
 function addStrings(){
@@ -505,7 +507,8 @@ var IC={
  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff7a70" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
  plus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8C547" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
  flag:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8C547" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
- silhouette:'<svg width="30" height="30" viewBox="0 0 24 24" fill="#9aa3c7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>'
+ silhouette:'<svg width="30" height="30" viewBox="0 0 24 24" fill="#9aa3c7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>',
+ cal:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="#E8C547" stroke-width="2.2"/><path d="M8 3v4M16 3v4M4 10h16" stroke="#E8C547" stroke-width="2.2" stroke-linecap="round"/></svg>'
 };
 
 /* ══════════════ piezas del panel ══════════════ */
@@ -639,13 +642,13 @@ function render(){
   var mob=isMob();
   if(p==='res'&&S.fresh){
     h='<div class="b2t-okc">'+IC.check+'</div><h1>'+esc(T('booked'))+'</h1><div class="b2t-sub">'+esc(T('bookedSub'))+'</div>'
-      +'<div class="b2t-big b2t-xl">'+esc(whenLabel(b.scheduled_at))+'</div><div class="b2t-sub" data-k="approx"></div>'
+      +'<div class="b2t-big b2t-xl">'+esc(whenLabel(b.scheduled_at))+'</div><div class="b2t-sub" data-k="approx"></div>'+'<div class="b2t-otherslot" data-k="other"></div>'
       +'<div class="b2t-card b2t-mt16">'+tripRail()+'</div>'+carRowHtml()
       +'<div class="b2t-searching"><span class="b2t-dot"></span><b>'+esc(T('searching'))+'</b></div>';
     f='<button type="button" class="b2t-btn" data-a="okfresh">'+esc(T('done'))+'</button>';
   }else if(p==='res'||p==='assigned'){
     h=headHtml(T('resTitle'),true)
-      +'<div class="b2t-big">'+esc(whenLabel(b.scheduled_at))+'</div><div class="b2t-left" data-k="left"></div>';
+      +'<div class="b2t-big">'+esc(whenLabel(b.scheduled_at))+'</div><div class="b2t-left" data-k="left"></div>'+'<div class="b2t-otherslot" data-k="other"></div>';
     if(p==='assigned')h+='<div class="b2t-sec">'+esc(T('yourDriver'))+'</div>'+drvHtml(d)+'<div class="b2t-sub b2t-mt10">'+esc(T('assignedNote'))+'</div>';
     h+='<div class="b2t-card b2t-mt16">'+tripRail()+'</div>'+carRowHtml()+docsHtml()+noteRowHtml();
     if(p==='res')h+='<div class="b2t-searching"><span class="b2t-dot"></span><b>'+esc(T('searching'))+'</b></div>';
@@ -653,19 +656,19 @@ function render(){
     f='<button type="button" class="b2t-red" data-a="cancel">'+esc(T('cancelRes'))+'</button><a class="b2t-link" href="terms.html" target="_blank" rel="noopener">'+esc(T('policy'))+'</a>';
   }else if(p==='search'){
     h='<div class="b2t-searching" style="margin-top:4px"><span class="b2t-dot"></span><b style="font-size:22px">'+esc(T('searching'))+'</b></div>'
-      +'<div class="b2t-sub">'+esc(T('searchingSub'))+'</div>'
+      +'<div class="b2t-sub">'+esc(T('searchingSub'))+'</div>'+'<div class="b2t-otherslot" data-k="other"></div>'
       +'<div class="b2t-card b2t-mt16">'+tripRail()+'</div>'+carRowHtml()
       +'<div class="b2t-sub b2t-mt14">'+esc(T('freeCancelNow'))+'</div>';
     f='<button type="button" class="b2t-red" data-a="cancel">'+esc(T('cancelRide'))+'</button><a class="b2t-link" href="terms.html" target="_blank" rel="noopener">'+esc(T('policy'))+'</a>';
   }else if(p==='enroute'){
     h='<span class="b2t-pill b2t-gold"><span class="b2t-dot"></span>'+esc(T('enroute'))+'</span>'
-      +'<h1 class="b2t-mt10">'+esc(T('enrouteTitle',{n:firstName(d.driver_name)}))+'</h1><div class="b2t-sub" data-k="etaSub"></div>'
+      +'<h1 class="b2t-mt10">'+esc(T('enrouteTitle',{n:firstName(d.driver_name)}))+'</h1>'+'<div class="b2t-otherslot" data-k="other"></div>'+'<div class="b2t-sub" data-k="etaSub"></div>'
       +'<div class="b2t-mt16">'+drvHtml(d)+'</div>'+codeHtml()
       +'<div class="b2t-card b2t-mt16">'+tripRail()+'</div>';
     f=actsHtml(['msg','call','share','sup']);
   }else if(p==='arrived'){
     h='<span class="b2t-pill b2t-green"><span class="b2t-dot"></span>'+esc(T('arrived'))+'</span>'
-      +'<h1 class="b2t-mt10">'+esc(T('arrivedTitle'))+'</h1><div class="b2t-sub">'+esc(T('waitsAt',{p:placeName(b.pickup)||T('pickup')}))+'</div>'
+      +'<h1 class="b2t-mt10">'+esc(T('arrivedTitle'))+'</h1>'+'<div class="b2t-otherslot" data-k="other"></div>'+'<div class="b2t-sub">'+esc(T('waitsAt',{p:placeName(b.pickup)||T('pickup')}))+'</div>'
       +'<div class="b2t-card b2t-mt16 b2t-wait"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#1c1c24" stroke-width="6"/><circle class="b2t-wfg" data-k="wring" cx="32" cy="32" r="27" fill="none" stroke="#E8C547" stroke-width="6" stroke-dasharray="169.65" stroke-dashoffset="0" transform="rotate(-90 32 32)" stroke-linecap="round"/><text data-k="wtxt" x="32" y="37" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Inter,system-ui,sans-serif"></text><text data-k="wtxt2" x="32" y="45" text-anchor="middle" fill="#fff" fill-opacity=".8" font-size="10.5" font-weight="700" font-family="Inter,system-ui,sans-serif"></text></svg>'
       +'<div><b data-k="wtitle"></b><div class="b2t-sub" style="margin:2px 0 0" data-k="wsub"></div></div></div>'
       +'<div class="b2t-mt16">'+drvHtml(d)+'</div>'
@@ -673,7 +676,7 @@ function render(){
     f=actsHtml(['msg','call','share','sup']);
   }else if(p==='trip'){
     h='<span class="b2t-pill b2t-gold">'+esc(T('intrip'))+'</span>'
-      +'<h1 class="b2t-mt10">'+esc(T('goingTo',{p:destShort()}))+'</h1><div class="b2t-sub" data-k="etaSub"></div>'
+      +'<h1 class="b2t-mt10">'+esc(T('goingTo',{p:destShort()}))+'</h1>'+'<div class="b2t-otherslot" data-k="other"></div>'+'<div class="b2t-sub" data-k="etaSub"></div>'
       +'<div class="b2t-mt14"><div class="b2t-bar"><i data-k="prog"></i></div></div>'
       +'<div class="b2t-mt18">'+drvHtml(d)+'</div>'
       +'<div class="b2t-card b2t-mt16">'+tripRail(b.intrip_seen?T('pickedAt',{t:clock(b.intrip_seen)}):placeSub(b.pickup))+'</div>'
@@ -698,7 +701,7 @@ function mount(h,f,back,cls){
   try{host=B2.setPanel(node,{full:cls==='b2t-sub-chat'&&isMob(),back:null});}catch(e){warn('setPanel',e);}
   S.host=host&&host.nodeType===1?host:node;
   sheetWire();sheetApply();
-  updLive();updUnread();
+  updLive();updUnread();updOther();
 }
 /* ══════════════ la hoja del teléfono: cerrada o abierta (dueño 2026-12-22) ══════════════
    "El sheet no debe tener scroll, solo si se abre o se cierra": dos
@@ -1193,7 +1196,7 @@ function poll(){
 }
 function onVis(){
   if(!S||S.ended)return;
-  if(document.visibilityState==='visible'){S.last=0;clearTimeout(S.pollT);poll();wake();startClock();}
+  if(document.visibilityState==='visible'){S.last=0;clearTimeout(S.pollT);poll();wake();startClock();loadOther();}
   else if(S.raf){cancelAnimationFrame(S.raf);S.raf=0;}
 }
 
@@ -1215,6 +1218,7 @@ function onClick(e){
   if(act==='receipt')return openReceipt();
   if(act==='waybill')return openWaybill();
   if(act==='stop'||act==='dest')return openChange(act);
+  if(act==='other'){location.href='profile#scheduled';return;}
 }
 function confirmBox(text,yes,no,danger){
   return new Promise(function(res){
@@ -1692,6 +1696,43 @@ function showMessage(kind){
   S.root.addEventListener('click',function(e){var m=e.target.closest&&e.target.closest('[data-m]');if(!m)return;if(m.getAttribute('data-m')==='contact')waSupport();teardown();goHome();});
 }
 
+/* ══════════════ otra reserva (dueño 2026-12-26) ══════════════
+   Con sesión, si el pasajero tiene OTRA reserva próxima (soporte puede crear
+   varias desde el panel), una línea dorada bajo el encabezado la nombra
+   ("Otra reserva · Hoy 11:40 AM · Brickell → Port Everglades") y lleva a
+   Viajes Programados. Se pide al abrir el viaje y al volver a la pestaña,
+   nunca en un sondeo; la hora es la del lugar de recogida (regla #68, la
+   manda el servidor en pickup_local). Invitado: nada. */
+function gt(k){try{var s=B2.t(k);return s&&s!==k?s:'';}catch(_){return '';}}
+function rvDay(x){
+  var L=x&&x.pickup_local;if(!L)return x&&x.scheduled_at?dayLabel(x.scheduled_at)+' '+clock(x.scheduled_at):'';
+  var off=Number(L.day_offset);
+  try{if(L.zone&&L.date&&B2.parts){var n=B2.parts(Date.now(),L.zone),p=String(L.date).split('-');var o=Math.round((Date.UTC(+p[0],+p[1]-1,+p[2])-Date.UTC(n.y,n.m-1,n.d))/864e5);if(isFinite(o))off=o;}}catch(_){}
+  var day=off===0?T('today'):off===1?T('tomorrow'):(lang()==='en'?gt('wd_'+L.weekday)+' '+gt('mo_'+L.month)+' '+L.day:gt('wd_'+L.weekday)+' '+L.day+' '+gt('mo_'+L.month));
+  return day+' '+(L.clock||'');
+}
+function otherHtml(){
+  var x=S&&S.other;if(!x)return '';
+  var route=[x.pickup_name||'',x.dropoff_name||''].filter(Boolean).join(' → ');
+  return '<button type="button" class="b2t-other" data-a="other">'+IC.cal+'<b>'+esc(T('otherRes'))+'</b><span>'+esc(rvDay(x)+(route?' · '+route:''))+'</span></button>';
+}
+function updOther(){
+  if(!S||!S.root||S.sub)return;var el=q('other');if(!el)return;
+  var h=otherHtml();if(el.innerHTML!==h)el.innerHTML=h;
+}
+function loadOther(){
+  if(!S||!window.B2||typeof B2.railway!=='function')return;
+  var tk='';try{tk=B2.token?B2.token():'';}catch(_){}
+  if(!tk)return;
+  var g=S.gen,id=String(S.id);
+  B2.railway('/auth/web/reservations').then(function(d){
+    if(!S||S.gen!==g)return;
+    var l=d&&Array.isArray(d.reservations)?d.reservations:[],o=null;
+    for(var i=0;i<l.length;i++){if(String(l[i].id)!==id){o=l[i];break;}}
+    S.other=o;updOther();
+  }).catch(function(){});
+}
+
 /* ══════════════ arrancar / parar ══════════════ */
 function end(){if(!S)return;S.ended=true;clearTimeout(S.pollT);clearTimeout(S.clockT);clearTimeout(S.chatT);if(S.raf){cancelAnimationFrame(S.raf);S.raf=0;}}
 function detachMap(){
@@ -1721,6 +1762,7 @@ function start(booking,opts){
   if(guess==='cxl'||guess==='done')guess=p0;
   setPhase(guess);
   poll();
+  loadOther();
   return true;
 }
 function resume(){
