@@ -594,6 +594,13 @@ function apply(d){
   if((p==='res'||p==='search')&&S.hadDriver){S.hadDriver=false;S.trk.reset();toast(T('bailed'));}
   if(hasDrv)S.hadDriver=true;
   if(p==='arrived'&&!b.arrived_seen){b.arrived_seen=Date.now();ch=true;}
+  /* la espera cuenta desde el reloj del servidor (wait_elapsed_seconds):
+     recargar la página ya no la reinicia y un reloj mal puesto no la mueve
+     (dueño 2026-12-25) */
+  if(p==='arrived'&&typeof d.wait_elapsed_seconds==='number'){
+    var ws=Date.now()-d.wait_elapsed_seconds*1000;
+    if(S.waitStart==null||Math.abs(S.waitStart-ws)>3000)S.waitStart=ws;
+  }else if(p!=='arrived'){S.waitStart=null;}
   if(p==='trip'&&!b.intrip_seen){b.intrip_seen=Date.now();ch=true;}
   if(p==='done'&&!b.done_seen){b.done_seen=Date.now();ch=true;}
   if(ch)save();
@@ -806,7 +813,7 @@ function updLive(){
       else{setText('wtxt',ml+' '+T('min'));setText('wtxt2','');if(wt)wt.setAttribute('y','37');}
       if(ring)ring.style.strokeDashoffset=(C*(1-Math.max(0,Math.min(1,left/span)))).toFixed(2);
     }else{
-      var start=Math.max(seen,sched?sched.getTime():0),free=(isVip()?10:5)*60000,rest=Math.max(0,start+free-now);
+      var start=S.waitStart!=null?S.waitStart:Math.max(seen,sched?sched.getTime():0),free=(isVip()?10:5)*60000,rest=Math.max(0,Math.min(free,start+free-now));
       if(rest>0){setText('wtitle',T('freeWait'));setText('wsub',T('freeWaitSub',{m:isVip()?10:5}));}
       else{setText('wtitle',T('driverWaiting'));setText('wsub',T('waitDone'));}
       var mm=Math.floor(rest/60000),ss=Math.floor(rest/1000)%60;setText('wtxt',mm+':'+(ss<10?'0':'')+ss);
