@@ -931,7 +931,8 @@ function renderChoose(o){
   S.step=4;_render=function(){renderChoose({instant:true});};
   if(isDriver()){renderDriverBlock();return;}
   if(!isMember()){renderAuthGate();return;}
-  if(vfGate(function(){renderChoose({instant:true});}))return;
+  /* la verificación se pide al tocar Reservar (reserve); aquí solo se pregunta por adelantado */
+  vfPrefetch();
   var pk=place2(S.pickup),dr=place2(S.dropoff);
   /* una categoría que la cotización ya no trae vuelve a Standard */
   if(TIER[S.tier]&&TIER[S.tier].quoted&&S.quote&&S.quote.key===quoteKey()&&!qFor(S.tier))S.tier='STANDARD';
@@ -1005,28 +1006,62 @@ function renderAuthGate(){
   getRoute().then(function(){if(S.step===4)showRoute({animate:!hadR});}).catch(function(){});
 }
 /* ═══ verificación de identidad (dueño 2026-12-22: "pida verificación en la
-   web también como en la app") ═══════════════════════════════════════════
-   Después de iniciar sesión y antes de los precios, quien no esté verificado
-   pasa por los mismos pasos y textos de la app
-   (identity_verification_screen.dart): aviso → documento → pautas y foto →
-   selfie → revisión → listo. Decide el SERVIDOR (GET /auth/web/verification);
-   las fotos van a POST /auth/web/verification y /bookings/web/create rechaza
-   a quien no esté verificado, así que este paso no se puede saltar. */
-var VF={known:false,need:false,status:'none',reason:'',doc:null,shots:{},seq:[],i:0,view:'',after:null,timer:0};
-function vfReset(){VF.doc=null;VF.shots={};VF.seq=[];VF.i=0;VF.view='';clearTimeout(VF.timer);VF.timer=0;}
+   web también como en la app"; rediseño 2026-12-27 "de forma modernizada") ══
+   Se pide al tocar Reservar y solo si el SERVIDOR dice que hace falta
+   (GET /auth/web/verification: los 3 primeros viajes no la piden). Pasos:
+   aviso → identificación (licencia = frente y dorso; ID estatal o pasaporte =
+   una foto) → selfie → revisar y enviar → "lo estamos revisando" →
+   verificada → vuelve a elegir carro con todo igual (mismo carro, Reservar
+   listo). Las fotos van a POST /auth/web/verification con los mismos campos
+   de siempre y /bookings/web/create rechaza a quien no esté verificado, así
+   que este paso no se puede saltar. La web no lee el texto de la
+   identificación: la revisa el equipo en el panel.
+   Teléfono: hoja que solo se abre o se cierra; un paso que no cabe va a
+   pantalla completa (nunca desplazamiento por dentro). Computadora: el panel
+   de la izquierda, como los demás pasos. */
+var VF={known:false,need:false,status:'none',reason:'',left:null,doc:'license',shots:{},seq:['license_front','license_back','selfie_photo'],i:0,view:'',after:null,timer:0,sending:false,ret:false,prog:null,full:false,pre:null};
+IC.redo=sv('<path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3"/><path d="M4.2 4.4v3.9h3.9"/>',16);
+IC.glare=sv('<circle cx="12" cy="12" r="3.4"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.4 1.4M16.7 16.7l1.4 1.4M18.1 5.9l-1.4 1.4M7.3 16.7l-1.4 1.4"/><path d="M4 20L20 4"/>',20);
+IC.corners=sv('<path d="M4 9V5.6A1.6 1.6 0 0 1 5.6 4H9M15 4h3.4A1.6 1.6 0 0 1 20 5.6V9M20 15v3.4a1.6 1.6 0 0 1-1.6 1.6H15M9 20H5.6A1.6 1.6 0 0 1 4 18.4V15"/>',20);
+IC.read=sv('<path d="M4 6.5h16M4 11h10M4 15.5h6"/><circle cx="16.6" cy="15.6" r="3.2"/><path d="M18.9 17.9l2.1 2.1"/>',20);
+IC.sun=sv('<circle cx="12" cy="12" r="3.8"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/>',20);
+IC.nohat=sv('<path d="M3.5 16h17M6.5 16c0-5 2.5-8.5 5.5-8.5s5.5 3.5 5.5 8.5"/><path d="M4 21L20 3.5"/>',20);
+IC.facef=sv('<path d="M8 3.8H6A2.2 2.2 0 0 0 3.8 6v2M16 3.8h2A2.2 2.2 0 0 1 20.2 6v2M20.2 16v2a2.2 2.2 0 0 1-2.2 2.2h-2M8 20.2H6A2.2 2.2 0 0 1 3.8 18v-2"/><path d="M9.6 9.8v.6M14.4 9.8v.6M9.4 14.6c.7.9 1.6 1.4 2.6 1.4s1.9-.5 2.6-1.4"/>',20);
+IC.alert=sv('<path d="M12 3.6L21.4 20H2.6L12 3.6z"/><path d="M12 9.8v4.4M12 17.1v.2"/>',18);
+IC.tick=sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',12);
+/* dibujos de línea (nunca un documento ni una cara de verdad) */
+var VFART={
+  front:'<svg viewBox="0 0 240 150" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="228" height="138" rx="16" stroke="#E8C547" stroke-opacity=".55" stroke-width="2.4"/><rect x="24" y="34" width="58" height="72" rx="8" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><circle cx="53" cy="62" r="11" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><path d="M36 98c3-9 9.5-13 17-13s14 4 17 13" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><path d="M100 42h96M100 62h76M100 82h56" stroke="#fff" stroke-opacity=".28" stroke-width="7"/><path d="M24 124h88" stroke="#fff" stroke-opacity=".18" stroke-width="6"/><path d="M6 22h228" stroke="#E8C547" stroke-opacity=".25" stroke-width="2"/></svg>',
+  back:'<svg viewBox="0 0 240 150" fill="none" stroke-linecap="round"><rect x="6" y="6" width="228" height="138" rx="16" stroke="#E8C547" stroke-opacity=".55" stroke-width="2.4"/><path d="M28 34v48M36 34v48M41 34v48M50 34v48M56 34v48M63 34v48M70 34v48M78 34v48M83 34v48M92 34v48M99 34v48M105 34v48M113 34v48M118 34v48M127 34v48M134 34v48M140 34v48M149 34v48M155 34v48M162 34v48M170 34v48M176 34v48M184 34v48M190 34v48M199 34v48M206 34v48M212 34v48" stroke="#fff" stroke-opacity=".32" stroke-width="3"/><path d="M28 104h150M28 122h104" stroke="#fff" stroke-opacity=".2" stroke-width="7"/></svg>',
+  pass:'<svg viewBox="0 0 240 150" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="228" height="138" rx="12" stroke="#E8C547" stroke-opacity=".55" stroke-width="2.4"/><rect x="22" y="26" width="54" height="66" rx="6" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><circle cx="49" cy="52" r="10" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><path d="M33 86c2.6-8 8.6-12 16-12s13.4 4 16 12" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><path d="M92 32h104M92 50h84M92 68h66" stroke="#fff" stroke-opacity=".26" stroke-width="6"/><path d="M22 112h196M22 128h196" stroke="#fff" stroke-opacity=".2" stroke-width="5" stroke-dasharray="7 5"/></svg>',
+  face:'<svg viewBox="0 0 120 140" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="56" rx="27" ry="33" stroke="#fff" stroke-opacity=".34" stroke-width="2.4"/><path d="M14 138c4-24 22-38 46-38s42 14 46 38" stroke="#fff" stroke-opacity=".34" stroke-width="2.4"/><path d="M50 52v3M70 52v3M51 70c2.7 3 5.7 4.4 9 4.4s6.3-1.4 9-4.4" stroke="#fff" stroke-opacity=".3" stroke-width="2.4"/></svg>',
+  hero:'<svg class="b2v-art-hero" viewBox="0 0 184 112" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="b2v-hc"><rect x="6" y="24" width="112" height="72" rx="12" fill="#131b33" stroke="#E8C547" stroke-width="2"/><rect x="18" y="38" width="30" height="36" rx="5" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><circle cx="33" cy="51" r="6" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><path d="M24 70c1.6-4.6 4.8-7 9-7s7.4 2.4 9 7" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><path d="M58 44h46M58 56h36M58 68h24" stroke="#fff" stroke-opacity=".32" stroke-width="4"/><path d="M6 34h112" stroke="#E8C547" stroke-opacity=".22" stroke-width="1.6"/></g><g class="b2v-hp"><rect x="122" y="6" width="56" height="100" rx="13" fill="#0d1322" stroke="#fff" stroke-opacity=".75" stroke-width="2"/><path d="M143 13h14" stroke="#fff" stroke-opacity=".5" stroke-width="2.4"/><ellipse cx="150" cy="50" rx="15" ry="19" stroke="#E8C547" stroke-width="2" stroke-dasharray="3.5 4"/><circle cx="150" cy="47" r="5.5" stroke="#fff" stroke-opacity=".6" stroke-width="1.8"/><path d="M141 62c1.8-3.6 5-5.4 9-5.4s7.2 1.8 9 5.4" stroke="#fff" stroke-opacity=".6" stroke-width="1.8"/><path d="M140 90h20" stroke="#E8C547" stroke-width="3"/></g><g class="b2v-hk"><path d="M100 98l7 7 13-14" stroke="#5FD38A" stroke-width="3.2"/></g></svg>',
+  scan:'<svg class="b2v-art-state" viewBox="0 0 160 104" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="b2vclip"><rect x="8" y="10" width="144" height="88" rx="14"/></clipPath><linearGradient id="b2vband" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8C547" stop-opacity="0"/><stop offset=".85" stop-color="#E8C547" stop-opacity=".22"/><stop offset="1" stop-color="#F5D96B" stop-opacity=".9"/></linearGradient></defs><rect x="8" y="10" width="144" height="88" rx="14" fill="#131b33" stroke="#E8C547" stroke-width="2"/><rect x="22" y="28" width="36" height="44" rx="6" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><circle cx="40" cy="44" r="7" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><path d="M29 66c2-5 6-7.6 11-7.6s9 2.6 11 7.6" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><path d="M72 36h60M72 50h46M72 64h30M22 84h70" stroke="#fff" stroke-opacity=".28" stroke-width="5"/><g clip-path="url(#b2vclip)"><rect class="b2v-sweep" x="8" y="-14" width="144" height="26" fill="url(#b2vband)"/></g></svg>',
+  ok:'<svg class="b2v-art-state b2v-art-ok" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 10l38 14v28c0 25-16 44-38 54-22-10-38-29-38-54V24L60 10z" fill="rgba(232,197,71,.08)" stroke="#E8C547" stroke-width="3"/><path class="b2v-okc" d="M42 60l12 12 25-26" stroke="#5FD38A" stroke-width="5"/></svg>',
+  err:'<svg class="b2v-art-state b2v-art-err" viewBox="0 0 120 110" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 10l52 90H8L60 10z" fill="rgba(232,133,71,.08)" stroke="#E88547" stroke-width="3"/><path d="M60 44v26M60 84v1" stroke="#E88547" stroke-width="5"/></svg>'
+};
+function vfSeq(doc){return doc==='license'?['license_front','license_back','selfie_photo']:['id_photo','selfie_photo'];}
+function vfReset(){VF.doc='license';VF.shots={};VF.seq=vfSeq('license');VF.i=0;VF.view='';VF.sending=false;VF.ret=false;VF.prog=null;clearTimeout(VF.timer);VF.timer=0;}
 function vfTake(d){
   VF.known=true;VF.need=!!(d&&d.needs_verification);
   VF.status=String((d&&d.verification_status)||'none').toLowerCase();VF.reason=(d&&d.verification_reason)||'';
+  VF.left=d&&typeof d.free_rides_left==='number'?d.free_rides_left:null;
 }
-/* true = la verificación se queda con la pantalla; `again` repinta el paso que la pidió */
+/* elegir carro pregunta por adelantado, sin quedarse con la pantalla: al tocar
+   Reservar el aviso sale al instante */
+function vfPrefetch(){
+  if(VF.known||VF.pre)return;
+  VF.pre=B2.railway('/auth/web/verification').then(function(d){vfTake(d);},function(){}).then(function(){VF.pre=null;});
+}
+/* true = la verificación se queda con la pantalla; `again` vuelve al paso que la pidió */
 function vfGate(again){
   if(VF.known&&!VF.need)return false;
   VF.after=again;
-  /* la ruta se ve en el mapa igual que en el aviso de iniciar sesión */
+  /* la ruta se sigue viendo en el mapa detrás de la hoja */
   var hadR=!!S.route;
   getRoute().then(function(){if(S.step===4&&VF.view)showRoute({animate:!hadR});}).catch(function(){});
   if(VF.known){vfRoute();return true;}
-  vfBusy(t('vfChecking'),'');
+  vfBusy(t('vfChecking'));
   B2.railway('/auth/web/verification').then(function(d){
     vfTake(d);
     if(VF.need)vfRoute();else{VF.view='';again();}
@@ -1038,40 +1073,164 @@ function vfGate(again){
   return true;
 }
 function vfRoute(){if(VF.status==='pending')vfPending();else if(VF.status==='rejected')vfRejected();else vfIntro();}
-function vfLeave(){vfReset();renderHome();}
-function vfView(name,title,body,foot,back){
-  VF.view=name;
-  var h='<div class="b2-scroll">'+head(title,true)+body+'</div>'+(foot?'<div class="b2-foot">'+foot+'</div>':'');
-  return B2._setView(h,{full:B2.isMobile(),back:back||vfLeave});
+/* salir = volver adonde estaba (elegir carro, con todo igual) */
+function vfLeave(){if(VF.sending)return;var a=VF.after;vfReset();if(a)a();else renderHome();}
+function vfTouch(){return B2.isMobile()||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);}
+/* ¿cabe el paso en la hoja del teléfono? Se arma oculto con las mismas reglas
+   de la hoja y se mide; si no cabe va a pantalla completa */
+function vfTooTall(h){
+  var p=document.getElementById('b2-panel');if(!p||!p.parentNode)return false;
+  var c=document.createElement('aside');c.className='b2-panel';c.setAttribute('aria-hidden','true');
+  c.style.visibility='hidden';c.style.pointerEvents='none';
+  c.innerHTML='<div class="b2-view">'+h+'</div>';
+  p.parentNode.appendChild(c);
+  /* tampoco una hoja que deje una tira de mapa de menos de 170 px: ahí también va completa */
+  var s=c.querySelector('.b2-scroll'),tall=(!!s&&s.scrollHeight>s.clientHeight+1)||c.offsetHeight>p.parentNode.clientHeight-170;
+  c.parentNode.removeChild(c);
+  return tall;
 }
-function vfBare(ic,cls){return '<span class="b2-empty__ic b2-empty__ic--bare'+(cls?' '+cls:'')+'">'+ic+'</span>';}
-function vfBusy(title,sub){
-  vfView('busy',t('vfHead'),'<div class="b2-empty b2v-mid"><span class="b2v-spin"></span><b>'+esc(title)+'</b>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>',
-    '<button type="button" class="b2-btn" disabled>'+esc(t('vfVerifying'))+'</button>');
+function vfView(name,title,body,foot,o){
+  o=o||{};VF.view=name;
+  var h='<div class="b2-scroll b2v b2v--'+name+'">'+head(title,true)+(o.prog?vfProg(o.prog):'')+body+'</div>'+(foot?'<div class="b2-foot b2v-foot">'+foot+'</div>':'');
+  var full=o.inPlace?VF.full:(B2.isMobile()&&vfTooTall(h));
+  VF.full=full;
+  var v=B2._setView(h,{full:full,back:o.back||vfLeave,instant:!!o.inPlace});
+  if(o.prog)vfProgRun(v);
+  /* lectores de pantalla: la pantalla nueva se anuncia por su título */
+  if(o.focus!==false){
+    var f=(o.focus&&$(o.focus,v))||$('[data-vf-focus]',v)||$('.b2-head2 b',v);
+    if(f){if(!/^(BUTTON|A|INPUT|LABEL)$/.test(f.tagName))f.setAttribute('tabindex','-1');try{f.focus({preventScroll:true});}catch(_){}}
+  }
+  return v;
+}
+/* progreso Identificación → Selfie → Listo: f = cuánto lleva cada tramo, on = el tramo actual (3 = todo listo) */
+function vfProg(p){
+  var L=['vfProgId','vfProgSelfie','vfProgDone'],from=VF.prog||[0,0,0],h='<div class="b2v-prog"><div class="b2v-bars" aria-hidden="true">';
+  for(var i=0;i<3;i++)h+='<span'+(i===p.on?' class="is-on"':'')+'><b style="transform:scaleX('+from[i]+')" data-to="'+p.f[i]+'"></b></span>';
+  h+='</div><ol class="b2v-lbls" aria-label="'+esc(t('vfProg'))+'">';
+  for(var j=0;j<3;j++){
+    var st=(j<p.on||p.on===3)?'is-done':j===p.on?'is-on':'';
+    h+='<li'+(st?' class="'+st+'"':'')+(j===p.on?' aria-current="step"':'')+'>'+(st==='is-done'?IC.tick:'')+'<span>'+esc(t(L[j]))+'</span></li>';
+  }
+  VF.prog=p.f.slice();
+  return h+'</ol></div>';
+}
+function vfProgRun(v){
+  var bs=v.querySelectorAll('.b2v-bars b[data-to]');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){for(var i=0;i<bs.length;i++)bs[i].style.transform='scaleX('+bs[i].getAttribute('data-to')+')';});});
+}
+function vfBusy(title){
+  vfView('busy',t('vfHead'),'<div class="b2v-state b2v-state--busy"><span class="b2v-spin" aria-hidden="true"></span><p class="b2v-p" role="status">'+esc(title)+'</p></div>','',{focus:false});
 }
 function vfIntro(){
   vfReset();
-  function row(ic,a,b){return '<div class="b2v-step"><span class="b2v-ic">'+ic+'</span><div><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div></div>';}
-  var v=vfView('intro',t('vfHead'),
-    '<div class="b2-empty b2v-top">'+vfBare(IC.idok)+'<b>'+esc(t('vfTitle'))+'</b><p>'+esc(t('vfSub'))+'</p></div>'+
-    '<div class="b2v-steps">'+row(IC.idc,t('vfStepId'),t('vfStepIdSub'))+row(IC.face,t('vfStepSelfie'),t('vfStepSelfieSub'))+row(IC.clock,t('vfStepReview'),t('vfStepReviewSub'))+'</div>'+
-    '<p class="b2v-lock">'+IC.lock+esc(t('vfSecure'))+'</p>',
-    '<button type="button" class="b2-btn" data-a="go">'+esc(t('vfStart'))+'</button>');
-  $('[data-a="go"]',v).addEventListener('click',vfDocs);
+  function tile(n,ic,a,b){return '<div class="b2v-tile"><em>'+n+'</em>'+ic+'<b>'+esc(t(a))+'</b><span>'+esc(t(b))+'</span></div>';}
+  var body='<div class="b2v-hero">'+VFART.hero+'<p class="b2v-eye">'+esc(VF.left===0?t('vfEyeFree'):t('vfEye'))+'</p>'+
+    '<h2 class="b2v-title" data-vf-focus>'+esc(t('vfTitle'))+'</h2><p class="b2v-lead">'+esc(t('vfLead'))+'</p><span class="b2v-mins">'+IC.clock+esc(t('vfMins'))+'</span></div>'+
+    '<div class="b2v-two">'+tile('01',IC.idc,'vfStep1','vfStep1Sub')+tile('02',IC.face,'vfStep2','vfStep2Sub')+'</div>'+
+    '<div class="b2v-docs"><span>'+esc(t('vfAccept'))+'</span><ul><li>'+esc(t('vfLicense'))+'</li><li>'+esc(t('vfStateId'))+'</li><li>'+esc(t('vfPassport'))+'</li></ul></div>'+
+    '<p class="b2v-priv">'+IC.lock+'<span>'+esc(t('vfPrivacy'))+'</span></p>';
+  var v=vfView('intro',t('vfHead'),body,'<button type="button" class="b2-btn" data-a="go">'+esc(t('vfStart'))+'</button>');
+  $('[data-a="go"]',v).addEventListener('click',function(){vfShot();});
 }
-function vfDocs(){
-  function opt(k,ic,a,b){return '<button type="button" class="b2v-opt" data-doc="'+k+'"><span class="b2v-ic">'+ic+'</span><div><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div>'+IC.chev+'</button>';}
-  var v=vfView('docs',t('vfHead'),
-    '<h2 class="b2v-h">'+esc(t('vfChoose'))+'</h2>'+opt('license',IC.idc,t('vfLicense'),t('vfFrontBack'))+opt('id_card',IC.idc,t('vfGovId'),t('vfFrontOnly'))+opt('passport',IC.pass,t('vfPassport'),t('vfFrontOnly')),
-    '<p class="b2v-note">'+esc(t('vfNameNote'))+'</p>',vfIntro);
-  [].forEach.call(v.querySelectorAll('[data-doc]'),function(b){b.addEventListener('click',function(){
-    VF.doc=b.getAttribute('data-doc');VF.shots={};VF.i=0;
-    VF.seq=VF.doc==='license'?['license_front','license_back','selfie_photo']:['id_photo','selfie_photo'];
-    vfShot();
+function vfAlt(f){return t(f==='selfie_photo'?'vfAltSelfie':f==='license_back'?'vfAltBack':VF.doc==='passport'?'vfAltPass':'vfAltFront');}
+function vfPickLabel(face,kind){
+  var touch=vfTouch(),cap=kind==='cam'?' capture="'+(face?'user':'environment')+'"':'';
+  var cls=kind==='cam'?'b2-btn b2v-pick':kind==='up'?(touch?'b2v-ghost':'b2-btn')+' b2v-pick':'b2v-redo b2v-pick';
+  var ic=kind==='redo'?IC.redo:kind==='cam'?IC.cam:IC.up;
+  var txt=kind==='redo'?t('vfRetake'):kind==='cam'?t(face?'vfTakeSelfie':'vfTakePhoto'):t(touch?'vfUploadFile':'vfUploadPhoto');
+  return '<label class="'+cls+'">'+ic+'<span>'+esc(txt)+'</span><input type="file" accept="image/*"'+cap+' data-pick></label>';
+}
+function vfFrame(field){
+  var face=field==='selfie_photo',pass=VF.doc==='passport',shot=VF.shots[field];
+  var art=face?VFART.face:field==='license_back'?VFART.back:pass?VFART.pass:VFART.front;
+  var hint=t(face?'vfHintFace':field==='license_back'?'vfHintBack':pass?'vfHintPass':'vfHintFront');
+  var side=face?'':VF.doc==='license'?t(field==='license_back'?'vfBack':'vfFront')+' · '+(field==='license_back'?'2':'1')+'/2':t(pass?'vfPhotoPage':'vfFront');
+  var h='<div class="b2v-frame b2v-frame--'+(face?'face':'card')+(shot?' has-photo':'')+'">';
+  if(shot)h+='<img class="b2v-img" src="'+shot.url+'" alt="'+esc(vfAlt(field))+'">';
+  else h+='<span class="b2v-art" aria-hidden="true">'+art+'</span>'+(RM?'':'<span class="b2v-scan" aria-hidden="true"></span>');
+  h+=face?'<span class="b2v-oval" aria-hidden="true"></span>':'<span class="b2v-cn" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  if(side)h+='<span class="b2v-side">'+esc(side)+'</span>';
+  if(shot)h+='<span class="b2v-okb" aria-hidden="true">'+IC.check+'</span>'+vfPickLabel(face,'redo');
+  return h+'<p class="b2v-fh" data-k="fh" aria-live="polite">'+(shot?'':esc(hint))+'</p></div>';
+}
+function vfTips(list){return '<ul class="b2v-tips">'+list.map(function(x){return '<li>'+x[0]+'<span>'+esc(t(x[1]))+'</span></li>';}).join('')+'</ul>';}
+function vfSegHtml(){
+  var o=[['license','vfLicenseShort'],['id_card','vfStateId'],['passport','vfPassport']],k=0,h='';
+  o.forEach(function(x,n){var on=VF.doc===x[0];if(on)k=n;h+='<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" data-doc="'+x[0]+'"'+(on?' class="on"':'')+'>'+esc(t(x[1]))+'</button>';});
+  return '<div class="b2v-seg" role="radiogroup" aria-label="'+esc(t('vfDocType'))+'" style="--i:'+k+'">'+h+'</div>';
+}
+/* cuánto lleva el tramo de la identificación / la selfie */
+function vfShotProg(field){
+  if(field==='selfie_photo')return {f:[1,VF.shots.selfie_photo?1:0,0],on:1};
+  var n=VF.seq.length-1;return {f:[(VF.i+(VF.shots[field]?1:0))/n,0,0],on:0};
+}
+function vfShot(o){
+  o=o||{};
+  var field=VF.seq[VF.i],face=field==='selfie_photo',shot=VF.shots[field];
+  var body=(face?'':vfSegHtml())+vfFrame(field)+
+    (face?vfTips([[IC.sun,'vfTipLight'],[IC.nohat,'vfTipNoHat'],[IC.facef,'vfTipStraight']]):vfTips([[IC.glare,'vfTipGlare'],[IC.corners,'vfTipCorners'],[IC.read,'vfTipRead']]))+
+    (face?'':'<p class="b2v-note">'+esc(t('vfNameNote'))+'</p>');
+  var foot=shot?'<button type="button" class="b2-btn" data-a="next">'+esc(t(field==='license_front'&&!VF.ret?'vfToBack':'vfContinue'))+'</button>':
+    (vfTouch()?vfPickLabel(face,'cam')+vfPickLabel(face,'up'):vfPickLabel(face,'up'));
+  var v=vfView('shot',t(face?'vfSelfieHead':'vfIdHead'),body,foot,{back:vfShotBack,prog:vfShotProg(field),inPlace:o.inPlace,focus:o.focus});
+  vfWireSeg(v);
+  [].forEach.call(v.querySelectorAll('[data-pick]'),function(inp){inp.addEventListener('change',function(){
+    var f=inp.files&&inp.files[0];if(!f)return;
+    var bad=vfCheckFile(f);
+    if(bad){inp.value='';vfErr(v,bad);return;}
+    vfBusyPick(v,inp.parentNode);
+    vfRead(f).then(function(p){
+      if(VF.view!=='shot'||VF.seq[VF.i]!==field)return;
+      VF.shots[field]=p;vfShot({inPlace:true,focus:'[data-a="next"]'});
+    }).catch(function(){inp.value='';vfBusyPick(v,null);vfErr(v,'vfErrRead');});
   });});
+  var nx=$('[data-a="next"]',v);
+  if(nx)nx.addEventListener('click',function(){
+    if(VF.ret){VF.ret=false;vfReview();return;}
+    if(VF.i<VF.seq.length-1){VF.i++;vfShot();}else vfReview();
+  });
 }
-function vfDots(){var h='<div class="b2v-dots">';for(var k=0;k<VF.seq.length;k++)h+='<i'+(k<=VF.i?' class="on"':'')+'></i>';return h+'</div>';}
-function vfImgBase(){var s=document.querySelector('script[src*="book2/flow.js"]');return (s?s.src.replace(/flow\.js.*$/,''):'assets/book2/')+'verify/';}
+function vfShotBack(){
+  if(VF.ret){VF.ret=false;vfReview();return;}
+  if(VF.i>0){VF.i--;vfShot();}else vfIntro();
+}
+/* tipo de documento: el resaltado se desliza y el marco cambia */
+function vfWireSeg(v){
+  var g=$('.b2v-seg',v);if(!g)return;
+  var bs=[].slice.call(g.querySelectorAll('[data-doc]'));
+  function pick(b){
+    var doc=b.getAttribute('data-doc');if(doc===VF.doc)return;
+    bs.forEach(function(x){var on=x===b;x.setAttribute('aria-checked',on?'true':'false');x.tabIndex=on?0:-1;x.classList.toggle('on',on);});
+    g.style.setProperty('--i',bs.indexOf(b));
+    VF.doc=doc;VF.seq=vfSeq(doc);VF.i=0;VF.ret=false;
+    delete VF.shots.license_front;delete VF.shots.license_back;delete VF.shots.id_photo;
+    setTimeout(function(){if(VF.view==='shot')vfShot({inPlace:true,focus:'.b2v-seg [aria-checked="true"]'});},RM?0:220);
+  }
+  bs.forEach(function(b,k){
+    b.addEventListener('click',function(){pick(b);});
+    b.addEventListener('keydown',function(e){
+      var d=(e.key==='ArrowRight'||e.key==='ArrowDown')?1:(e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:0;if(!d)return;
+      e.preventDefault();var n=bs[(k+d+bs.length)%bs.length];n.focus();pick(n);
+    });
+  });
+}
+/* errores en palabras simples, dentro del marco (la hoja no cambia de alto) */
+function vfCheckFile(f){
+  var ty=String(f.type||'').toLowerCase();
+  if(ty?ty.indexOf('image/')!==0:!/\.(jpe?g|png|heic|heif|webp|gif|bmp)$/i.test(f.name||''))return 'vfErrType';
+  if(f.size>30*1024*1024)return 'vfErrBig';
+  return '';
+}
+function vfErr(v,key){var p=$('[data-k="fh"]',v);if(!p)return;p.textContent=t(key);p.classList.add('is-err');p.setAttribute('role','alert');}
+function vfBusyPick(v,lab){
+  [].forEach.call(v.querySelectorAll('.b2v-pick'),function(l){
+    var on=l===lab,s=$('span',l),i=$('input',l);
+    l.classList.toggle('is-busy',on);l.classList.toggle('is-off',!!lab&&!on);if(i)i.disabled=!!lab;
+    if(on&&s){s.setAttribute('data-txt',s.textContent);s.textContent=t('vfOpening');}
+    else if(s&&s.getAttribute('data-txt')){s.textContent=s.getAttribute('data-txt');s.removeAttribute('data-txt');}
+  });
+}
 /* una foto del teléfono pesa varios MB: se reduce a 1600 px antes de enviarla */
 function vfRead(file){
   return new Promise(function(res,rej){
@@ -1088,53 +1247,69 @@ function vfRead(file){
     im.src=url;
   });
 }
-function vfShot(){
-  var field=VF.seq[VF.i],selfie=field==='selfie_photo',title,body;
-  function back(){if(VF.i>0){VF.i--;vfShot();}else vfDocs();}
-  if(selfie){
-    title=t('vfSelfieHead');
-    body='<div class="b2v-cam"><div class="b2v-oval"></div><p>'+esc(t('vfSelfieHint'))+'</p></div>'+vfDots();
-  }else{
-    var kind=VF.doc==='license'?'License':VF.doc==='passport'?'Passport':'GovId';
-    title=VF.doc==='license'?t(field==='license_back'?'vfLicenseBack':'vfLicenseFront'):t(VF.doc==='passport'?'vfPassport':'vfGovId');
-    var img='';
-    if(VF.doc==='license'){
-      var fl=/,\s*FL\b|Florida/i.test(String((S.pickup&&S.pickup.address)||''));
-      img='<img class="b2v-photo" src="'+esc(vfImgBase()+(field==='license_back'?'license_back':(fl?'license_fl':'license_al'))+'.jpg?v=20261222a')+'" alt="">';
-    }else img='<div class="b2v-cam b2v-cam--sm"><div class="b2v-idbox"><i></i><span></span><span></span><span class="s"></span></div></div>';
-    body=img+'<h2 class="b2v-h b2v-h2">'+esc(t('vfRules'+kind))+'</h2><ul class="b2v-rules"><li>'+esc(t('vfRule'+kind+'Valid'))+'</li><li>'+esc(t('vfRule'+kind+'Physical'))+'</li><li>'+esc(t('vfRule'+kind+'Corners'))+'</li></ul>'+vfDots();
-  }
-  var foot='<label class="b2-btn b2v-pick">'+IC.cam+'<span>'+esc(t(selfie?'vfTakeSelfie':'vfTakePhoto'))+'</span><input type="file" accept="image/*" capture="'+(selfie?'user':'environment')+'" data-pick></label>'+
-    '<label class="b2v-ghost b2v-pick">'+IC.up+'<span>'+esc(t('vfUpload'))+'</span><input type="file" accept="image/*" data-pick></label>';
-  var v=vfView('shot',title,body,foot,back);
-  [].forEach.call(v.querySelectorAll('[data-pick]'),function(inp){inp.addEventListener('change',function(){
-    var file=inp.files&&inp.files[0];if(!file)return;
-    vfRead(file).then(function(p){vfPreview(field,p);}).catch(function(){inp.value='';B2.toast(t('vfPhotoErr'),'err');});
+function vfName(u){return [u.first_name,u.last_name].map(function(x){return String(x||'').trim();}).filter(Boolean).join(' ');}
+function vfReview(){
+  var lab={license_front:'vfFront',license_back:'vfBack',id_photo:VF.doc==='passport'?'vfPassport':'vfStateId',selfie_photo:'vfProgSelfie'};
+  var cols=VF.seq.map(function(f){return f==='selfie_photo'?'.8fr':'1.586fr';}).join(' ');
+  var th='<div class="b2v-thumbs" style="grid-template-columns:'+cols+'">'+VF.seq.map(function(f,k){
+    var s=VF.shots[f];
+    return '<button type="button" class="b2v-th'+(f==='selfie_photo'?' b2v-th--face':'')+'" data-edit="'+k+'" aria-label="'+esc(t('vfChange')+': '+t(lab[f]))+'">'+
+      '<span class="b2v-thi">'+(s?'<img src="'+s.url+'" alt="'+esc(vfAlt(f))+'">':'')+'<i>'+IC.redo+'</i></span><span class="b2v-thc">'+esc(t(lab[f]))+'</span></button>';
+  }).join('')+'</div>';
+  var nm=vfName(B2.user()||{});
+  var body='<h2 class="b2v-h" data-vf-focus>'+esc(t('vfReviewTitle'))+'</h2><p class="b2v-p">'+esc(t('vfReviewSub'))+'</p>'+th+
+    (nm?'<div class="b2v-acct">'+IC.user+'<div><span>'+esc(t('vfAccount'))+'</span><b>'+esc(nm)+'</b><em>'+esc(t('vfNameMatch'))+'</em></div></div>':'')+
+    '<div class="b2v-sendrow" data-k="send"><p class="b2v-priv">'+IC.lock+'<span>'+esc(t('vfPrivacy'))+'</span></p></div>';
+  var v=vfView('review',t('vfReviewHead'),body,'<button type="button" class="b2-btn" data-a="send"><span>'+esc(t('vfSend'))+'</span></button>',
+    {prog:{f:[1,1,0],on:2},back:function(){if(VF.sending)return;VF.i=VF.seq.length-1;vfShot();}});
+  [].forEach.call(v.querySelectorAll('[data-edit]'),function(b){b.addEventListener('click',function(){
+    if(VF.sending)return;VF.i=+b.getAttribute('data-edit');VF.ret=true;vfShot();
   });});
+  $('[data-a="send"]',v).addEventListener('click',function(){vfSend(v);});
 }
-function vfPreview(field,p){
-  var v=vfView('preview',t('vfCheckPhoto'),'<img class="b2v-prev" src="'+p.url+'" alt="">'+vfDots(),
-    '<button type="button" class="b2-btn" data-a="use">'+esc(t('vfUsePhoto'))+'</button><button type="button" class="b2v-ghost" data-a="redo">'+esc(t('vfRetake'))+'</button>',vfShot);
-  $('[data-a="redo"]',v).addEventListener('click',vfShot);
-  $('[data-a="use"]',v).addEventListener('click',function(){
-    VF.shots[field]=p.b64;
-    if(VF.i<VF.seq.length-1){VF.i++;vfShot();}else vfSend();
-  });
-}
-function vfSend(){
-  vfBusy(t('vfSending'),t('vfEncrypting'));
-  var body={id_document_type:VF.doc};for(var k in VF.shots)body[k]=VF.shots[k];
+/* enviar: el botón se queda ocupado y una barra avanza mientras suben las
+   fotos (fetch no informa el avance: la barra se acerca al 90 % y se llena al
+   llegar la respuesta) */
+function vfSend(v){
+  if(VF.sending)return;
+  if(navigator.onLine===false){vfSendErr(v,'vfErrNet');return;}
+  var btn=$('[data-a="send"]',v),row=$('[data-k="send"]',v);
+  VF.sending=true;v.classList.add('is-sending');
+  btn.disabled=true;btn.classList.add('is-busy');btn.setAttribute('aria-busy','true');
+  btn.innerHTML='<i class="b2v-bspin" aria-hidden="true"></i><span>'+esc(t('vfSendingBtn'))+'</span>';
+  row.classList.remove('is-err');
+  row.innerHTML='<div class="b2v-up" role="status"><span>'+esc(t('vfSendingLbl'))+'</span><div class="b2v-upbar"><b></b></div></div>';
+  var bar=$('.b2v-upbar b',row),t0=Date.now(),raf=0,done=false;
+  (function step(){if(done)return;var k=1-Math.exp(-(Date.now()-t0)/2400);bar.style.transform='scaleX('+(0.05+0.85*k)+')';raf=requestAnimationFrame(step);})();
+  var body={id_document_type:VF.doc};
+  VF.seq.forEach(function(f){if(VF.shots[f])body[f]=VF.shots[f].b64;});
   B2.railway('/auth/web/verification',{method:'POST',body:body}).then(function(d){
-    VF.shots={};vfTake(d);
-    if(!VF.need)vfDone();else vfPending();
+    done=true;cancelAnimationFrame(raf);
+    bar.style.transition='transform .35s ease-out';bar.style.transform='scaleX(1)';
+    setTimeout(function(){
+      VF.sending=false;if(VF.view!=='review')return;
+      VF.shots={};vfTake(d);
+      if(!VF.need)vfDone();else if(VF.status==='rejected')vfRejected();else vfPending();
+    },450);
   }).catch(function(e){
-    VF.i=VF.seq.length-1;B2.toast((e&&e.status===413)?t('vfTooBig'):t('vfSendErr'),'err');vfShot();
+    done=true;cancelAnimationFrame(raf);VF.sending=false;v.classList.remove('is-sending');
+    if(e&&(e.status===401||e.status===403)){VF.view='';renderAuthGate();return;}
+    vfSendErr(v,e&&e.status===413?'vfErrBigSend':(!e||!e.status)?'vfErrNet':'vfErrSend');
   });
+}
+function vfSendErr(v,key){
+  var btn=$('[data-a="send"]',v),row=$('[data-k="send"]',v);
+  if(btn){btn.disabled=false;btn.classList.remove('is-busy');btn.removeAttribute('aria-busy');btn.innerHTML='<span>'+esc(t('vfSendAgain'))+'</span>';}
+  if(row){row.classList.add('is-err');row.innerHTML='<p class="b2v-errl" role="alert">'+IC.alert+'<span>'+esc(t(key))+'</span></p>';}
 }
 /* mientras la pantalla de revisión esté a la vista: cada 3 s al principio, luego cada 8 s */
 function vfPending(){
+  clearTimeout(VF.timer);
+  var body='<div class="b2v-state">'+VFART.scan+'<h2 class="b2v-h" data-vf-focus>'+esc(t('vfPendTitle'))+'</h2><p class="b2v-p">'+esc(t('vfPendSub'))+'</p>'+
+    '<ul class="b2v-list"><li class="is-done">'+IC.check+'<span>'+esc(t('vfPendGot'))+'</span></li><li class="is-on"><i class="b2v-bspin" aria-hidden="true"></i><span>'+esc(t('vfPendCheck'))+'</span></li></ul></div>';
+  var v=vfView('pending',t('vfHead'),body,'<button type="button" class="b2v-ghost" data-a="later">'+esc(t('vfLater'))+'</button>',{prog:{f:[1,1,.5],on:2}});
+  $('[data-a="later"]',v).addEventListener('click',vfLeave);
   var n=0;
-  vfBusy(t('vfStepReview'),t('vfReviewing'));VF.view='pending';
   (function tick(){
     clearTimeout(VF.timer);
     VF.timer=setTimeout(function(){
@@ -1149,16 +1324,25 @@ function vfPending(){
 }
 function vfDone(){
   clearTimeout(VF.timer);VF.known=true;VF.need=false;
-  var u=B2.user()||{},name=String(u.first_name||'').trim();
-  var v=vfView('done',t('vfHead'),'<div class="b2-empty b2v-mid">'+vfBare(IC.check,'b2v-ok')+'<b>'+esc(t('vfDoneTitle'))+'</b><p>'+esc(name?t('vfDoneSubName',{n:name}):t('vfDoneSub'))+'</p><p class="b2v-sm">'+esc(t('vfDoneOnce'))+'</p></div>',
-    '<button type="button" class="b2-btn" data-a="go">'+esc(t('vfDoneBtn'))+'</button>');
-  $('[data-a="go"]',v).addEventListener('click',function(){var a=VF.after;vfReset();if(a)a();else renderHome();});
+  var name=String((B2.user()||{}).first_name||'').trim(),sum='';
+  /* lo que estaba reservando, para que se vea que sigue ahí */
+  if(S.pickup&&S.dropoff&&TIER[S.tier]){
+    var a=place2(S.pickup),b=place2(S.dropoff),q=qFor(S.tier);
+    sum='<div class="b2v-sum"><span class="b2-k">'+esc(t('vfYourRide'))+'</span>'+rail(a[0],'',b[0],'')+
+      '<div class="b2v-sumcar"><img src="'+esc(tierImg(S.tier))+'" alt=""><b>'+tierNameHtml(S.tier)+'</b>'+(q?'<span>'+esc(qFree(q)?t('free'):money(selCents()))+'</span>':'')+'</div></div>';
+  }
+  var body='<div class="b2v-state is-ok">'+VFART.ok+'<h2 class="b2v-h" data-vf-focus>'+esc(t('vfDoneTitle'))+'<span class="b2v-tick">'+IC.check+'</span></h2>'+
+    '<p class="b2v-p">'+esc(name?t('vfDoneSubName',{n:name}):t('vfDoneSub'))+'</p></div>'+sum+'<p class="b2v-note">'+esc(t('vfDoneOnce'))+'</p>';
+  var v=vfView('done',t('vfHead'),body,'<button type="button" class="b2-btn" data-a="go">'+esc(t('vfDoneBtn'))+'</button>',{prog:{f:[1,1,1],on:3}});
+  $('[data-a="go"]',v).addEventListener('click',vfLeave);
 }
 function vfRejected(){
   clearTimeout(VF.timer);
-  var v=vfView('rejected',t('vfHead'),'<div class="b2-empty b2-empty--err b2v-mid">'+vfBare(IC.x)+'<b>'+esc(t('vfRejTitle'))+'</b><p>'+esc(t('vfRejSub'))+'</p></div>',
-    '<button type="button" class="b2-btn" data-a="again">'+esc(t('vfRetry'))+'</button><a class="b2v-ghost" href="'+esc(href('contact'))+'">'+esc(t('vfSupport'))+'</a>');
-  $('[data-a="again"]',v).addEventListener('click',function(){VF.status='none';vfDocs();});
+  var why=/name/i.test(String(VF.reason||''))?t('vfRejName'):t('vfRejSub');
+  var body='<div class="b2v-state is-err">'+VFART.err+'<h2 class="b2v-h" data-vf-focus>'+esc(t('vfRejTitle'))+'</h2><p class="b2v-p">'+esc(why)+'</p></div>'+
+    '<ul class="b2v-list b2v-list--tips">'+['vfRejTip1','vfRejTip2','vfRejTip3'].map(function(k){return '<li>'+IC.check+'<span>'+esc(t(k))+'</span></li>';}).join('')+'</ul>';
+  var v=vfView('rejected',t('vfHead'),body,'<button type="button" class="b2-btn" data-a="again">'+esc(t('vfRetry'))+'</button><a class="b2v-ghost" href="'+esc(href('contact'))+'">'+esc(t('vfSupport'))+'</a>');
+  $('[data-a="again"]',v).addEventListener('click',function(){var a=VF.after;vfReset();VF.after=a;VF.status='none';vfShot();});
 }
 function renderDriverBlock(){
   var h='<div class="b2-scroll">'+head(t('bookTitle'),true)+
