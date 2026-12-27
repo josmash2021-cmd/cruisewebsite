@@ -1041,7 +1041,7 @@ var VFART={
   err:'<svg class="b2v-art-state b2v-art-err" viewBox="0 0 120 110" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 10l52 90H8L60 10z" fill="rgba(232,133,71,.08)" stroke="#E88547" stroke-width="3"/><path d="M60 44v26M60 84v1" stroke="#E88547" stroke-width="5"/></svg>'
 };
 function vfSeq(doc){return doc==='license'?['license_front','license_back','selfie_photo']:['id_photo','selfie_photo'];}
-function vfReset(){VF.doc='license';VF.shots={};VF.seq=vfSeq('license');VF.i=0;VF.view='';VF.sending=false;VF.ret=false;VF.prog=null;clearTimeout(VF.timer);VF.timer=0;}
+function vfReset(){vhStop();VH={};VF.fromPhone=false;VF.doc='license';VF.shots={};VF.seq=vfSeq('license');VF.i=0;VF.view='';VF.sending=false;VF.ret=false;VF.prog=null;clearTimeout(VF.timer);VF.timer=0;}
 function vfTake(d){
   VF.known=true;VF.at=Date.now();VF.need=!!(d&&d.needs_verification);
   VF.status=String((d&&d.verification_status)||'none').toLowerCase();VF.reason=(d&&d.verification_reason)||'';
@@ -1077,7 +1077,7 @@ function vfGate(again){
 }
 function vfRoute(){if(VF.status==='pending')vfPending();else if(VF.status==='rejected')vfRejected();else vfIntro();}
 /* salir = volver adonde estaba (elegir carro, con todo igual) */
-function vfLeave(){if(VF.sending)return;var a=VF.after;vfReset();if(a)a();else renderHome();}
+function vfLeave(){if(VF.sending)return;vhStop();var a=VF.after;vfReset();if(a)a();else renderHome();}
 function vfTouch(){return B2.isMobile()||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);}
 /* ¿cabe el paso en la hoja del teléfono? Se arma oculto con las mismas reglas
    de la hoja y se mide; si no cabe va a pantalla completa */
@@ -1134,7 +1134,7 @@ function vfIntro(){
     '<div class="b2v-docs"><span>'+esc(t('vfAccept'))+'</span><ul><li>'+esc(t('vfLicense'))+'</li><li>'+esc(t('vfStateId'))+'</li><li>'+esc(t('vfPassport'))+'</li></ul></div>'+
     '<p class="b2v-priv">'+IC.lock+'<span>'+esc(t('vfPrivacy'))+'</span></p>';
   var v=vfView('intro',t('vfHead'),body,'<button type="button" class="b2-btn" data-a="go">'+esc(t('vfStart'))+'</button>');
-  $('[data-a="go"]',v).addEventListener('click',function(){vfShot();});
+  $('[data-a="go"]',v).addEventListener('click',function(){if(vfTouch())vfShot();else vfHand();});
 }
 function vfAlt(f){return t(f==='selfie_photo'?'vfAltSelfie':f==='license_back'?'vfAltBack':VF.doc==='passport'?'vfAltPass':'vfAltFront');}
 function vfPickLabel(face,kind){
@@ -1235,6 +1235,117 @@ function vfPreview(field){
     if(VF.i<VF.seq.length-1){VF.i++;vfShot();}else vfReview();
   });
 }
+/* ── En la computadora las fotos se toman con el teléfono (dueño 2026-12-27) ──
+   Un QR con un código de un solo uso (10 min). El teléfono toma las fotos y
+   cada una aparece aquí sola: esta pantalla pregunta cada 2 s, sin recargar.
+   El código va en el #fragmento del enlace: los navegadores no lo mandan a
+   ningún servidor. Revisar y enviar sigue en la computadora. */
+var VH={};
+function vhStop(){if(VH&&VH.timer){clearTimeout(VH.timer);VH.timer=0;}}
+function vhLogo(){var s=document.querySelector('script[src*="book2/flow.js"]');return (s?s.src.replace(/book2\/flow\.js.*$/,''):'assets/')+'media/logo-icon.png';}
+function vhUrl(){return 'https://cruiseinride.com/v/#'+(B2.lang==='en'?'en':'es')+'-'+VH.token;}
+function vhLab(f){return t({license_front:'vfLicenseFront',license_back:'vfLicenseBack',id_photo:VH.doc==='passport'?'vfPassport':'vfStateId',selfie_photo:'vfProgSelfie'}[f]);}
+function vhRow(f){
+  var s=VF.shots[f],face=f==='selfie_photo',st=s?'ok':(VH.seen?'go':'wait');
+  return '<li class="b2vh-row is-'+st+'" data-f="'+f+'"><span class="b2vh-th'+(face?' is-face':'')+'">'+(s?'<img src="'+s.url+'" alt="'+esc(vfAlt(f))+'">':(face?IC.face:IC.idc))+'</span>'+
+    '<span class="b2vh-nm">'+esc(vhLab(f))+'<small>'+esc(t(s?'vhFromPhone':(VH.seen?'vhTaking':'vhPending')))+'</small></span>'+
+    '<span class="b2vh-st">'+(s?IC.check+'<b>'+esc(t('vhReady'))+'</b>':(VH.seen?'<i class="b2vh-spin" aria-hidden="true"></i><b>'+esc(t('vhWaiting'))+'</b>':'<b>'+esc(t('vhPending'))+'</b>'))+'</span></li>';
+}
+function vhRows(){return vfSeq(VH.doc).map(vhRow).join('');}
+function vhProg(){var n=vfSeq(VH.doc),got=n.filter(function(f){return VF.shots[f]&&f!=='selfie_photo';}).length;return {f:[Math.min(1,got/Math.max(1,n.length-1)),VF.shots.selfie_photo?1:0,0],on:got>=n.length-1?1:0};}
+function vfHand(){
+  vhStop();
+  if(VH.token&&VH.exp>Date.now()+20000){vhRender();vhPoll();return;}
+  var keep=VH.doc;
+  vfBusy(t('vfChecking'));
+  B2.railway('/auth/web/verification/handoff',{body:{}}).then(function(d){
+    VH={token:d.token,exp:Date.now()+(d.expires_in||600)*1000,seen:false,doc:keep||VF.doc||'license',busy:{}};
+    VF.doc=VH.doc;VF.seq=vfSeq(VH.doc);
+    vhRender();vhPoll();
+  }).catch(function(e){
+    if(e&&e.status===401){VF.view='';renderAuthGate();return;}
+    /* sin el servidor del código: como antes, subir la foto aquí */
+    B2.toast(t('vhUnavailable'),'err');VF.fromPhone=false;vfShot();
+  });
+}
+function vhRender(){
+  var qr=CruiseQR.svg(vhUrl(),{border:2,cls:'b2vh-qrsvg'});
+  var body='<div class="b2vh'+(VH.seen?' is-seen':'')+'">'+
+    '<div class="b2vh-conn" aria-live="polite"><span class="b2vh-dot"></span><span>'+esc(t('vhConnected'))+'</span></div>'+
+    '<h2 class="b2v-h" data-vf-focus><span data-k="h">'+esc(t(VH.seen?'vhTitleSeen':'vhTitle'))+'</span></h2><p class="b2v-p" data-k="p">'+esc(t(VH.seen?'vhSubSeen':'vhSub'))+'</p>'+
+    '<div class="b2vh-qrwrap"><div class="b2vh-card"><div class="b2vh-qr" data-k="qr">'+qr+'<span class="b2vh-logo"><img src="'+vhLogo()+'" alt=""></span></div>'+
+    '<ol class="b2vh-steps"><li><em>1</em><span>'+esc(t('vhStep1'))+'</span></li><li><em>2</em><span>'+esc(t('vhStep2'))+'</span></li><li><em>3</em><span>'+esc(t('vhStep3'))+'</span></li></ol></div>'+
+    '<p class="b2vh-exp">'+IC.clock+'<span>'+esc(t('vhExpires'))+'</span></p></div>'+
+    '<ul class="b2vh-list" data-k="list">'+vhRows()+'</ul>'+
+    '<button type="button" class="b2v-ghost b2vh-again" data-a="qr">'+esc(t('vhShowAgain'))+'</button></div>';
+  var v=vfView('hand',t('vfHead'),body,'',{prog:vhProg(),back:function(){vhStop();vfIntro();}});
+  $('[data-a="qr"]',v).addEventListener('click',function(){var w=$('.b2vh',v);if(!w)return;var on=w.classList.toggle('show-qr');this.textContent=t(on?'vhHideQr':'vhShowAgain');});
+}
+function vhSwap(el,txt){if(!el||el.textContent===txt)return;el.classList.add('b2vh-out');setTimeout(function(){el.textContent=txt;el.classList.remove('b2vh-out');},RM?0:180);}
+function vhPoll(){
+  vhStop();
+  VH.timer=setTimeout(function(){
+    if(VF.view!=='hand')return;
+    B2.railway('/auth/web/verification/handoff/state',{body:{token:VH.token}}).then(function(s){
+      if(VF.view==='hand')vhApply(s);
+    }).catch(function(e){
+      if(VF.view!=='hand')return;
+      if(e&&e.status===410)vhRenew();else vhPoll();
+    });
+  },2000);
+}
+function vhApply(s){
+  var w=$('.b2-view:not(.is-leaving) .b2vh');if(!w){vhPoll();return;}
+  var list=$('[data-k="list"]',w);
+  if(s.doc&&s.doc!==VH.doc){
+    VH.doc=s.doc;VF.doc=s.doc;VF.seq=vfSeq(s.doc);
+    ['license_front','license_back','id_photo'].forEach(function(f){if(VF.seq.indexOf(f)<0)delete VF.shots[f];});
+    if(list)list.innerHTML=vhRows();
+  }
+  if(s.phone_seen&&!VH.seen){
+    VH.seen=true;w.classList.add('is-seen');
+    vhSwap($('[data-k="h"]',w),t('vhTitleSeen'));vhSwap($('[data-k="p"]',w),t('vhSubSeen'));
+    if(list)list.innerHTML=vhRows();
+  }
+  (s.fields||[]).forEach(function(f){
+    if(VF.shots[f]||VH.busy[f]||VF.seq.indexOf(f)<0)return;
+    VH.busy[f]=true;
+    B2.railway('/auth/web/verification/handoff/photo',{body:{token:VH.token,field:f}}).then(function(d){
+      VH.busy[f]=false;
+      var img=String(d&&d.image||'');if(!img)return;
+      VF.shots[f]={url:'data:image/'+(img.slice(0,5)==='iVBOR'?'png':'jpeg')+';base64,'+img,b64:img};
+      var row=list&&list.querySelector('[data-f="'+f+'"]');
+      if(row){var tmp=document.createElement('ul');tmp.innerHTML=vhRow(f);var nr=tmp.firstChild;nr.classList.add('is-arriving');row.parentNode.replaceChild(nr,row);}
+      vhDone();
+    }).catch(function(){VH.busy[f]=false;});
+  });
+  if(!vhDone())vhPoll();
+}
+function vhDone(){
+  var need=vfSeq(VH.doc);
+  if(!need.every(function(f){return VF.shots[f];}))return false;
+  if(VH.leaving)return true;
+  VH.leaving=true;vhStop();
+  setTimeout(function(){VH.leaving=false;if(VF.view!=='hand')return;VF.fromPhone=true;VF.seq=need;VF.i=need.length-1;vfReview();},RM?0:750);
+  return true;
+}
+function vhRenew(){
+  /* el código venció: uno nuevo en su lugar; las fotos que ya llegaron se quedan */
+  B2.railway('/auth/web/verification/handoff',{body:{}}).then(function(d){
+    if(VF.view!=='hand')return;
+    VH.token=d.token;VH.exp=Date.now()+(d.expires_in||600)*1000;VH.seen=false;
+    var w=$('.b2-view:not(.is-leaving) .b2vh');
+    if(w){w.classList.remove('is-seen');var q=$('[data-k="qr"]',w);if(q){q.classList.add('b2vh-out');setTimeout(function(){q.innerHTML=CruiseQR.svg(vhUrl(),{border:2,cls:'b2vh-qrsvg'})+'<span class="b2vh-logo"><img src="'+vhLogo()+'" alt=""></span>';q.classList.remove('b2vh-out');},RM?0:200);}
+      vhSwap($('[data-k="h"]',w),t('vhTitle'));vhSwap($('[data-k="p"]',w),t('vhSub'));var l=$('[data-k="list"]',w);if(l)l.innerHTML=vhRows();}
+    vhPoll();
+  }).catch(function(){vhPoll();});
+}
+function vhRetake(f){
+  /* otra vez esa foto: se le pide al teléfono y se vuelve a esperar */
+  delete VF.shots[f];VF.fromPhone=false;
+  if(VH.token)B2.railway('/auth/web/verification/handoff/drop',{body:{token:VH.token,field:f}}).catch(function(){});
+  vfHand();
+}
 function vfShotBack(){
   if(VF.ret){VF.ret=false;vfReview();return;}
   if(VF.i>0){VF.i--;vfShot();}else vfIntro();
@@ -1301,13 +1412,16 @@ function vfReview(){
       '<span class="b2v-thi">'+(s?'<img src="'+s.url+'" alt="'+esc(vfAlt(f))+'">':'')+'<i>'+IC.redo+'</i></span><span class="b2v-thc">'+esc(t(lab[f]))+'</span></button>';
   }).join('')+'</div>';
   var nm=vfName(B2.user()||{});
-  var body='<h2 class="b2v-h" data-vf-focus>'+esc(t('vfReviewTitle'))+'</h2><p class="b2v-p">'+esc(t('vfReviewSub'))+'</p>'+th+
+  var body=(VF.fromPhone?'<span class="b2vh-chip"><span class="b2vh-dot"></span>'+esc(t('vhAllArrived'))+'</span>':'')+
+    '<h2 class="b2v-h" data-vf-focus>'+esc(t('vfReviewTitle'))+'</h2><p class="b2v-p">'+esc(t(VF.fromPhone?'vhReviewSub':'vfReviewSub'))+'</p>'+th+
     (nm?'<div class="b2v-acct">'+IC.user+'<div><span>'+esc(t('vfAccount'))+'</span><b>'+esc(nm)+'</b><em>'+esc(t('vfNameMatch'))+'</em></div></div>':'')+
     '<div class="b2v-sendrow" data-k="send"><p class="b2v-priv">'+IC.lock+'<span>'+esc(t('vfPrivacy'))+'</span></p></div>';
   var v=vfView('review',t('vfReviewHead'),body,'<button type="button" class="b2-btn" data-a="send"><span>'+esc(t('vfSend'))+'</span></button>',
-    {prog:{f:[1,1,0],on:2},back:function(){if(VF.sending)return;VF.i=VF.seq.length-1;vfShot();}});
+    {prog:{f:[1,1,0],on:2},back:function(){if(VF.sending)return;if(VF.fromPhone){vfHand();return;}VF.i=VF.seq.length-1;vfShot();}});
   [].forEach.call(v.querySelectorAll('[data-edit]'),function(b){b.addEventListener('click',function(){
-    if(VF.sending)return;VF.i=+b.getAttribute('data-edit');VF.ret=true;vfShot();
+    if(VF.sending)return;
+    if(VF.fromPhone){vhRetake(VF.seq[+b.getAttribute('data-edit')]);return;}
+    VF.i=+b.getAttribute('data-edit');VF.ret=true;vfShot();
   });});
   $('[data-a="send"]',v).addEventListener('click',function(){vfSend(v);});
 }
