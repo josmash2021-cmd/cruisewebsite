@@ -1187,7 +1187,8 @@ function vfRules(o,field){
 function vfShot(o){
   o=o||{};
   var field=VF.seq[VF.i],face=field==='selfie_photo',shot=VF.shots[field];
-  if(!face&&!shot)return vfWireShot(vfRules(o,field),field);
+  if(shot)return vfPreview(field);
+  if(!face)return vfWireShot(vfRules(o,field),field);
   var body=(face?'':vfSegHtml())+vfFrame(field)+
     (face?vfTips([[IC.sun,'vfTipLight'],[IC.nohat,'vfTipNoHat'],[IC.facef,'vfTipStraight']]):vfTips([[IC.glare,'vfTipGlare'],[IC.corners,'vfTipCorners'],[IC.read,'vfTipRead']]))+
     (face?'':'<p class="b2v-note">'+esc(t('vfNameNote'))+'</p>');
@@ -1204,11 +1205,29 @@ function vfWireShot(v,field){
     vfBusyPick(v,inp.parentNode);
     vfRead(f).then(function(p){
       if(VF.view!=='shot'||VF.seq[VF.i]!==field)return;
-      VF.shots[field]=p;vfShot({inPlace:true,focus:'[data-a="next"]'});
+      VF.shots[field]=p;vfPreview(field);
     }).catch(function(){inp.value='';vfBusyPick(v,null);vfErr(v,'vfErrRead');});
   });});
   var nx=$('[data-a="next"]',v);
   if(nx)nx.addEventListener('click',function(){
+    if(VF.ret){VF.ret=false;vfReview();return;}
+    if(VF.i<VF.seq.length-1){VF.i++;vfShot();}else vfReview();
+  });
+}
+/* La foto tomada, como en la app (dueño 2026-12-27): la foto entera sobre fondo
+   oscuro, la X arriba, «Usar foto», «Reintentar» y «Foto 1 de 3». Sin marco ni título. */
+function vfPreview(field){
+  var shot=VF.shots[field];if(!shot){vfShot();return;}
+  var face=field==='selfie_photo';
+  function retake(){delete VF.shots[field];vfShot();}
+  var body='<div class="b2v-pv'+(face?' b2v-pv--face':'')+'"><img src="'+shot.url+'" alt="'+esc(vfAlt(field))+'"></div>';
+  var foot='<button type="button" class="b2-btn" data-a="use">'+esc(t('vfUsePhoto'))+'</button>'+
+    '<button type="button" class="b2v-ghost" data-a="redo">'+esc(t('vfRetakeApp'))+'</button>'+
+    '<span class="b2v-pvn">'+esc(t('vfPhotoOf').replace('{a}',VF.i+1).replace('{b}',VF.seq.length))+'</span>';
+  var v=vfView('preview','',body,foot,{back:retake,full:true,focus:'[data-a="use"]'});
+  var bk=$('[data-b2-back]',v);if(bk){bk.innerHTML=IC.x;bk.setAttribute('aria-label',t('vfRetakeApp'));}
+  $('[data-a="redo"]',v).addEventListener('click',retake);
+  $('[data-a="use"]',v).addEventListener('click',function(){
     if(VF.ret){VF.ret=false;vfReview();return;}
     if(VF.i<VF.seq.length-1){VF.i++;vfShot();}else vfReview();
   });

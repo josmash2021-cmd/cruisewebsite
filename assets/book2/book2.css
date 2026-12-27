@@ -646,3 +646,13 @@ input.b2-cf-in,select.b2-cf-in{padding:0 12px}
 .b2v-eyes{transform-box:fill-box;transform-origin:center;animation:b2vblink 3.4s infinite}
 @keyframes b2vblink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
 @media (prefers-reduced-motion:reduce){.b2v-fbox i,.b2v-fscan,.b2v-eyes{animation:none}.b2v-fscan{display:none}}
+
+/* La foto tomada como en la app (dueño 2026-12-27) */
+.b2v--preview .b2-head2 b{display:none}
+.b2v-pv{margin:4px -24px 0;min-height:50vh;display:flex;align-items:center;justify-content:center;background:#14141A;position:relative}
+.b2v-pv:after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.18);pointer-events:none}
+.b2v-pv img{display:block;max-width:100%;max-height:60vh;object-fit:contain}
+.b2v-pvn{display:table;margin:12px auto 2px;padding:6px 14px;border-radius:12px;background:#101015;box-shadow:inset 2px 2px 5px rgba(0,0,0,.6),inset -2px -2px 5px rgba(255,255,255,.03);color:rgba(232,197,71,.75);font-size:12.5px;font-weight:700}
+@media (max-width:768px){.b2v-pv{margin:4px -16px 0;min-height:46vh}.b2v-pv img{max-height:54vh}}
+.b2v--preview{display:flex;flex-direction:column}
+.b2v--preview .b2v-pv{flex:1 1 auto;min-height:46vh}
