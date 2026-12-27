@@ -766,6 +766,7 @@ function setText(k,v){var e=q(k);if(e&&e.textContent!==v)e.textContent=v;}
 /* lo que cambia sin volver a pintar el panel (cada segundo y en cada sondeo) */
 function updDriver(){
   if(!S.root||S.sub)return;var el=q('drv');if(!el)return;
+  paintCar();
   var html=drvHtml(S.d);var sig=html.length+'|'+(S.d.driver_name||'')+(S.d.vehicle_plate||'')+(S.d.driver_photo_url||'')+(S.d.driver_rating||'');
   if(el.__sig===undefined)el.__sig=sig;
   if(el.__sig!==sig){var t=document.createElement('div');t.innerHTML=html;var n=t.firstChild;n.__sig=sig;el.parentNode.replaceChild(n,el);}
@@ -1065,11 +1066,39 @@ function maybeRoute(){
 
 /* el carro: un div sobre el mapa movido con transform (sin redondear a
    píxel entero como hace mapboxgl.Marker, que daba saltitos de 1 px) */
+/* el carro del conductor tal cual (dueño 2026-12-27): SUV si su carro es SUV
+   (o la categoría es Premium/VIP), sedán si no, pintado del color de SU carro.
+   Misma regla que la app (lib/map/driver_car_sprite.dart). Color desconocido:
+   la imagen de siempre por categoría. */
+var CAR_SUV_RX=/ (suburban|tahoe|yukon|escalade|traverse|equinox|blazer|trax|trailblazer|acadia|terrain|enclave|encore|envision|explorer|expedition|escape|edge|bronco|ecosport|navigator|aviator|nautilus|corsair|cherokee|wrangler|compass|renegade|wagoneer|durango|highlander|rav4|4runner|sequoia|venza|land cruiser|pilot|passport|cr-v|crv|hr-v|hrv|rogue|pathfinder|murano|armada|kicks|qx60|qx80|qx50|telluride|sorento|sportage|seltos|soul|palisade|santa fe|tucson|kona|venue|atlas|tiguan|taos|id\.4|outback|forester|ascent|crosstrek|cx-5|cx-9|cx-50|cx-90|cx-30|x3|x5|x7|q5|q7|q8|gle|gls|glc|gla|glb|rx|gx|lx|nx|model y|model x|stelvio|macan|cayenne|xc60|xc90|xc40|range rover|defender|discovery|mdx|rdx)[ -]/;
+var CAR_COLORS=[[['black','negro','negra'],[20,20,22]],[['white','blanco','blanca','pearl','perla'],[242,243,245]],[['silver','plateado','plateada','plata'],[195,199,204]],[['gray','grey','gris','graphite','grafito','charcoal'],[110,115,122]],[['dark blue','navy','azul oscuro','azul marino'],[27,42,85]],[['blue','azul'],[31,91,214]],[['red','rojo','roja'],[179,20,27]],[['maroon','burgundy','vino','guinda'],[109,26,36]],[['green','verde'],[30,122,60]],[['gold','dorado','dorada','champagne'],[201,169,89]],[['beige','tan','crema'],[205,184,148]],[['brown','café','cafe','marrón','marron'],[107,68,35]],[['yellow','amarillo','amarilla'],[242,194,27]],[['orange','naranja','anaranjado'],[232,112,26]],[['purple','morado','morada','violeta'],[91,42,134]]];
+function carSpec(){
+  var d=S.d||{},k=tierKey(),txt=(' '+[d.vehicle_color,d.vehicle_make,d.vehicle_model].filter(Boolean).join(' ')+' ').toLowerCase();
+  var suv=k==='vip'||k==='premium'||CAR_SUV_RX.test(txt),col=null;
+  for(var i=0;i<CAR_COLORS.length&&!col;i++){for(var j=0;j<CAR_COLORS[i][0].length;j++){if(txt.indexOf(' '+CAR_COLORS[i][0][j]+' ')>=0){col=CAR_COLORS[i][1];break;}}}
+  return {suv:suv,col:col,sig:(suv?'suv':'sedan')+'|'+(col?col.join(','):'')};
+}
 function carTopImg(){
-  var k=tierKey(),t=String(S.b.vehicle_type||S.b.vehicle||'').toLowerCase();
-  var n=(k==='vip'||/electric|suv|suburban|luxury/.test(t))?'suv':(k==='premium'||/sedan|premium/.test(t))?'sedan':'economy';
+  var k=tierKey(),t=String(S.b.vehicle_type||S.b.vehicle||'').toLowerCase(),sp=carSpec();
+  var n=sp.col?(sp.suv?'suv':'sedan'):(sp.suv||/electric|suv|suburban|luxury/.test(t))?'suv':(k==='premium'||/sedan|premium/.test(t))?'sedan':'economy';
   var sc=document.querySelector('script[src*="book2/trip.js"]');
   return (sc?sc.src.replace(/trip\.js.*$/,''):'assets/book2/')+'cars/'+n+'.png?v=20261222a';
+}
+/* pinta la carrocería (gris claro, más clara que el vidrio) del color del
+   carro; el vidrio, las luces y los detalles quedan igual */
+function paintCar(){
+  if(!S||!S.car)return;var sp=carSpec();if(!sp.col){S.carSig=sp.sig;return;}
+  if(S.carSig===sp.sig)return;S.carSig=sp.sig;
+  var img=S.car.querySelector('.b2t-carimg');if(!img)return;var src=carTopImg(),pic=new Image();
+  pic.onload=function(){try{
+    var c=document.createElement('canvas');c.width=pic.naturalWidth;c.height=pic.naturalHeight;var x=c.getContext('2d');x.drawImage(pic,0,0);
+    var im=x.getImageData(0,0,c.width,c.height),p=im.data,suv=sp.suv,lo=suv?.20:.55,hi=suv?.62:1,gl=suv?.22:.42,cr=sp.col[0]/255,cg=sp.col[1]/255,cb=sp.col[2]/255;
+    for(var i=0;i<p.length;i+=4){if(p[i+3]<8)continue;var r=p[i]/255,g=p[i+1]/255,b=p[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx<=0?0:(mx-mn)/mx,l=.299*r+.587*g+.114*b;
+      if(sat>=.18||l<=gl||(suv&&l>.66))continue;var ln=Math.min(1,Math.max(0,(l-lo)/(hi-lo))),sh=.38+.62*ln,sp2=Math.min(1,Math.max(0,(ln-.88)/.12))*.55;
+      p[i]=Math.round(((cr*sh)*(1-sp2)+sp2)*255);p[i+1]=Math.round(((cg*sh)*(1-sp2)+sp2)*255);p[i+2]=Math.round(((cb*sh)*(1-sp2)+sp2)*255);}
+    x.putImageData(im,0,0);if(S&&S.car){var cur=S.car.querySelector('.b2t-carimg');if(cur)cur.src=c.toDataURL('image/png');}
+  }catch(e){warn('car paint',e&&e.message);}};
+  pic.src=src;
 }
 function ensureCar(){
   var m=S.map;if(!m||S.car)return;
@@ -1079,7 +1108,7 @@ function ensureCar(){
      (dueño 2026-12-22: "no iba a ser un carrito en vez de una flecha") */
   el.innerHTML='<div class="b2t-carr"><img class="b2t-carimg" src="'+esc(carTopImg())+'" alt="" draggable="false"></div>';
   (m.getCanvasContainer()||m.getContainer()).appendChild(el);
-  S.car=el;S.carRot=el.firstChild;S.cx=null;S.cy=null;S.crot=null;
+  S.car=el;S.carRot=el.firstChild;S.cx=null;S.cy=null;S.crot=null;S.carSig=null;paintCar();
 }
 function removeCar(){if(S&&S.car){try{S.car.parentNode.removeChild(S.car);}catch(_){}S.car=null;S.carRot=null;}}
 function placeCar(){
