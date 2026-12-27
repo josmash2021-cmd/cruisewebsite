@@ -788,7 +788,10 @@ function hydrateMaps(scope,t){
 function plateHtml(plate,state){
   var st=String(state||'').trim().toUpperCase(),cls=st==='FL'?' is-fl':st==='AL'?' is-al':'';
   var head=st==='FL'?'<i></i>FLORIDA':st==='AL'?ic('star_rounded',8)+'ALABAMA':esc(T.plate);
-  return '<span class="ra-plate'+cls+'"><small>'+head+'</small><b>'+esc(String(plate).trim().toUpperCase())+'</b></span>';
+  var pl=String(plate).trim().toUpperCase();
+  // A long plate gets a smaller font so it never spills past the plate (7 = A0CRTMR).
+  if(pl.length>=8)cls+=' is-xl';else if(pl.length>=7)cls+=' is-long';
+  return '<span class="ra-plate'+cls+'"><small>'+head+'</small><b>'+esc(pl)+'</b></span>';
 }
 function carLine(dv){
   var mm=[dv.vehicle_make,dv.vehicle_model].filter(Boolean).join(' ').trim(),col=String(dv.vehicle_color||'').trim();
