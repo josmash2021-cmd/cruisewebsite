@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- idioma: en la primera visita se va a la version del navegador (sin eleccion manual guardada) -->
+<script>
+(function(){
+  try{
+    if(localStorage.getItem('cir_lang'))return;              // el usuario ya eligio manualmente
+    var es=(navigator.language||'').toLowerCase().indexOf('es')===0;
+    var p=location.pathname;
+    var onEn=/^\/en(\/|$)/.test(p);                           // estoy en la version inglesa
+    if(es&&onEn){ location.replace(p.replace(/^\/en/,'')||'/'); }
+    else if(!es&&!onEn){ location.replace('/en'+p); }
+  }catch(_){}
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Airports and ports for drivers — CruiseInRide</title>
+<meta name="description" content="Where to wait, pick up and drop off CruiseInRide riders at MIA, FLL, Port Everglades and PortMiami.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="../assets/media/logo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=Inter:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20260815l">
+<link rel="stylesheet" href="../assets/home.css?v=20260816a">
+<!-- sesion: la cabecera no puede parpadear como "sin sesion" al refrescar -->
+<style>html.cir-authed .ch-login,html.cir-authed .ch-signup{display:none!important}</style>
+<script>try{if(localStorage.getItem('vr_at'))document.documentElement.classList.add('cir-authed')}catch(_){}</script>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '4705301666410718');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body class="has-hero">
+<header class="cruise-header">
+  <a class="ch-logo" href="../en/">
+    <img src="../assets/media/hero-logo.png" alt="CruiseInRide" height="41">
+  </a>
+  <nav class="ch-nav"><a href="../en/">Home</a><a href="../en/book">Book</a><a href="../en/contact">Contact</a><a data-store-link href="../en/store">Store</a><a class="ch-nav__cta" href="../en/auth">Sign up</a></nav>
+  <div class="ch-actions">
+    <a class="ch-lang" href="../airports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.3 9h17.4M3.3 15h17.4"/><path d="M12 3c2.6 2.4 4 5.4 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.4-4-9s1.4-6.6 4-9Z"/></svg>ES</a>
+    <a class="ch-login" href="../en/auth">Log in</a>
+    <a class="ch-signup" href="../en/auth">Sign up</a>
+    <button class="ch-burger" aria-label="Menu" onclick="document.body.classList.toggle('ch-open')">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+<style>
+.pp-card ul{padding-left:22px;margin:8px 0 14px}
+.pp-card li{margin:6px 0;line-height:1.7}
+.pp-card p{line-height:1.75}
+.pp-card h2{margin-top:30px}
+.pp-card h3{margin:18px 0 4px;font-size:16px}
+.pp-card a:not(.btn-gold){color:#d4af37}
+/* sin caja: el texto legal va directo sobre el fondo de la pagina */
+.legal-plain{background:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;text-align:left;max-width:760px;}
+</style>
+<main class="nf-main">
+  <div class="legal-plain pp-card">
+    <h1 class="sec-title">Airports and ports for drivers</h1>
+    <p class="sec-sub">CruiseInRide Help · Last updated: December 2026</p>
+    <p>Every airport and cruise port in South Florida has its own zones for picking up and dropping off riders. This page explains what you need to know before you go. Always follow the spot the CruiseInRide app shows you and the signs on site: if a sign says otherwise, the sign wins. Zones can change during construction.</p>
+
+    <h2>Rules at every airport and port</h2>
+    <ul>
+      <li><strong>Emblem visible:</strong> keep the CruiseInRide emblem on the windshield the whole time you're inside.</li>
+      <li><strong>App connected:</strong> keep the CruiseInRide app open and connected while you're at the airport or port.</li>
+      <li><strong>App rides only:</strong> offering rides to people at the curb is prohibited and can get you fined.</li>
+      <li><strong>No curb waiting:</strong> the pickup zone is only for loading and unloading riders. Never leave the car unattended.</li>
+      <li><strong>Documents at hand:</strong> driver's license, car insurance and the trip information (Waybill) if an officer asks.</li>
+      <li><strong>The app's spot:</strong> if you can't find the rider, message them in the app with a landmark.</li>
+    </ul>
+
+    <h2>Miami International Airport (MIA)</h2>
+    <h3>Waiting</h3>
+    <p>At the app staging lot: <strong>2301 NW 33rd Ave, Miami, FL 33142</strong>. Enter with the app connected and head to the terminal only after you accept a ride.</p>
+    <h3>Pickup</h3>
+    <p>At the marked rideshare area on the terminal's Arrivals level.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>Don't stay at the terminal after a drop-off.</li>
+      <li>Don't circle looking for riders.</li>
+    </ul>
+
+    <h2>Fort Lauderdale-Hollywood International Airport (FLL)</h2>
+    <h3>Pickup</h3>
+    <ul>
+      <li><strong>Terminal 1 (Zone Z):</strong> exit and turn left, past the taxi stand.</li>
+      <li><strong>Terminal 2 (GTA-2):</strong> exit and turn left.</li>
+      <li><strong>Terminals 3 and 4 (Zones A–D):</strong> first floor of the Palm Garage, southern side. Use the crosswalk.</li>
+    </ul>
+    <h3>Drop-off</h3>
+    <p>On the upper level (Departures), outside the terminals.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>Don't wait at the curb: security won't let you wait more than 1 minute for a late rider.</li>
+      <li>Follow the rideshare signs on the curbs or columns.</li>
+    </ul>
+
+    <h2>Port Everglades</h2>
+    <h3>Terminal</h3>
+    <p>The CruiseInRide app shows the ship's terminal. Pick up and drop off at that terminal, following the port's signs. To see which terminal the ship is at today, check the <a href="https://pevvesseltraffic.broward.org/Webx/" target="_blank" rel="noopener">port's live list</a> (column “To”).</p>
+    <h3>At the security checkpoint</h3>
+    <ul>
+      <li>Show your driver's license.</li>
+      <li>Keep the CruiseInRide app open and the emblem on the windshield.</li>
+      <li>Have the trip's Waybill and your car insurance at hand.</li>
+      <li>Riders show their ID or cruise documents.</li>
+    </ul>
+
+    <h2>PortMiami</h2>
+    <h3>Pickup and drop-off</h3>
+    <p>Rideshare apps can pick up and drop off at every terminal, at each terminal's marked pickup and drop-off zones.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>Ask the rider for their terminal letter.</li>
+      <li>Follow the terminal's signs and the spot the app shows you.</li>
+    </ul>
+
+    <h2>Sources</h2>
+    <ul>
+      <li><a href="https://www.miami-airport.com/library/ODs/18-03%20Operating%20Policy%20for%20Transportation%20Network%20Company%20Permits.pdf" target="_blank" rel="noopener">Miami International Airport — Operational Directive 18-03</a></li>
+      <li><a href="https://www.broward.org/airport/Passengers/Transportation/RideSharingCompanies" target="_blank" rel="noopener">Fort Lauderdale-Hollywood International Airport — Ride Sharing</a></li>
+      <li><a href="https://pevvesseltraffic.broward.org/Webx/" target="_blank" rel="noopener">Port Everglades — live vessel list</a></li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>Questions about a ride at an airport or port? Support is here 24/7: <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a> · <a href="tel:+16593052974">+1 (659) 305-2974</a>.</p>
+    <a class="btn-gold" href="./">Back to home</a>
+  </div>
+</main>
+<footer class="cruise-footer">
+  <div class="cf-bottom">
+    <div class="cf-bottom__inner">
+      <nav class="cf-bottom__links">
+        <a href="../en/">Home</a>
+        <a href="../en/book">Book now</a>
+        <a href="../en/contact">Contact</a><a href="../en/store">Store</a>
+        <a href="terms">Terms</a>
+        <a href="privacy">Privacy</a>
+      </nav>
+      <p class="cf-bottom__copy">© 2026 CruiseInRide. All rights reserved.</p><p class="cf-bottom__copy" data-legal>Cruise in Ride, Inc.</p>
+    </div>
+  </div>
+</footer>
+<script src="../assets/home.js?v=20261115a"></script>
+<script src="../assets/account.js?v=20261222a" defer></script>
+<script src="../assets/support-bubble.js?v=20261226a" defer></script>
+<script src="../assets/nav-role.js?v=20261017a" defer></script>
+<!-- idioma: guardar la eleccion manual al tocar el switcher ES/EN -->
+<script>
+document.addEventListener('click',function(e){
+  var a=e.target.closest?e.target.closest('a.ch-lang'):null;
+  if(!a)return;
+  try{localStorage.setItem('cir_lang',/^\/en(\/|$)/.test(new URL(a.href,location.href).pathname)?'en':'es');}catch(_){}
+},true);
+</script>
+</body>
+</html>
