@@ -71,7 +71,7 @@ es:{
  tipPayTitle:'Paga la propina',tipPay:'Pagar {a}',tipPaying:'Cobrando…',
  st1:'Malo',st2:'Regular',st3:'Bien',st4:'Muy bien',st5:'¡Excelente!',
  c_friendly:'Amable',c_clean:'Carro limpio',c_smooth:'Manejo suave',c_route:'Buena ruta',c_music:'Buena música',
- chatStart:'Escribe para empezar la conversación',chatCall:'Llamar',chatPh:'Escribe un mensaje…',chatEmpty:'Sin mensajes todavía. Escríbele a tu conductor.',sendFail:'No se envió el mensaje. Intenta de nuevo.',online:'En línea',
+ chatStart:'Escribe para empezar la conversación',chatCall:'Llamar',chatPh:'Escribe un mensaje…',chatEmpty:'Sin mensajes todavía. Escríbele a tu conductor.',chatLocked:'Para ver el chat, inicia sesión o ábrelo en el teléfono donde reservaste.',sendFail:'No se envió el mensaje. Intenta de nuevo.',online:'En línea',
  noPhone:'El conductor aún no compartió su teléfono.',
  shareTxt:'Voy en camino con CruiseInRide.',shareOk:'Datos del viaje copiados.',driverW:'Conductor',
  supTitle:'Seguridad y soporte',supContact:'Contactar soporte',supContactSub:'Te contestamos por WhatsApp',
@@ -132,7 +132,7 @@ en:{
  tipPayTitle:'Pay the tip',tipPay:'Pay {a}',tipPaying:'Charging…',
  st1:'Poor',st2:'Below average',st3:'Average',st4:'Great',st5:'Excellent!',
  c_friendly:'Friendly',c_clean:'Clean car',c_smooth:'Smooth driving',c_route:'Great route',c_music:'Great music',
- chatStart:'Write to start the conversation',chatCall:'Call',chatPh:'Type a message…',chatEmpty:'No messages yet. Say hello to your driver.',sendFail:'Message not sent. Please try again.',online:'Online',
+ chatStart:'Write to start the conversation',chatCall:'Call',chatPh:'Type a message…',chatEmpty:'No messages yet. Say hello to your driver.',chatLocked:'To see the chat, sign in or open it on the phone where you booked.',sendFail:'Message not sent. Please try again.',online:'Online',
  noPhone:'The driver has not shared a phone number yet.',
  shareTxt:'I am on my way with CruiseInRide.',shareOk:'Trip details copied.',driverW:'Driver',
  supTitle:'Safety & Support',supContact:'Contact support',supContactSub:'We answer on WhatsApp',
@@ -1466,15 +1466,24 @@ function isDriverMsg(m){
 function msgKey(m){return String(m.id||'')+'~'+String(m.created_at||'')+'~'+String(m.message||m.text||m.body||'');}
 function fetchChat(open){
   if(!S||String(S.id).indexOf('TEMP-')===0)return Promise.resolve();
+  /* el chat tiene llave (dueño 2026-12-26): solo con la cuenta o la llave de la reserva */
+  if(!hasProof()){lockChat();return Promise.resolve();}
   var g=S.gen;
-  return api('/bookings/web/'+bid()+'/chat').then(function(d){
+  return api('/bookings/web/'+bid()+'/chat/list',{method:'POST',body:proof()}).then(function(d){
     if(!S||S.gen!==g)return;
     var list=(d&&(d.messages||d.data||d.items))||(Array.isArray(d)?d:[]);if(!Array.isArray(list))list=[];
     var c=S.chat,dk=list.filter(isDriverMsg).map(msgKey);
     if(open||S.sub==='chat'){c.lastSeen=dk.length;c.unread=0;renderChat(list);markSeen(dk.length);}
     else{if(c.lastSeen==null)c.lastSeen=dk.length;c.unread=Math.max(0,dk.length-c.lastSeen);}
     c.list=list;updUnread();
-  }).catch(function(){});
+  }).catch(function(e){if(errStatus(e)===403)lockChat();});
+}
+function lockChat(){
+  if(!S)return;S.chat.locked=true;
+  if(S.sub!=='chat'||!S.root)return;
+  var body=S.root.querySelector('[data-k="msgs"]'),f=S.root.querySelector('[data-k="cform"]');
+  if(f)f.style.display='none';
+  if(body&&!body.querySelector('.b2t-empty--lock')){body.innerHTML='<div class="b2t-empty b2t-empty--chat b2t-empty--lock"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>'+esc(T('chatLocked'))+'</span></div>';S.chat.sig='';}
 }
 /* el conductor ve ✓✓ cuando el pasajero de la web leyó (dueño 2026-12-26):
    una vez por cada mensaje nuevo del conductor, solo con prueba de que es su viaje */
@@ -1529,7 +1538,9 @@ function sendMsg(text){
   if(!text||!S)return Promise.resolve(false);
   var body=S.root&&S.root.querySelector('[data-k="msgs"]');
   if(body&&S.sub==='chat'){var e0=body.querySelector('.b2t-empty');if(e0)e0.remove();var ob=bubble({message:text},true);ob.setAttribute('data-tmp',text);body.appendChild(ob);var sc=S.root.querySelector('.b2t-scroll');if(sc)sc.scrollTop=sc.scrollHeight;}
-  return api('/bookings/web/'+bid()+'/chat',{method:'POST',body:{message:text}}).then(function(){return fetchChat(S.sub==='chat').then(function(){return true;});})
+  if(!hasProof()){lockChat();return Promise.resolve(false);}
+  var pb=proof();pb.message=text;
+  return api('/bookings/web/'+bid()+'/chat',{method:'POST',body:pb}).then(function(){return fetchChat(S.sub==='chat').then(function(){return true;});})
     .catch(function(){toast(T('sendFail'));return false;});
 }
 function openChat(){

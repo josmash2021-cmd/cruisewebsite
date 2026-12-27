@@ -4150,9 +4150,12 @@ window.__VR_AIRPORTS = [
     chatSig=sig;
     body.scrollTop=body.scrollHeight;
   }
+  /* el chat necesita prueba de que es su viaje (dueño 2026-12-26): la cuenta
+     iniciada o la llave que /bookings/web/create devolvió en este teléfono */
+  function chatProof(){var o={};try{var tk=(typeof __vipAuthToken==='function'?__vipAuthToken():null)||(typeof _vrLS!=='undefined'&&_vrLS.get?_vrLS.get('vr_at'):null);if(tk)o.user_token=tk;}catch(_){}try{var k=localStorage.getItem('vr_bk_key:'+bid);if(k)o.access_key=k;}catch(_){}return o;}
   function fetchChat(render){
     if(!bid||!api)return Promise.resolve();
-    return fetch(api+'/bookings/web/'+bid+'/chat',{headers:{'Authorization':'Bearer '+key}})
+    return fetch(api+'/bookings/web/'+bid+'/chat/list',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(chatProof())})
       .then(function(r){return r.ok?r.json():null;})
       .then(function(d){
         var list=(d&&(d.messages||d.data||d.items))||(Array.isArray(d)?d:[]);
@@ -4183,7 +4186,7 @@ window.__VR_AIRPORTS = [
     return fetch(api+'/bookings/web/'+bid+'/chat',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-      body:JSON.stringify({message:text})
+      body:JSON.stringify((function(){var o=chatProof();o.message=text;return o;})())
     }).then(function(r){
       sending=false;
       if(!r.ok)throw new Error('send');
@@ -9502,6 +9505,7 @@ setTimeout(_vrPfKick,1200);
       .then(function(resp){
         var data=resp.data,ok=resp.ok;
         if(ok && data && data.booking_id){
+          if(data.access_key){try{localStorage.setItem('vr_bk_key:'+data.booking_id,String(data.access_key));}catch(_){}}
           _vrTrack('booking_created',{booking_id:data.booking_id});
           _vrCart.clear();
           /* la quote usada queda consumida: se invalida y se pide una fresca
@@ -9776,6 +9780,7 @@ setTimeout(_vrPfKick,1200);
         if(typeof showMarkerLabels==='function')setTimeout(showMarkerLabels,600);
         if(bar2)bar2.style.width='100%';
         _postBookingToCruise(null,function(data){
+          if(data&&data.booking_id&&data.access_key){try{localStorage.setItem('vr_bk_key:'+data.booking_id,String(data.access_key));}catch(_){}}
           if(data&&data.booking_id){window.__vrActiveBookingId=data.booking_id;try{var _schedAt=(window.__vrScheduleActive&&dateEl&&timeEl&&dateEl.value&&timeEl.value)?new Date(dateEl.value+'T'+timeEl.value).toISOString():null;localStorage.setItem('vr_active_booking',JSON.stringify({id:data.booking_id,ts:Date.now(),scheduled_at:_schedAt,pickup:pickupEl?pickupEl.value.trim():'',dropoff:dropoffEl?dropoffEl.value.trim():'',vehicle:selectedRide&&selectedRide.title||'',tier:selectedRide&&selectedRide.tier||'',dist_mi:(window.__vrRouteDistM?Math.round(window.__vrRouteDistM/1609.344*10)/10:null),dur_min:(routeDurationSec?Math.ceil(routeDurationSec/60):null),pickup_lat:(pickupPlace?pickupPlace.lat:null),pickup_lng:(pickupPlace?pickupPlace.lng:null),dropoff_lat:(dropoffPlace?dropoffPlace.lat:null),dropoff_lng:(dropoffPlace?dropoffPlace.lng:null)}));}catch(_){}}
           try{if(selectedRide&&selectedRide.tier==='vip')_vrCreateVipMenuReservation(data);}catch(_){}
           if(window.__vrScheduleActive){
