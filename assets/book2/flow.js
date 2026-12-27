@@ -1043,24 +1043,27 @@ var VFART={
 function vfSeq(doc){return doc==='license'?['license_front','license_back','selfie_photo']:['id_photo','selfie_photo'];}
 function vfReset(){VF.doc='license';VF.shots={};VF.seq=vfSeq('license');VF.i=0;VF.view='';VF.sending=false;VF.ret=false;VF.prog=null;clearTimeout(VF.timer);VF.timer=0;}
 function vfTake(d){
-  VF.known=true;VF.need=!!(d&&d.needs_verification);
+  VF.known=true;VF.at=Date.now();VF.need=!!(d&&d.needs_verification);
   VF.status=String((d&&d.verification_status)||'none').toLowerCase();VF.reason=(d&&d.verification_reason)||'';
   VF.left=d&&typeof d.free_rides_left==='number'?d.free_rides_left:null;
 }
 /* elegir carro pregunta por adelantado, sin quedarse con la pantalla: al tocar
    Reservar el aviso sale al instante */
+/* el estado de la cuenta vale 20 s: al tocar Reservar se pregunta otra vez, así un
+   aprobado o rechazado del panel se ve sin recargar la página (dueño 2026-12-27) */
+function vfFresh(){return VF.known&&Date.now()-(VF.at||0)<20000;}
 function vfPrefetch(){
-  if(VF.known||VF.pre)return;
+  if(vfFresh()||VF.pre)return;
   VF.pre=B2.railway('/auth/web/verification').then(function(d){vfTake(d);},function(){}).then(function(){VF.pre=null;});
 }
 /* true = la verificación se queda con la pantalla; `again` vuelve al paso que la pidió */
 function vfGate(again){
-  if(VF.known&&!VF.need)return false;
+  if(vfFresh()&&!VF.need)return false;
   VF.after=again;
   /* la ruta se sigue viendo en el mapa detrás de la hoja */
   var hadR=!!S.route;
   getRoute().then(function(){if(S.step===4&&VF.view)showRoute({animate:!hadR});}).catch(function(){});
-  if(VF.known){vfRoute();return true;}
+  if(vfFresh()){vfRoute();return true;}
   vfBusy(t('vfChecking'));
   B2.railway('/auth/web/verification').then(function(d){
     vfTake(d);
