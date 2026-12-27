@@ -1471,10 +1471,26 @@ function fetchChat(open){
     if(!S||S.gen!==g)return;
     var list=(d&&(d.messages||d.data||d.items))||(Array.isArray(d)?d:[]);if(!Array.isArray(list))list=[];
     var c=S.chat,dk=list.filter(isDriverMsg).map(msgKey);
-    if(open||S.sub==='chat'){c.lastSeen=dk.length;c.unread=0;renderChat(list);}
+    if(open||S.sub==='chat'){c.lastSeen=dk.length;c.unread=0;renderChat(list);markSeen(dk.length);}
     else{if(c.lastSeen==null)c.lastSeen=dk.length;c.unread=Math.max(0,dk.length-c.lastSeen);}
     c.list=list;updUnread();
   }).catch(function(){});
+}
+/* el conductor ve ✓✓ cuando el pasajero de la web leyó (dueño 2026-12-26):
+   una vez por cada mensaje nuevo del conductor, solo con prueba de que es su viaje */
+function markSeen(n){
+  var c=S.chat;if(!n||n<=(c.seenSent||0)||!hasProof())return;
+  c.seenSent=n;
+  api('/bookings/web/'+bid()+'/chat/seen',{method:'POST',body:proof()}).catch(function(){if(S)S.chat.seenSent=0;});
+}
+/* ✓ → ✓✓ en mis mensajes sin volver a dibujar el chat */
+function patchTicks(list){
+  var body=S.root&&S.root.querySelector('[data-k="msgs"]');if(!body)return;
+  list.forEach(function(m){
+    if(isDriverMsg(m)||m.id==null||!(m.is_read===true||m.read===true))return;
+    var ck=body.querySelector('[data-mid="'+String(m.id).replace(/"/g,'')+'"] .b2t-ck');
+    if(ck&&ck.textContent!=='✓✓'){ck.textContent='✓✓';ck.className='b2t-ck b2t-read';}
+  });
 }
 function updUnread(){
   if(!S||!S.root)return;var u=S.root.querySelector('[data-k="unread"]');if(!u)return;
@@ -1483,6 +1499,7 @@ function updUnread(){
 function bubble(m,mine){
   var b=document.createElement('div'),dr=mine===true?false:isDriverMsg(m);
   b.className='b2t-bub '+(dr?'b2t-dr':'b2t-me');
+  if(!dr&&m.id!=null)b.setAttribute('data-mid',String(m.id));
   var tx=document.createElement('span');tx.textContent=m.message||m.text||m.body||'';b.appendChild(tx);
   var ts=m.created_at?new Date(m.created_at):null,meta=document.createElement('small');
   if(ts&&!isNaN(ts.getTime()))meta.appendChild(document.createTextNode(ts.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})));
@@ -1497,7 +1514,7 @@ function bubble(m,mine){
 function renderChat(list){
   var body=S.root&&S.root.querySelector('[data-k="msgs"]');if(!body)return;
   if(!list.length){if(!body.querySelector('.b2t-empty--chat')){body.innerHTML='<div class="b2t-empty b2t-empty--chat"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>'+esc(T('chatStart'))+'</span></div>';S.chat.sig='';}return;}
-  var sig=list.map(msgKey).join('§');if(sig===S.chat.sig)return;
+  var sig=list.map(msgKey).join('§');if(sig===S.chat.sig){patchTicks(list);return;}
   var e0=body.querySelector('.b2t-empty');if(e0)e0.remove();
   var add=list;
   if(S.chat.sig&&sig.indexOf(S.chat.sig+'§')===0)add=list.slice(S.chat.sig.split('§').length);else body.innerHTML='';
@@ -1506,7 +1523,7 @@ function renderChat(list){
     for(var i=0;i<tmp.length;i++){if(tmp[i].getAttribute('data-tmp')===txt){tmp[i].remove();break;}}
     body.appendChild(bubble(m));
   });
-  S.chat.sig=sig;var sc=S.root.querySelector('.b2t-scroll');if(sc)sc.scrollTop=sc.scrollHeight;
+  S.chat.sig=sig;patchTicks(list);var sc=S.root.querySelector('.b2t-scroll');if(sc)sc.scrollTop=sc.scrollHeight;
 }
 function sendMsg(text){
   if(!text||!S)return Promise.resolve(false);
