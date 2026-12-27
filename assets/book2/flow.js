@@ -27,6 +27,7 @@ var S={
   airport:null,               /* {code,name,side,terminal,airline,flight,lat,lng} */
   pay:null,                   /* {type,brand,last4,pm,label} */
   resOnly:undefined,          /* undefined = aún no se sabe → como book.html, se trata como "solo reservas" */
+  riderNote:'',               /* nota para el conductor (≤ 60, una sola línea); viaja al crear la reserva */
   gps:null,busy:false,step:0
 };
 
@@ -59,6 +60,7 @@ var IC={
   plus:sv('<path d="M12 5v14M5 12h14"/>',18),
   check:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18),
   card:sv('<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 10h18M7 15h3"/>'),
+  note:sv('<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.3-4.6A7.5 7.5 0 1 1 20 11.5z"/><path d="M9 10h6M9 13.2h3.6"/>'),
   seat:sv('<circle cx="9" cy="7" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"/>',22),
   bag:sv('<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1M5 12h14"/>',22),
   verified:sv('<path d="M12 3l2.3 1.7 2.8-.2.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.2L12 21l-2.3-1.7-2.8.2-.9-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.9-2.7 2.8.2z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/>',22),
@@ -877,6 +879,47 @@ function payIcon(p){
   if(b==='amex')return '<span class="b2-brand" style="background:#2E77BC"><b style="font:800 8px Arial,sans-serif;color:#fff">AMEX</b></span>';
   return '<span class="b2-brand b2-brand--dark">'+IC.card+'</span>';
 }
+/* ── nota para el conductor al reservar (dueño 2026-12-26) ──────────────
+   La misma fila y la misma hoja chica que trip.js tiene DESPUÉS de reservar
+   (sus clases b2t-*, de trip.css), pero antes: así el conductor la tiene
+   desde que la reserva existe. 60 letras, una sola línea (el servidor rechaza
+   una más larga: RIDER_NOTE_MAX). Se queda al ir y volver de un paso y al pasar por
+   iniciar sesión; se borra al reservar y al empezar de nuevo. */
+var NOTE_MAX=60;
+function cleanNote(v){return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,NOTE_MAX);}
+function noteRow(){
+  var n=cleanNote(S.riderNote);
+  return '<button type="button" class="b2-pay b2-rn" data-a="note" aria-label="'+esc(t('rnote')+(n?': '+n:' '+t('rnoteOpt')))+'"><span class="b2-paic">'+IC.note+'</span>'+
+    '<span class="b2-pay__t">'+(n?'<b>'+esc(n)+'</b>':'<b>'+esc(t('rnote'))+' <i>'+esc(t('rnoteOpt'))+'</i></b>')+'</span>'+
+    '<span class="b2-rn__e">'+esc(t(n?'rnoteEdit':'rnoteAdd'))+'</span></button>';
+}
+function renderNote(next){
+  var from=S.step;
+  S.step=6;_render=null;
+  var done=function(){S.step=from;next();};
+  var node=document.createElement('div');
+  node.className='b2t'+(B2.isMobile()?' b2t--m':'')+' b2t-sub-note';
+  node.innerHTML='<div class="b2t-scroll b2t-in"><div class="b2t-head"><button type="button" class="b2t-back" data-k="nbk" aria-label="'+esc(t('back'))+'">'+IC.back+'</button><span>'+esc(t('rnote'))+'</span></div>'+
+    '<div class="b2t-sub b2t-mt10">'+esc(t('rnoteSub'))+'</div>'+
+    '<textarea class="b2t-input b2t-ta b2t-mt14" data-k="nin" maxlength="'+NOTE_MAX+'" rows="2" autocomplete="off" enterkeyhint="done" placeholder="'+esc(t('rnoteHint'))+'"></textarea>'+
+    '<div class="b2t-cnt" data-k="ncnt"></div></div>'+
+    '<div class="b2t-foot"><button type="button" class="b2t-btn" data-k="nok">'+esc(t('rnoteSave'))+'</button></div>';
+  /* back:null — la hoja trae su propia flecha (como la de trip.js) */
+  B2._setView(node,{back:null});
+  var inp=$('[data-k="nin"]',node),cnt=$('[data-k="ncnt"]',node);
+  inp.value=cleanNote(S.riderNote);
+  var upd=function(){
+    /* una sola línea y 60 letras: Enter, o un texto pegado con saltos o más largo, no pasan */
+    if(/[\r\n]/.test(inp.value)||inp.value.length>NOTE_MAX){var at=inp.selectionStart;inp.value=inp.value.replace(/[\r\n]+/g,' ').slice(0,NOTE_MAX);try{inp.setSelectionRange(at,at);}catch(_){}}
+    cnt.textContent=inp.value.length+'/'+NOTE_MAX;
+  };
+  var save=function(){S.riderNote=cleanNote(inp.value);done();};
+  inp.addEventListener('input',upd);upd();
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save();}});
+  $('[data-k="nok"]',node).addEventListener('click',save);
+  $('[data-k="nbk"]',node).addEventListener('click',done);
+  if(!B2.isMobile())setTimeout(function(){try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}catch(_){}},150);
+}
 function ctaLabel(){
   var c=selCents(),q=qFor(S.tier);
   if(!q)return t('loading');
@@ -916,6 +959,7 @@ function renderChoose(o){
   '</div>'+
   '<div class="b2-foot">'+
     '<button type="button" class="b2-pay" data-a="pay">'+payLine()+'<span class="b2-chev">'+IC.chev+'</span></button>'+
+    noteRow()+
     '<button type="button" class="b2-btn" data-a="go"'+(qFor(S.tier)?'':' disabled')+'>'+esc(ctaLabel())+'</button>'+
   '</div>';
   var v=B2._setView(h,{instant:o.instant,half:true,back:function(){renderHome();}});
@@ -932,6 +976,7 @@ function renderChoose(o){
       case 'details':openConoce(S.tier,$('.b2-big',v));break;
       case 'when':renderWhen(function(){renderChoose();});break;
       case 'pay':renderPay();break;
+      case 'note':renderNote(function(){renderChoose();});break;
       case 'go':reserve();break;
       case 'edit':case 'editD':renderSearch('dropoff');break;
       case 'editP':renderSearch('pickup');break;
@@ -1399,6 +1444,7 @@ function renderPay(){
     '<div class="b2-payl">'+rows+'</div>'+
     '<button type="button" class="b2-li b2-addcard" data-a="add"><i class="gold">'+IC.plus+'</i><span><b class="gold">'+esc(t('addCard'))+'</b></span></button>'+
     '<div class="b2-cf" hidden></div>'+
+    '<div class="b2-rnwrap">'+noteRow()+'</div>'+
     '<div class="b2-note">'+esc(t('holdNote'))+'</div>'+
   '</div><div class="b2-foot"><button type="button" class="b2-btn" data-a="go"'+(S.pay&&q?'':' disabled')+'>'+esc(q?t('reserveCta',{p:qFree(q)?t('free'):money(c)}):t('loading'))+'</button></div>';
   var v=B2._setView(h,{full:true,back:function(){renderChoose();}});
@@ -1416,6 +1462,7 @@ function renderPay(){
     }
     var a=e.target.closest('[data-a]');if(!a)return;
     if(a.getAttribute('data-a')==='add')openCardForm(v);
+    else if(a.getAttribute('data-a')==='note')renderNote(function(){renderPay();});
     else if(a.getAttribute('data-a')==='go')reserve();
   });
   loadStripe().then(function(){return _canPay;}).then(function(r){
@@ -1573,7 +1620,7 @@ function payFailed(err){
 function guest(){try{var g=JSON.parse(lsGet('vr_guest_info')||'null');return g&&typeof g==='object'?g:null;}catch(_){return null;}}
 function createBooking(piId){
   S.busy=true;setBusy(true);
-  var d=rideData(),gi=guest(),a=S.airport;
+  var d=rideData(),gi=guest(),a=S.airport,note=cleanNote(S.riderNote);
   var body={
     pickup:{address:d.metadata.pickup,lat:S.pickup?S.pickup.lat:null,lng:S.pickup?S.pickup.lng:null},
     dropoff:{address:d.metadata.dropoff,lat:S.dropoff?S.dropoff.lat:null,lng:S.dropoff?S.dropoff.lng:null},
@@ -1585,7 +1632,12 @@ function createBooking(piId){
     user_token:B2.token()||null,
     rider_first_name:gi?gi.first_name:null,rider_last_name:gi?gi.last_name:null,rider_email:gi?gi.email:null,rider_phone:gi?gi.phone:null,
     contact_name:gi?(gi.first_name+' '+gi.last_name):null,contact_phone:gi?gi.phone:null,
-    notes:a&&a.flight?('Flight: '+a.flight):''
+    /* el vuelo y la nota del pasajero, cada uno en su línea, y la nota además
+       sola en rider_note. Hoy /bookings/web/create no lee ninguno de los dos
+       (la nota se guarda con sendNote justo después); quedan listos para
+       cuando el servidor los tome al crear */
+    notes:[a&&a.flight?('Flight: '+a.flight):'',note].filter(Boolean).join('\n'),
+    rider_note:note||null
   };
   /* Reserva: SIN la clave scheduled_at — el servidor lee fecha + hora como el
      reloj del lugar de recogida y resuelve la zona él mismo (regla #68/#99).
@@ -1594,13 +1646,35 @@ function createBooking(piId){
   B2.api('/bookings/web/create',{method:'POST',body:body}).then(function(data){
     S.busy=false;
     if(!data||!data.booking_id)throw Object.assign(new Error((data&&(data.detail||data.error))||'booking_failed'),{status:0});
-    onBooked(data,d);
+    S.riderNote='';   /* la nota era de ESTA reserva */
+    /* la reserva ya existe: la nota se escribe antes de mostrarla (la página
+       del viaje la lee en su primera consulta), sin esperar más de 4 s */
+    var shown=false,show=function(){if(shown)return;shown=true;onBooked(data,d);};
+    if(!note){show();return;}
+    setTimeout(show,4000);
+    sendNote(data,note,0).then(show,function(){show();B2.toast(t('rnoteLost'),'err');});
   }).catch(function(e){
     S.busy=false;setBusy(false);
     if(e&&e.message==='verification_required'){VF.known=false;vfGate(function(){renderChoose({instant:true});});return;}
     var hadPay=!!piId||(S.pay&&S.pay.type!=='test'&&S.pay.type!=='free');
     if(hadPay)renderBookErr({message:e&&e.message,status:(e&&e.status)||0,pi:piId});
     else B2.toast((e&&e.message)||t('bookErr'),'err');
+  });
+}
+/* La nota del pasajero en la reserva recién creada. /bookings/web/create no
+   lee `notes` (escribe solo su línea "Web booking — …"), así que se guarda con
+   el mismo POST …/rider-note de la página del viaje y la misma prueba (la
+   llave de esta reserva o la sesión): reemplaza solo las palabras del
+   pasajero y la espeja al conductor. Tres intentos; un rechazo (4xx) no se
+   repite. */
+function sendNote(data,note,n){
+  var body={note:note},tk=B2.token();
+  if(tk)body.user_token=tk;
+  if(data.access_key)body.access_key=String(data.access_key);
+  return B2.api('/bookings/web/'+encodeURIComponent(data.booking_id)+'/rider-note',{method:'POST',body:body}).catch(function(e){
+    var st=(e&&e.status)||0;
+    if(n>=2||(st>=400&&st<500))throw e;
+    return new Promise(function(r){setTimeout(r,700*(n+1));}).then(function(){return sendNote(data,note,n+1);});
   });
 }
 function onBooked(data,d){
@@ -1682,19 +1756,19 @@ function resetFlow(){
   var g=S.gps;
   S.pickup=g?{lat:g.lat,lng:g.lng,address:g.address||'',sub:g.area||'',state:g.state||null,current:true}:null;
   S.dropoff=null;S.route=null;S.quote=null;S.quoteErr=false;S.when=null;S.whenWall=null;S.whenArrive=null;S.whenMode='depart';
-  S.airport=null;S.seen={};S.tier='STANDARD';S.busy=false;
+  S.airport=null;S.seen={};S.tier='STANDARD';S.busy=false;S.riderNote='';
 }
 B2._home=function(){_resumed=false;resetFlow();closeConoce(true);B2.setFitPadding(null);renderHome();loadResv();};
 
 /* el flujo sobrevive al viaje de ida y vuelta a auth (como vr_book_state) */
 function saveFlow(){
-  try{sessionStorage.setItem('b2_flow',JSON.stringify({ts:Date.now(),pickup:S.pickup,dropoff:S.dropoff,airport:S.airport,when:S.when,whenWall:S.whenWall,whenMode:S.whenMode,tier:S.tier}));}catch(_){}
+  try{sessionStorage.setItem('b2_flow',JSON.stringify({ts:Date.now(),pickup:S.pickup,dropoff:S.dropoff,airport:S.airport,when:S.when,whenWall:S.whenWall,whenMode:S.whenMode,tier:S.tier,riderNote:S.riderNote||''}));}catch(_){}
 }
 function restoreFlow(){
   try{
     var o=JSON.parse(sessionStorage.getItem('b2_flow')||'null');sessionStorage.removeItem('b2_flow');
     if(!o||Date.now()-o.ts>6*3600e3||!o.pickup||!o.dropoff)return false;
-    S.pickup=o.pickup;S.dropoff=o.dropoff;S.airport=o.airport||null;S.when=o.when&&o.when>Date.now()+LEAD*60000-60000?o.when:null;S.whenWall=S.when?(o.whenWall||null):null;S.whenMode=o.whenMode||'depart';S.tier=TIER[o.tier]?o.tier:'STANDARD';
+    S.pickup=o.pickup;S.dropoff=o.dropoff;S.airport=o.airport||null;S.when=o.when&&o.when>Date.now()+LEAD*60000-60000?o.when:null;S.whenWall=S.when?(o.whenWall||null):null;S.whenMode=o.whenMode||'depart';S.tier=TIER[o.tier]?o.tier:'STANDARD';S.riderNote=cleanNote(o.riderNote);
     return true;
   }catch(_){return false;}
 }

@@ -185,6 +185,15 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.3px;margin:0}
 .b2-pay__t .ok{display:block;font-size:12px;color:var(--ok);margin-top:1px}
 .b2-chev{color:var(--mute);display:grid}
 .b2-paic{display:grid}
+/* nota para el conductor al reservar: la fila de pago, con el texto en una línea */
+.b2-rn .b2-pay__t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b2-rn .b2-pay__t i{font-style:normal;font-weight:500;color:var(--mute)}
+.b2-rn__e{flex:none;color:var(--gold);font-weight:700;font-size:13.5px}
+.b2-rn:hover{border-color:rgba(232,197,71,.35)}
+.b2-rnwrap{margin-top:16px}
+/* una nota larga no ensancha el pie (la columna del grid no crece con su texto) */
+.b2-foot:has(.b2-rn){grid-template-columns:minmax(0,1fr)}
+.b2-rn{min-width:0}
 .b2-brand{width:38px;height:26px;border-radius:5px;background:#fff;display:grid;place-items:center;color:#000;overflow:hidden}
 .b2-brand--dark{background:#1b1b22;color:#fff;border:1px solid rgba(255,255,255,.1)}
 .b2-btn{height:56px;border-radius:16px;background:linear-gradient(90deg,#F5D96B,#E3BC3A);color:#000;font-weight:800;font-size:17px;display:grid;place-items:center;box-shadow:0 8px 24px rgba(232,197,71,.22);text-align:center;text-decoration:none;width:100%;transition:filter .15s,opacity .15s}
@@ -377,6 +386,9 @@ input.b2-cf-in,select.b2-cf-in{padding:0 12px}
   .b2-panel.is-half{max-height:58%}
   /* con "Tus reservas" la hoja crece lo justo para que la tarjeta quepa entera (360 px de ancho) */
   .b2-panel.is-half:has(.b2-rv){max-height:calc(100% - 200px)}
+  /* elegir carro lleva una fila más en el pie (la nota): la hoja crece ese alto para que el carro elegido siga entero,
+     pero el mapa nunca baja de 260 px (en una pantalla corta los letreros de recogida y destino se encimaban) */
+  .b2-panel.is-half:has(.b2-foot .b2-rn){max-height:max(58%,min(calc(58% + 52px),calc(100% - 260px)))}
   .b2-panel.is-under{visibility:hidden}
   .b2-view{flex:0 1 auto}
   .b2-panel.is-full .b2-view{flex:1 1 auto}
@@ -396,6 +408,7 @@ input.b2-cf-in,select.b2-cf-in{padding:0 12px}
   .b2-price b{font-size:21px}
   .b2-row{grid-template-columns:64px 1fr auto;padding:9px 2px}.b2-row img{width:64px}
   .b2-pay{padding:9px 12px}
+  @media (max-width:389px){.b2-rn .b2-pay__t i{display:none}}
   .b2-btn{height:52px;font-size:16px}
   .b2-mapui .b2-zoom{display:none}
   .b2-mapui .b2-recenter{right:14px;bottom:14px}
