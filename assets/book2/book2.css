@@ -600,3 +600,49 @@ input.b2-cf-in,select.b2-cf-in{padding:0 12px}
 .b2-poi b{font-size:15px;font-weight:700;line-height:1.25}
 .b2-poi__go{height:38px;border-radius:11px;background:linear-gradient(90deg,#F5D96B,#E3BC3A);color:#000;font:700 14px Inter,system-ui,sans-serif;border:0;cursor:pointer;padding:0 14px}
 .b2-poi__go:disabled{opacity:.7;cursor:default}
+
+/* Pautas de la foto del documento como antes (dueño 2026-12-27) */
+.b2v--shot .b2v-photo{display:block;width:calc(100% + 48px);max-width:none;margin:12px -24px 0;height:210px;object-fit:cover}
+.b2v-rseg{margin:16px 0 0}
+.b2v-rh{font-size:18px;font-weight:700;margin:16px 0 12px;line-height:1.3;color:#fff}
+.b2v-rules{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.b2v-rules li{position:relative;padding-left:26px;font-size:14px;line-height:1.45;color:#d4d4dc}
+.b2v-rules li:before{content:'';position:absolute;left:4px;top:5px;width:10px;height:6px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+.b2v-dots{display:flex;gap:7px;justify-content:center;margin:16px 0 0}
+.b2v-dots i{width:26px;height:4px;border-radius:3px;background:#24242c}
+.b2v-dots i.on{background:var(--gold)}
+.b2v-rfh{position:static;margin:10px 0 0;text-align:center}
+@media (max-width:768px){.b2v--shot .b2v-photo{width:calc(100% + 32px);margin:8px -16px 0;height:190px}}
+
+/* Selfie moderna (dueño 2026-12-27): óvalo fino + luz que gira (como Face ID), silueta rellena, esquinas y la indicación en una pastilla */
+@property --b2va{syntax:'<angle>';inherits:false;initial-value:0deg}
+.b2v-frame--face:not(.has-photo){background:radial-gradient(80% 70% at 50% 42%,#1f2b52 0%,#111833 55%,#090c17 100%)}
+.b2v-frame--face:not(.has-photo) .b2v-oval{border:1.5px solid rgba(232,197,71,.45);box-shadow:0 0 0 999px rgba(5,8,17,.52),inset 0 0 28px rgba(232,197,71,.10)}
+.b2v-frame--face:not(.has-photo) .b2v-oval{overflow:hidden}
+.b2v-oval svg{position:absolute;left:50%;bottom:-2%;width:84%;height:auto;transform:translateX(-50%)}
+.b2v-ring{position:absolute;left:50%;top:50%;z-index:3;width:calc(44% + 6px);aspect-ratio:.78;transform:translate(-50%,-50%);border-radius:50%;padding:3px;pointer-events:none;
+  background:conic-gradient(from var(--b2va),rgba(245,217,107,0) 0deg,rgba(245,217,107,0) 230deg,rgba(245,217,107,.55) 300deg,#FFE58A 352deg,rgba(245,217,107,0) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:drop-shadow(0 0 6px rgba(245,217,107,.6));animation:b2vring 2.6s linear infinite}
+@keyframes b2vring{to{--b2va:360deg}}
+.b2v-cn--face{display:block}
+.b2v-cn--face i{width:22px;height:22px;border-width:2px;border-color:rgba(255,255,255,.55)}
+.b2v-frame--face:not(.has-photo) .b2v-fh:not(.is-err){left:50%;right:auto;bottom:14px;transform:translateX(-50%);max-width:86%;padding:6px 12px;border-radius:999px;background:rgba(8,11,22,.72);border:1px solid rgba(255,255,255,.12);font-size:12px;font-weight:600;text-shadow:none;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.b2v-ring{animation:none;--b2va:300deg}}
+.b2v-frame--face:not(.has-photo) .b2v-oval,.b2v-ring{top:45%}
+
+/* Selfie a color (dueño 2026-12-27, "así"): persona dibujada + cuatro esquinas doradas */
+.b2v-frame--face:not(.has-photo){background:radial-gradient(60% 62% at 50% 44%,#2b3a68 0%,#18224a 48%,#0c1226 100%)}
+.b2v-frame--face:not(.has-photo) .b2v-person{position:absolute;left:50%;bottom:0;height:92%;width:auto;transform:translateX(-50%);z-index:1}
+.b2v-fbox{position:absolute;left:50%;top:46%;height:72%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.b2v-fbox i{position:absolute;width:23%;height:23%;border:5px solid var(--gold);animation:b2vfb 1.4s ease-in-out infinite}
+.b2v-fbox i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:14px;--fx:5px;--fy:5px}
+.b2v-fbox i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:14px;--fx:-5px;--fy:5px}
+.b2v-fbox i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:14px;--fx:5px;--fy:-5px}
+.b2v-fbox i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:14px;--fx:-5px;--fy:-5px}
+@keyframes b2vfb{50%{transform:translate(var(--fx),var(--fy))}}
+.b2v-fscan{position:absolute;left:10%;right:10%;top:14%;height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(255,226,122,0),#FFE27A 50%,rgba(255,226,122,0));box-shadow:0 0 14px rgba(255,226,122,.85);animation:b2vfs 1.5s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes b2vfs{from{top:12%}to{top:86%}}
+.b2v-eyes{transform-box:fill-box;transform-origin:center;animation:b2vblink 3.4s infinite}
+@keyframes b2vblink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
+@media (prefers-reduced-motion:reduce){.b2v-fbox i,.b2v-fscan,.b2v-eyes{animation:none}.b2v-fscan{display:none}}

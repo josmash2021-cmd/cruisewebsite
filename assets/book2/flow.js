@@ -1034,7 +1034,7 @@ var VFART={
   front:'<svg viewBox="0 0 240 150" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="228" height="138" rx="16" stroke="#E8C547" stroke-opacity=".55" stroke-width="2.4"/><rect x="24" y="34" width="58" height="72" rx="8" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><circle cx="53" cy="62" r="11" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><path d="M36 98c3-9 9.5-13 17-13s14 4 17 13" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><path d="M100 42h96M100 62h76M100 82h56" stroke="#fff" stroke-opacity=".28" stroke-width="7"/><path d="M24 124h88" stroke="#fff" stroke-opacity=".18" stroke-width="6"/><path d="M6 22h228" stroke="#E8C547" stroke-opacity=".25" stroke-width="2"/></svg>',
   back:'<svg viewBox="0 0 240 150" fill="none" stroke-linecap="round"><rect x="6" y="6" width="228" height="138" rx="16" stroke="#E8C547" stroke-opacity=".55" stroke-width="2.4"/><path d="M28 34v48M36 34v48M41 34v48M50 34v48M56 34v48M63 34v48M70 34v48M78 34v48M83 34v48M92 34v48M99 34v48M105 34v48M113 34v48M118 34v48M127 34v48M134 34v48M140 34v48M149 34v48M155 34v48M162 34v48M170 34v48M176 34v48M184 34v48M190 34v48M199 34v48M206 34v48M212 34v48" stroke="#fff" stroke-opacity=".32" stroke-width="3"/><path d="M28 104h150M28 122h104" stroke="#fff" stroke-opacity=".2" stroke-width="7"/></svg>',
   pass:'<svg viewBox="0 0 240 150" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="228" height="138" rx="12" stroke="#E8C547" stroke-opacity=".55" stroke-width="2.4"/><rect x="22" y="26" width="54" height="66" rx="6" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><circle cx="49" cy="52" r="10" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><path d="M33 86c2.6-8 8.6-12 16-12s13.4 4 16 12" stroke="#E8C547" stroke-opacity=".7" stroke-width="2.2"/><path d="M92 32h104M92 50h84M92 68h66" stroke="#fff" stroke-opacity=".26" stroke-width="6"/><path d="M22 112h196M22 128h196" stroke="#fff" stroke-opacity=".2" stroke-width="5" stroke-dasharray="7 5"/></svg>',
-  face:'<svg viewBox="0 0 120 140" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="56" rx="27" ry="33" stroke="#fff" stroke-opacity=".34" stroke-width="2.4"/><path d="M14 138c4-24 22-38 46-38s42 14 46 38" stroke="#fff" stroke-opacity=".34" stroke-width="2.4"/><path d="M50 52v3M70 52v3M51 70c2.7 3 5.7 4.4 9 4.4s6.3-1.4 9-4.4" stroke="#fff" stroke-opacity=".3" stroke-width="2.4"/></svg>',
+  face:'<svg class="b2v-person" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="b2vhalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3B5191"/><stop offset=".75" stop-color="#2C3D72"/><stop offset="1" stop-color="#2C3D72" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="86" r="74" fill="url(#b2vhalo)"/><path d="M81 130h38v30H81z" fill="#F9C29C"/><path d="M81 136c12 10 26 10 38 0v-6H81z" fill="#F2A47C"/><path d="M22 200c5-29 30-46 59-48 5 7 12 10 19 10s14-3 19-10c29 2 54 19 59 48z" fill="#A9A6EE"/><ellipse cx="56" cy="98" rx="8" ry="11.5" fill="#F9C29C"/><ellipse cx="58" cy="99" rx="4" ry="6.5" fill="#F2A47C"/><ellipse cx="144" cy="98" rx="8" ry="11.5" fill="#F9C29C"/><ellipse cx="142" cy="99" rx="4" ry="6.5" fill="#F2A47C"/><path d="M100 44c25 0 42 17 42 46 0 26-15 50-42 50S58 116 58 90c0-29 17-46 42-46z" fill="#F9C29C"/><path d="M59 90c-6-22-4-42 8-53 9-9 22-13 36-13 15 0 28 4 38 12 4 3 9 6 13 8-3 2-7 3-11 2 4 11 4 28-2 44-2-9-3-17-7-23-14-1-29-6-40-13-8 3-15 5-21 3-9 7-13 19-14 33z" fill="#17305A"/><path d="M72 79c5-5 13-6 19-3M109 76c6-3 14-2 19 3" fill="none" stroke="#17305A" stroke-width="3.8" stroke-linecap="round"/><g class="b2v-eyes"><circle cx="82" cy="92" r="4.8" fill="#17305A"/><circle cx="118" cy="92" r="4.8" fill="#17305A"/><circle cx="83.6" cy="90.4" r="1.3" fill="#fff" opacity=".85"/><circle cx="119.6" cy="90.4" r="1.3" fill="#fff" opacity=".85"/></g><path d="M95.5 106.5c2.5-2.4 6.5-2.4 9 0-1.2 3.4-7.8 3.4-9 0z" fill="#EE9A70"/><path d="M89 117c6 5 16 5 22 0" fill="none" stroke="#17305A" stroke-width="3.4" stroke-linecap="round"/></svg>',
   hero:'<svg class="b2v-art-hero" viewBox="0 0 184 112" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="b2v-hc"><rect x="6" y="24" width="112" height="72" rx="12" fill="#131b33" stroke="#E8C547" stroke-width="2"/><rect x="18" y="38" width="30" height="36" rx="5" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><circle cx="33" cy="51" r="6" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><path d="M24 70c1.6-4.6 4.8-7 9-7s7.4 2.4 9 7" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><path d="M58 44h46M58 56h36M58 68h24" stroke="#fff" stroke-opacity=".32" stroke-width="4"/><path d="M6 34h112" stroke="#E8C547" stroke-opacity=".22" stroke-width="1.6"/></g><g class="b2v-hp"><rect x="122" y="6" width="56" height="100" rx="13" fill="#0d1322" stroke="#fff" stroke-opacity=".75" stroke-width="2"/><path d="M143 13h14" stroke="#fff" stroke-opacity=".5" stroke-width="2.4"/><ellipse cx="150" cy="50" rx="15" ry="19" stroke="#E8C547" stroke-width="2" stroke-dasharray="3.5 4"/><circle cx="150" cy="47" r="5.5" stroke="#fff" stroke-opacity=".6" stroke-width="1.8"/><path d="M141 62c1.8-3.6 5-5.4 9-5.4s7.2 1.8 9 5.4" stroke="#fff" stroke-opacity=".6" stroke-width="1.8"/><path d="M140 90h20" stroke="#E8C547" stroke-width="3"/></g><g class="b2v-hk"><path d="M100 98l7 7 13-14" stroke="#5FD38A" stroke-width="3.2"/></g></svg>',
   scan:'<svg class="b2v-art-state" viewBox="0 0 160 104" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="b2vclip"><rect x="8" y="10" width="144" height="88" rx="14"/></clipPath><linearGradient id="b2vband" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8C547" stop-opacity="0"/><stop offset=".85" stop-color="#E8C547" stop-opacity=".22"/><stop offset="1" stop-color="#F5D96B" stop-opacity=".9"/></linearGradient></defs><rect x="8" y="10" width="144" height="88" rx="14" fill="#131b33" stroke="#E8C547" stroke-width="2"/><rect x="22" y="28" width="36" height="44" rx="6" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><circle cx="40" cy="44" r="7" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><path d="M29 66c2-5 6-7.6 11-7.6s9 2.6 11 7.6" stroke="#E8C547" stroke-opacity=".75" stroke-width="1.8"/><path d="M72 36h60M72 50h46M72 64h30M22 84h70" stroke="#fff" stroke-opacity=".28" stroke-width="5"/><g clip-path="url(#b2vclip)"><rect class="b2v-sweep" x="8" y="-14" width="144" height="26" fill="url(#b2vband)"/></g></svg>',
   ok:'<svg class="b2v-art-state b2v-art-ok" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 10l38 14v28c0 25-16 44-38 54-22-10-38-29-38-54V24L60 10z" fill="rgba(232,197,71,.08)" stroke="#E8C547" stroke-width="3"/><path class="b2v-okc" d="M42 60l12 12 25-26" stroke="#5FD38A" stroke-width="5"/></svg>',
@@ -1092,7 +1092,7 @@ function vfTooTall(h){
 function vfView(name,title,body,foot,o){
   o=o||{};VF.view=name;
   var h='<div class="b2-scroll b2v b2v--'+name+'">'+head(title,true)+(o.prog?vfProg(o.prog):'')+body+'</div>'+(foot?'<div class="b2-foot b2v-foot">'+foot+'</div>':'');
-  var full=o.inPlace?VF.full:(B2.isMobile()&&vfTooTall(h));
+  var full=o.inPlace?VF.full:(B2.isMobile()&&(o.full||vfTooTall(h)));
   VF.full=full;
   var v=B2._setView(h,{full:full,back:o.back||vfLeave,instant:!!o.inPlace});
   if(o.prog)vfProgRun(v);
@@ -1148,8 +1148,10 @@ function vfFrame(field){
   var side=face?'':VF.doc==='license'?t(field==='license_back'?'vfBack':'vfFront')+' · '+(field==='license_back'?'2':'1')+'/2':t(pass?'vfPhotoPage':'vfFront');
   var h='<div class="b2v-frame b2v-frame--'+(face?'face':'card')+(shot?' has-photo':'')+'">';
   if(shot)h+='<img class="b2v-img" src="'+shot.url+'" alt="'+esc(vfAlt(field))+'">';
-  else h+='<span class="b2v-art" aria-hidden="true">'+art+'</span>'+(RM?'':'<span class="b2v-scan" aria-hidden="true"></span>');
-  h+=face?'<span class="b2v-oval" aria-hidden="true"></span>':'<span class="b2v-cn" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  else if(!face)h+='<span class="b2v-art" aria-hidden="true">'+art+'</span>'+(RM?'':'<span class="b2v-scan" aria-hidden="true"></span>');
+  /* selfie (dueño 2026-12-27, "moderniza eso"): óvalo fino, una luz dorada que gira alrededor y esquinas de cámara */
+  /* selfie sin foto (dueño 2026-12-27, "así"): la persona dibujada a color dentro de cuatro esquinas doradas, una luz que la recorre y los ojos que parpadean; con foto, el óvalo de siempre */
+  h+=face?(shot?'<span class="b2v-oval" aria-hidden="true"></span>':'<span class="b2v-fbox" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="b2v-fscan"></b></span>'+VFART.face):'<span class="b2v-cn" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
   if(side)h+='<span class="b2v-side">'+esc(side)+'</span>';
   if(shot)h+='<span class="b2v-okb" aria-hidden="true">'+IC.check+'</span>'+vfPickLabel(face,'redo');
   return h+'<p class="b2v-fh" data-k="fh" aria-live="polite">'+(shot?'':esc(hint))+'</p></div>';
@@ -1165,15 +1167,35 @@ function vfShotProg(field){
   if(field==='selfie_photo')return {f:[1,VF.shots.selfie_photo?1:0,0],on:1};
   var n=VF.seq.length-1;return {f:[(VF.i+(VF.shots[field]?1:0))/n,0,0],on:0};
 }
+function vfImgBase(){var s=document.querySelector('script[src*="book2/flow.js"]');return (s?s.src.replace(/flow\.js.*$/,''):'assets/book2/')+'verify/';}
+function vfDots(){var h='<div class="b2v-dots">';for(var k=0;k<VF.seq.length;k++)h+='<i'+(k<=VF.i?' class="on"':'')+'></i>';return h+'</div>';}
+/* Pautas de la foto del documento como antes (dueño 2026-12-27: "debe tener esta
+   parte"): la foto de la persona con su licencia, el título y las tres reglas.
+   Lo demás (intro, foto tomada, selfie, revisión) sigue como la versión nueva. */
+function vfRules(o,field){
+  var kind=VF.doc==='license'?'License':VF.doc==='passport'?'Passport':'GovId',img;
+  if(VF.doc==='license'){
+    var fl=/,\s*FL\b|Florida/i.test(String((S.pickup&&S.pickup.address)||''));
+    img='<img class="b2v-photo" src="'+esc(vfImgBase()+(field==='license_back'?'license_back':(fl?'license_fl':'license_al'))+'.jpg?v=20261222a')+'" alt="">';
+  }else img=vfFrame(field);
+  var title=VF.doc==='license'?t(field==='license_back'?'vfLicenseBack':'vfLicenseFront'):t(VF.doc==='passport'?'vfPassport':'vfGovId');
+  var body=img+(VF.i===0?'<div class="b2v-rseg">'+vfSegHtml()+'</div>':'')+
+    '<h2 class="b2v-rh">'+esc(t('vfRules'+kind))+'</h2><ul class="b2v-rules"><li>'+esc(t('vfRule'+kind+'Valid'))+'</li><li>'+esc(t('vfRule'+kind+'Physical'))+'</li><li>'+esc(t('vfRule'+kind+'Corners'))+'</li></ul>'+(VF.doc==='license'?'<p class="b2v-fh b2v-rfh" data-k="fh" aria-live="polite"></p>':'')+vfDots();
+  var foot=vfTouch()?vfPickLabel(false,'cam')+vfPickLabel(false,'up'):vfPickLabel(false,'up');
+  return vfView('shot',title,body,foot,{back:vfShotBack,full:true,inPlace:o.inPlace,focus:o.focus});
+}
 function vfShot(o){
   o=o||{};
   var field=VF.seq[VF.i],face=field==='selfie_photo',shot=VF.shots[field];
+  if(!face&&!shot)return vfWireShot(vfRules(o,field),field);
   var body=(face?'':vfSegHtml())+vfFrame(field)+
     (face?vfTips([[IC.sun,'vfTipLight'],[IC.nohat,'vfTipNoHat'],[IC.facef,'vfTipStraight']]):vfTips([[IC.glare,'vfTipGlare'],[IC.corners,'vfTipCorners'],[IC.read,'vfTipRead']]))+
     (face?'':'<p class="b2v-note">'+esc(t('vfNameNote'))+'</p>');
   var foot=shot?'<button type="button" class="b2-btn" data-a="next">'+esc(t(field==='license_front'&&!VF.ret?'vfToBack':'vfContinue'))+'</button>':
     (vfTouch()?vfPickLabel(face,'cam')+vfPickLabel(face,'up'):vfPickLabel(face,'up'));
-  var v=vfView('shot',t(face?'vfSelfieHead':'vfIdHead'),body,foot,{back:vfShotBack,prog:vfShotProg(field),inPlace:o.inPlace,focus:o.focus});
+  vfWireShot(vfView('shot',t(face?'vfSelfieHead':'vfIdHead'),body,foot,{back:vfShotBack,prog:vfShotProg(field),inPlace:o.inPlace,focus:o.focus}),field);
+}
+function vfWireShot(v,field){
   vfWireSeg(v);
   [].forEach.call(v.querySelectorAll('[data-pick]'),function(inp){inp.addEventListener('change',function(){
     var f=inp.files&&inp.files[0];if(!f)return;
