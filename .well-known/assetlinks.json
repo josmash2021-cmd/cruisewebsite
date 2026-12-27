@@ -1,1 +1,1 @@
-[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.cruiseinride.app","sha256_cert_fingerprints":["REPLACE_WITH_PLAY_CONSOLE_APP_SIGNING_SHA256"]}}]
+[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.cruiseinride.app","sha256_cert_fingerprints":["DE:84:F3:88:6A:99:70:AA:D7:37:DE:22:EF:7A:26:28:01:FD:C4:EC:E6:6F:A9:B6:E3:99:C4:69:CC:F8:2F:4E","7D:1A:CF:5F:92:F6:2D:1A:E7:EB:66:72:4C:29:C0:29:15:9D:19:00:65:42:1F:E6:6A:0F:69:51:47:00:94:6C"]}}]
