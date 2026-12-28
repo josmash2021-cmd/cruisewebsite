@@ -216,6 +216,21 @@ function visitorId(){
     if(!v||!/^[A-Za-z0-9_-]{12,64}$/.test(v)){var a=new Uint8Array(16);crypto.getRandomValues(a);v=Array.prototype.map.call(a,function(b){return('0'+b.toString(16)).slice(-2)}).join('');localStorage.setItem('cr_vid',v)}
     return v}catch(e){return null}
 }
+/* paso a paso como la app: escribiendo una dirección, la recogida elegida,
+   el destino elegido. Nunca rompe la página: cualquier error se ignora. */
+function webIntent(step,field){
+  try{
+    var b={visitor:visitorId(),user_token:B2.token()||null,step:step,
+      when:S.when?'scheduled':'now',scheduled_at:S.when?new Date(S.when).toISOString():null};
+    if(field)b.field=field;
+    if(S.pickup&&isFinite(S.pickup.lat))b.pickup={lat:S.pickup.lat,lng:S.pickup.lng,address:S.pickup.address||null};
+    if(S.dropoff&&isFinite(S.dropoff.lat))b.dropoff={lat:S.dropoff.lat,lng:S.dropoff.lng,address:S.dropoff.address||null};
+    if(!b.visitor&&!b.user_token)return;
+    B2.api('/bookings/web/intent',{method:'POST',body:b}).catch(function(){});
+  }catch(e){}
+}
+var _wiType=0;
+function webTyping(which){var n=Date.now();if(n-_wiType<20000)return;_wiType=n;webIntent('typing',which==='dropoff'?'dropoff':'pickup');}
 function fetchQuote(){
   var k=quoteKey();if(!k)return Promise.resolve(null);
   if(S.quote&&S.quote.key===k)return Promise.resolve(S.quote);
@@ -693,6 +708,7 @@ function renderSearch(which,mode){
     },180);
   }
   inp.addEventListener('input',run);
+  inp.addEventListener('input',function(){if(inp.value.trim().length>=2)webTyping(which);});
   clr.addEventListener('click',function(){inp.value='';run();inp.focus();});
   inp.addEventListener('keydown',function(e){
     var n=items.length;if(!n)return;
@@ -808,6 +824,7 @@ function pickPlace(which,p){
   S.route=null;S.quote=null;
   rezoneWhen();
   addRecent(p);
+  if(S.pickup)webIntent(S.pickup&&S.dropoff?'dropoff':'pickup');
   if(apt){renderAirline(which,apt);return;}
   if(S.pickup&&S.dropoff)toCars();
   else{if(which==='dropoff'&&!S.pickup)renderSearch('pickup');else renderHome();}
