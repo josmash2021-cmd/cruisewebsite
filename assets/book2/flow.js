@@ -208,6 +208,14 @@ function quoteKey(){
   return S.route.key+'|'+S.route.meters+'|'+S.route.seconds+'|'+(S.airport?S.airport.code:'')+'|'+(isMember()?'m':'g');
 }
 var _qTimer=0;
+/* "Pidiendo ahora" del panel (dueño 2026-12-27): un id al azar de este
+   navegador, para que el panel vea a quien está reservando sin cuenta. No es
+   ningún dato de la persona; nunca sale de la cotización y la reserva. */
+function visitorId(){
+  try{var v=localStorage.getItem('cr_vid');
+    if(!v||!/^[A-Za-z0-9_-]{12,64}$/.test(v)){var a=new Uint8Array(16);crypto.getRandomValues(a);v=Array.prototype.map.call(a,function(b){return('0'+b.toString(16)).slice(-2)}).join('');localStorage.setItem('cr_vid',v)}
+    return v}catch(e){return null}
+}
 function fetchQuote(){
   var k=quoteKey();if(!k)return Promise.resolve(null);
   if(S.quote&&S.quote.key===k)return Promise.resolve(S.quote);
@@ -216,8 +224,11 @@ function fetchQuote(){
     mode:'ride',hours:0,
     is_airport:!!S.airport,airport_code:S.airport?S.airport.code:null,
     user_token:B2.token()||null,
-    pickup:{lat:S.pickup.lat,lng:S.pickup.lng},
-    dropoff:{lat:S.dropoff.lat,lng:S.dropoff.lng}
+    pickup:{lat:S.pickup.lat,lng:S.pickup.lng,address:S.pickup.address||null},
+    dropoff:{lat:S.dropoff.lat,lng:S.dropoff.lng,address:S.dropoff.address||null},
+    visitor:visitorId(),
+    when:S.when?'scheduled':'now',
+    scheduled_at:S.when?new Date(S.when).toISOString():null
   };
   S.quoting=true;S.quoteErr=false;S._qk=k;
   S._qp=B2.api('/bookings/web/quote',{method:'POST',body:body}).then(function(d){
@@ -1985,6 +1996,7 @@ function createBooking(piId){
      reloj del lugar de recogida y resuelve la zona él mismo (regla #68/#99).
      Viaje para ahora: scheduled_at null y sin fecha/hora. */
   if(!S.when){body.scheduled_at=null;body.scheduled_date=null;body.scheduled_time=null;}
+  body.visitor=visitorId();
   B2.api('/bookings/web/create',{method:'POST',body:body}).then(function(data){
     S.busy=false;
     if(!data||!data.booking_id)throw Object.assign(new Error((data&&(data.detail||data.error))||'booking_failed'),{status:0});
