@@ -105,6 +105,15 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.3px;margin:0}
 .b2-rv__st{font-size:12.5px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b2-rv__st.ok{color:#3DDC84}.b2-rv__st.wait{color:#E8C547}
 .b2-rv__chev{color:rgba(255,255,255,.35);font-size:18px;flex:none}
+/* reserva cancelada sin conductor (2026-12-28) */
+.b2-cx{border-color:rgba(255,120,120,.32);background:linear-gradient(180deg,rgba(255,90,90,.07),rgba(255,255,255,.02));padding-bottom:14px}
+.b2-cx__x{width:30px;height:30px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:rgba(255,255,255,.72);font:inherit;font-size:13px;cursor:pointer;display:grid;place-items:center}
+.b2-cx__x:hover{background:rgba(255,255,255,.12)}
+.b2-cx .b2-cx__row{border-top:0;cursor:default;padding-top:6px}
+.b2-cx .b2-rv__r,.b2-cx .b2-rv__st{white-space:normal;overflow:visible;line-height:1.35}
+.b2-rv__st.no{color:#ff8a80}
+.b2-cx__btn{width:100%;margin-top:6px;height:44px;border-radius:999px;border:1px solid rgba(232,197,71,.55);background:transparent;color:#E8C547;font:inherit;font-weight:700;font-size:14.5px;text-align:center;cursor:pointer}
+.b2-cx__btn:hover{background:rgba(232,197,71,.08)}
 
 /* filas de lista */
 .b2-li{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;width:100%;padding:11px 4px;border-bottom:1px solid var(--line);border-radius:0}

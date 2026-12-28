@@ -138,6 +138,14 @@
 .b2t-msg .b2t-ic{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:rgba(255,90,90,.12);border:1px solid rgba(255,120,120,.32);color:#ff8a80}
 .b2t-msg h1{font-size:21px}
 .b2t-msg .b2t-sub{font-size:14px;margin-top:8px}
+/* sin conductor (2026-12-28): la reserva y qué pasó con el dinero */
+.b2t-nd{padding-top:18px}
+.b2t-ndcard{margin:18px 0 0;padding:14px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(255,255,255,.03);text-align:left}
+.b2t-ndwhen{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px}
+.b2t-ndwhen b{font-weight:700}
+.b2t-ndwhen span{margin-left:auto;color:rgba(255,255,255,.55);font-size:12.5px}
+.b2t-ndrow{display:flex;align-items:flex-start;gap:10px;margin:12px 2px 0;text-align:left;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.78)}
+.b2t-ndrow svg{flex:none;margin-top:1px}
 .b2t-pay{margin-top:14px;min-height:120px}
 .b2t-err{color:#ff7a70;font-size:13px;min-height:18px;margin-top:8px}
 

@@ -88,6 +88,10 @@ es:{
  cxTitle:'Tu viaje fue cancelado',cxBody:'Tu viaje fue cancelado. Te reembolsamos el total automáticamente. Para cualquier duda o pregunta, contacta a soporte.',
  ndTitle:'Sin conductor disponible',ndBody:'Lo sentimos, no encontramos conductor. Te reembolsamos el total. Intenta nuevamente.',
  retry:'Intentar de nuevo',close:'Cerrar',contact:'Contactar soporte',gone:'Esta reserva ya no existe.',
+ ndResTitle:'Tu reserva ha sido cancelada',ndRideTitle:'Tu viaje ha sido cancelado',
+ ndHold:'Liberamos la retención de tu tarjeta. Según tu banco, puede verse unos días como pendiente.',ndNoCharge:'No se hizo ningún cargo a tu tarjeta.',
+ ndMailed:'Te enviamos los detalles a tu correo.',ndRebook:'Reservar de nuevo',
+ ndRefund:'Te devolvimos el total a tu tarjeta. Según tu banco, puede tardar unos días en verse.',
  receipt:'Recibo',waybill:'Waybill',rcLoad:'Cargando…',rcFail:'No se pudo cargar. Toca para intentar de nuevo.',rcSign:'Inicia sesión con tu cuenta para ver tu recibo.',rcTotal:'Total',rcNotFinal:'El total puede cambiar hasta que termine el viaje.',rcPay:'Pago',rcDriver:'Conductor',rcTrip:'Viaje',
  rcP_held:'Retenido · se cobra al terminar',rcP_paid:'Cobrado',rcP_released:'Retención devuelta',rcP_refunded:'Reembolsado',rcP_partially_refunded:'Reembolso parcial',rcP_pending:'Procesando',rcP_failed:'Falló el cobro',rcP_not_paid:'Sin cobrar',
  rcS_live:'En curso',rcS_done:'Completado',rcS_res:'Reservado',rcS_cxl:'Cancelado',rcReq:'Pedido',rcPick:'Recogida',rcDrop:'Llegada',wbHint:'Es el documento del viaje. Muéstralo si un oficial lo pide.',
@@ -149,6 +153,10 @@ en:{
  cxTitle:'Your ride was cancelled',cxBody:'Your ride has been cancelled. Your payment has been refunded automatically. For any questions, please contact support.',
  ndTitle:'No driver available',ndBody:'Sorry, we couldn’t find a driver. Your payment was refunded. Please try again.',
  retry:'Try again',close:'Close',contact:'Contact support',gone:'This booking no longer exists.',
+ ndResTitle:'Your reservation has been cancelled',ndRideTitle:'Your ride has been cancelled',
+ ndHold:'We released the hold on your card. Depending on your bank, it may show as pending for a few days.',ndNoCharge:'Nothing was charged to your card.',
+ ndMailed:'We sent the details to your email.',ndRebook:'Book again',
+ ndRefund:'We refunded the full amount to your card. Depending on your bank, it may take a few days to show.',
  receipt:'Receipt',waybill:'Waybill',rcLoad:'Loading…',rcFail:'Could not load. Tap to try again.',rcSign:'Sign in to your account to see your receipt.',rcTotal:'Total',rcNotFinal:'The total can change until the ride ends.',rcPay:'Payment',rcDriver:'Driver',rcTrip:'Ride',
  rcP_held:'On hold · charged when the ride ends',rcP_paid:'Charged',rcP_released:'Hold released',rcP_refunded:'Refunded',rcP_partially_refunded:'Partly refunded',rcP_pending:'Processing',rcP_failed:'Charge failed',rcP_not_paid:'Not charged',
  rcS_live:'In progress',rcS_done:'Completed',rcS_res:'Reserved',rcS_cxl:'Cancelled',rcReq:'Requested',rcPick:'Pickup',rcDrop:'Drop-off',wbHint:'This is the ride\'s document. Show it if an officer asks.',
@@ -508,7 +516,10 @@ var IC={
  plus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8C547" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
  flag:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8C547" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
  silhouette:'<svg width="30" height="30" viewBox="0 0 24 24" fill="#9aa3c7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>',
- cal:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="#E8C547" stroke-width="2.2"/><path d="M8 3v4M16 3v4M4 10h16" stroke="#E8C547" stroke-width="2.2" stroke-linecap="round"/></svg>'
+ cal:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="#E8C547" stroke-width="2.2"/><path d="M8 3v4M16 3v4M4 10h16" stroke="#E8C547" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ calx:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M10 13.5l4 4M14 13.5l-4 4"/></svg>',
+ ok:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3DDC84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ mail:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8C547" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>'
 };
 
 /* ══════════════ piezas del panel ══════════════ */
@@ -591,6 +602,7 @@ function apply(d){
   if(typeof d.rider_note==='string'&&d.rider_note!==S.note){S.note=d.rider_note;mine=true;}
   if(p==='cxl'){
     if(S.userCancel)return;
+    if(d.no_driver_cancel)S.nd=d.no_driver_cancel;
     var why=(S.hadDriver||hasDrv)?'cancelled':'nodriver';
     end();forget();showMessage(why);return;
   }
@@ -1741,7 +1753,42 @@ function openTipPay(d,amt){
 }
 
 /* ══════════════ cancelado / sin conductor / ya no existe ══════════════ */
+/* Sin conductor (dueño 2026-12-28, viaje #896): qué pasó, qué reserva era,
+   que no se cobró nada y si le llegó el correo — lo que dice el servidor
+   (no_driver_cancel: hold_released, emailed), nunca adivinado — y
+   "Reservar de nuevo" con las mismas direcciones. Queda una tarjeta en el
+   inicio (vr_cxl) para cuando vuelva a la página. */
+function rememberCxl(){
+  try{
+    var b=S.b,l=JSON.parse(localStorage.getItem('vr_cxl')||'[]');if(!Array.isArray(l))l=[];
+    l=l.filter(function(x){return x&&String(x.id)!==String(b.id)&&Date.now()-(x.ts||0)<86400000;});
+    var pl=function(p){return p?{lat:p.lat,lng:p.lng,address:p.address||'',name:placeName(p)}:null;};
+    l.unshift({id:String(b.id),ts:Date.now(),at:b.scheduled_at||null,res:isReservation(),refunded:!!(S.nd&&S.nd.refunded),pu:pl(b.pickup),dr:pl(b.dropoff),drName:destName(),tier:tierTitle()});
+    localStorage.setItem('vr_cxl',JSON.stringify(l.slice(0,3)));
+  }catch(_){}
+}
+function showNoDriver(){
+  var b=S.b,res=isReservation(),at=b.scheduled_at?toDate(b.scheduled_at):null,nd=S.nd||{};
+  rememberCxl();
+  var h='<div class="b2t-msg b2t-nd"><div class="b2t-ic">'+IC.calx+'</div><h1>'+esc(T(res?'ndResTitle':'ndRideTitle'))+'</h1>'
+    +'<div class="b2t-ndcard">'+(at?'<div class="b2t-ndwhen">'+IC.cal+'<b>'+esc(whenLabel(at))+'</b><span>'+esc(tierTitle())+'</span></div>':'')+tripRail()+'</div>'
+    +'<div class="b2t-ndrow">'+IC.ok+'<span>'+esc(T(nd.refunded?'ndRefund':nd.hold_released?'ndHold':'ndNoCharge'))+'</span></div>'
+    +(nd.emailed?'<div class="b2t-ndrow">'+IC.mail+'<span>'+esc(T('ndMailed'))+'</span></div>':'')
+    +'</div>';
+  var f='<button type="button" class="b2t-btn" data-m="rebook">'+esc(T('ndRebook'))+'</button><button type="button" class="b2t-link" data-m="contact">'+esc(T('contact'))+'</button>';
+  var rb={id:String(b.id),pu:b.pickup,dr:b.dropoff};
+  S.phase='cxl';S.sub=null;
+  withMap(function(){try{B2.clearRoute('b2t-trip');}catch(_){}try{B2.setPins({pickup:null,dropoff:null});}catch(_){}clearDriverLine();removeCar();removeChip();});
+  mount(h,f,null,'b2t-cxl');
+  S.root.addEventListener('click',function(e){var m=e.target.closest&&e.target.closest('[data-m]');if(!m)return;var k=m.getAttribute('data-m');
+    if(k==='contact'){waSupport();teardown();goHome();return;}
+    if(k==='rebook'){teardown();try{sheetOff(document.getElementById('b2-panel'));}catch(_){}if(window.B2&&typeof B2._rebook==='function')B2._rebook(rb);else goHome();}
+  });
+}
 function showMessage(kind){
+  /* solo con la palabra del servidor (no_driver_cancel): sin ella puede ser
+     que el pasajero o soporte lo cancelaron, y queda el mensaje de antes */
+  if(kind==='nodriver'&&S.nd){showNoDriver();return;}
   var ti=kind==='cancelled'?T('cxTitle'):kind==='gone'?T('gone'):T('ndTitle');
   var bo=kind==='cancelled'?T('cxBody'):kind==='gone'?'':T('ndBody');
   var h='<div class="b2t-msg"><div class="b2t-ic">'+IC.warn+'</div><h1>'+esc(ti)+'</h1>'+(bo?'<div class="b2t-sub">'+esc(bo)+'</div>':'')+'</div>';

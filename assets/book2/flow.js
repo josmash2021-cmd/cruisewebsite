@@ -454,21 +454,68 @@ function rvRowHtml(x){
     '<span class="b2-rv__sp"><b class="b2-rv__w">'+esc(rvWhen(x))+'</b><span class="b2-rv__r">'+esc(route)+'</span><span class="b2-rv__st '+st.c+'">● '+esc(st.s)+'</span></span>'+
     '<span class="b2-rv__chev" aria-hidden="true">›</span></button>';
 }
+/* Reserva cancelada sin conductor (dueño 2026-12-28, viaje #896): al volver
+   a la página, una tarjeta dice qué pasó, que no se cobró nada y deja
+   reservar de nuevo con las mismas direcciones. Sale de lo que guardó la
+   pantalla del viaje en este navegador (vr_cxl, 24 h) y, con sesión, de
+   GET /auth/web/reservations (cancelled: las de las últimas 24 h, aunque
+   la página estuviera cerrada). ✕ la esconde en este navegador. */
+var RV_CALX='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ff8a80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M10 13.5l4 4M14 13.5l-4 4"/></svg>';
+function cxlSeen(){var o={};try{var l=JSON.parse(lsGet('vr_cxl_seen')||'[]');if(Array.isArray(l))l.forEach(function(i){o[String(i)]=1;});}catch(_){}return o;}
+function cxlList(){
+  var seen=cxlSeen(),have={},out=[];
+  var add=function(x){if(!x||x.id==null)return;var id=String(x.id);if(seen[id]||have[id])return;have[id]=1;out.push(x);};
+  (RV.cancelled||[]).forEach(add);
+  try{var l=JSON.parse(lsGet('vr_cxl')||'[]');if(Array.isArray(l))l.forEach(function(x){if(x&&Date.now()-(Number(x.ts)||0)<86400000)add(x);});}catch(_){}
+  return out;
+}
+function cxlPlace(p){
+  if(!p)return null;var lat=Number(p.lat),lng=Number(p.lng);if(!isFinite(lat)||!isFinite(lng))return null;
+  var a=String(p.address||''),parts=a.split(',');
+  return {lat:lat,lng:lng,address:a,name:p.name||parts[0].trim(),sub:parts.slice(1).join(',').trim(),state:stateOfText(a)};
+}
+function cxlCardHtml(){
+  var l=cxlList();if(!l.length)return '';
+  var x=l[0],pu=x.pu||{},when=x.at?rvWhen({scheduled_at:x.at,pickup_local:x.pickup_local,pickup_lat:pu.lat,pickup_lng:pu.lng}):'';
+  var route=[pu.name||'',x.drName||(x.dr&&x.dr.name)||''].filter(Boolean).join(' → ');
+  return '<div class="b2-rv b2-cx"><div class="b2-rv__hd"><b class="b2-rv__t">'+esc(t(x.res===false?'cxRideTitle':'cxTitle'))+'</b>'+
+    '<button type="button" class="b2-cx__x" data-cxx="'+esc(String(x.id))+'" aria-label="'+esc(t('cxHide'))+'">✕</button></div>'+
+    '<div class="b2-rv__row b2-cx__row"><span class="b2-rv__ic">'+RV_CALX+'</span><span class="b2-rv__sp">'+(when?'<b class="b2-rv__w">'+esc(when)+'</b>':'')+
+    '<span class="b2-rv__r">'+esc(route)+'</span><span class="b2-rv__st no">'+esc(t(x.refunded?'cxRefund':'cxWhy'))+'</span></span></div>'+
+    (cxlPlace(x.pu)&&cxlPlace(x.dr)?'<button type="button" class="b2-cx__btn" data-cxr="'+esc(String(x.id))+'">'+esc(t('cxRebook'))+'</button>':'')+'</div>';
+}
+function cxlHide(id){
+  if(id==null)return;var o=cxlSeen();o[String(id)]=1;
+  lsSet('vr_cxl_seen',JSON.stringify(Object.keys(o).slice(-20)));
+  paintResv();
+}
+function cxlFind(id){var f=null;cxlList().forEach(function(x){if(String(x.id)===String(id))f=x;});return f;}
+/* mismas direcciones, a elegir carro y hora otra vez (también desde la pantalla del viaje) */
+B2._rebook=function(r){
+  if(!r)return;cxlHide(r.id);
+  _resumed=false;resetFlow();closeConoce(true);B2.setFitPadding(null);
+  var p=cxlPlace(r.pu),d=cxlPlace(r.dr);
+  if(!p||!d){renderHome();loadResv();return;}
+  if(p.state&&!stateOk(p.state)){renderBlocked(p.state);return;}
+  S.pickup=p;rezoneWhen();pickPlace('dropoff',d);
+};
+function rvSlotHtml(){return cxlCardHtml()+resvCardHtml();}
 function resvCardHtml(){
   var l=RV.list;if(!isMember()||!l||!l.length)return '';
   return '<div class="b2-rv"><div class="b2-rv__hd"><b class="b2-rv__t">'+esc(t('rvTitle'))+' <span class="b2-rv__n">'+l.length+'</span></b>'+
     '<a class="b2-rv__all" href="'+href('profile')+'#scheduled">'+esc(t('rvAll'))+' ›</a></div>'+l.slice(0,3).map(rvRowHtml).join('')+'</div>';
 }
 /* la tarjeta se cambia en su lugar: el inicio no se vuelve a pintar (ni el mapa se mueve) */
-function paintResv(){$$('[data-rvslot]').forEach(function(el){var h=resvCardHtml();if(el.__h!==h){el.__h=h;el.innerHTML=h;}});}
+function paintResv(){$$('[data-rvslot]').forEach(function(el){var h=rvSlotHtml();if(el.__h!==h){el.__h=h;el.innerHTML=h;}});}
 function loadResv(){
-  if(!isMember()){if(RV.list){RV.list=null;RV.sig='';paintResv();}return;}
+  if(!isMember()){if(RV.list||RV.cancelled){RV.list=null;RV.cancelled=null;RV.sig='';paintResv();}return;}
   if(RV.busy)return;RV.busy=true;
   B2.railway('/auth/web/reservations').then(function(d){
     RV.busy=false;
     var l=d&&Array.isArray(d.reservations)?d.reservations:[];
-    var sig=JSON.stringify(l.map(function(x){return [x.id,x.status,x.scheduled_at,x.driver_name,x.pickup_name,x.dropoff_name];}));
-    RV.list=l;if(sig!==RV.sig){RV.sig=sig;paintResv();}
+    var cx=d&&Array.isArray(d.cancelled)?d.cancelled:[];
+    var sig=JSON.stringify(l.map(function(x){return [x.id,x.status,x.scheduled_at,x.driver_name,x.pickup_name,x.dropoff_name];}).concat(cx.map(function(x){return ['cx',x.id];})));
+    RV.list=l;RV.cancelled=cx;if(sig!==RV.sig){RV.sig=sig;paintResv();}
   }).catch(function(){RV.busy=false;});
 }
 function openResv(id){
@@ -507,7 +554,7 @@ function renderHome(){
       '<button type="button" class="b2-chip ghost" data-a="airport">'+IC.plane+'<span>'+esc(t('airport'))+'</span></button>'+
       '<button type="button" class="b2-chip ghost" data-a="port">'+IC.ship+'<span>'+esc(t('port'))+'</span></button>'+
     '</div>'+
-    '<div data-rvslot>'+resvCardHtml()+'</div>'+
+    '<div data-rvslot>'+rvSlotHtml()+'</div>'+
     (promo?'<div class="b2-card b2-promo"><span class="b2-promo__ic">'+IC.gift+'</span><div><b>'+esc(t('promoTitle',{amt:moneyShort(promo.off)}))+'</b><div class="b2-sub">'+esc(t('promoSub'))+'</div></div></div>':'')+
     (rec.length?'<div class="b2-sec">'+esc(t('recent'))+'</div>'+rec.map(function(r,i){
       return '<button type="button" class="b2-li" data-rec="'+i+'"><i>'+(r.airport?IC.plane:(r.kind==='port'?IC.ship:IC.pin))+'</i><span><b>'+esc(r.name||String(r.address).split(',')[0])+'</b><span>'+esc(r.sub||r.address||'')+'</span></span><em>'+esc(distLabel(r))+'</em></button>';
@@ -516,8 +563,10 @@ function renderHome(){
   (pk&&dr?'<div class="b2-foot"><button type="button" class="b2-btn" data-a="next">'+esc(t('seeCars'))+'</button></div>':'');
   var v=B2._setView(h,{back:null,half:true,logo:true});
   v.addEventListener('click',function(e){
-    var b=e.target.closest('[data-a],[data-rec],[data-rv]');if(!b)return;
+    var b=e.target.closest('[data-a],[data-rec],[data-rv],[data-cxx],[data-cxr]');if(!b)return;
     var a=b.getAttribute('data-a');
+    if(b.hasAttribute('data-cxx')){cxlHide(b.getAttribute('data-cxx'));return;}
+    if(b.hasAttribute('data-cxr')){B2._rebook(cxlFind(b.getAttribute('data-cxr')));return;}
     if(b.hasAttribute('data-rv')){openResv(b.getAttribute('data-rv'));return;}
     if(b.hasAttribute('data-rec')){var r=rec[+b.getAttribute('data-rec')];if(r)pickPlace('dropoff',{lat:r.lat,lng:r.lng,address:r.address,name:r.name,sub:r.sub,state:r.state,kind:r.kind,category:r.airport?'airport':''});return;}
     if(a==='pickup')renderSearch('pickup');
