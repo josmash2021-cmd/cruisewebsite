@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="es"><head>
-<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cruise in Ride Partners</title>
-<script src="pts.js"></script>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smooth Transfers</title><link rel="icon" type="image/png" href="img/vega_mark.png">
+<script src="pts.js?v=1229"></script><script src="many.js?v=1229"></script>
 <style>
 @font-face{font-family:Inter;src:url(fonts/Inter-400.ttf);font-weight:400}@font-face{font-family:Inter;src:url(fonts/Inter-500.ttf);font-weight:500}
 @font-face{font-family:Inter;src:url(fonts/Inter-600.ttf);font-weight:600}@font-face{font-family:Inter;src:url(fonts/Inter-700.ttf);font-weight:700}@font-face{font-family:Inter;src:url(fonts/Inter-800.ttf);font-weight:800}
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0B0B0F;--card:#131318;--card2:#17171d;--line:rgba(255,255,255,.07);--mute:#8C8C96;--text:#EDEDF2;--gold:#E8C547;--green:#5FD38A;--blue:#6FA8FF;--red:#FF6B5E}
+/* Smooth Transfers (vegasmoothtransfers.com): navy #1E2434, terracotta #AC5B3F and its light tone #DE9376, the logo's sky #B4D8F0 */
+:root{color-scheme:dark;--bg:#141926;--card:#1B2131;--card2:#212A3C;--up:#2B364C;--field:#161c2a;--line:rgba(214,227,245,.10);--mute:#98A2B7;--text:#F3F5FA;--gold:#DE9376;--g3:222,147,118;--fill:#AC5B3F;--fill2:#C06A4B;--route:#E0622F;--green:#5FD38A;--blue:#B4D8F0;--red:#FF6476}
+.trk,.phs{--gold:#E8C547;--route:#E8C547}
 html,body{height:100%}body{background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,select,textarea{font:inherit;color:var(--text)}
 .hide{display:none!important}
@@ -16,103 +18,103 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,
 #demo span{font-size:11px;color:var(--mute);padding:0 8px;font-weight:600;letter-spacing:.6px}
 #demo button{padding:8px 12px;border-radius:11px;font-size:12.5px;font-weight:600;color:#cfcfd6}#demo button.on{background:var(--gold);color:#000}
 /* login */
-#login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(60% 50% at 70% 20%,rgba(232,197,71,.10),transparent 60%),var(--bg)}
+#login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(60% 50% at 70% 20%,rgba(var(--g3),.10),transparent 60%),var(--bg)}
 .lg{width:380px;max-width:92vw}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:3px;font-size:17px}
 .brand i{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-style:normal;font-size:13px}
-.brand small{font-size:11px;letter-spacing:1.6px;color:var(--gold);font-weight:800;margin-left:2px;padding-left:12px;border-left:1px solid rgba(232,197,71,.35)}.brand img{display:block}
+.brand small{font-size:11px;letter-spacing:1.6px;color:var(--gold);font-weight:800;margin-left:2px;padding-left:12px;border-left:1px solid rgba(var(--g3),.35)}.brand img{display:block}
 .lg h1{font-size:26px;margin:26px 0 6px;letter-spacing:-.4px}.lg p{color:var(--mute);margin-bottom:22px}
 .fld{display:block;margin-bottom:12px}.fld span{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:500}
-.fld input,.fld select,.fld textarea{width:100%;height:46px;border-radius:12px;background:#121217;border:1px solid rgba(255,255,255,.1);padding:0 14px;outline:none;transition:border-color .2s}
+.fld input,.fld select,.fld textarea{width:100%;height:46px;border-radius:12px;background:var(--field);border:1px solid rgba(255,255,255,.1);padding:0 14px;outline:none;transition:border-color .2s}
 .fld textarea{height:70px;padding:10px 14px;resize:none}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--gold)}
-.btn{height:48px;border-radius:14px;background:linear-gradient(90deg,#F5D96B,#E3BC3A);color:#000;font-weight:800;width:100%;transition:transform .15s,opacity .2s}.btn:active{transform:scale(.98)}
+.btn{height:48px;border-radius:14px;background:linear-gradient(90deg,var(--fill2),var(--fill));color:#fff;font-weight:800;width:100%;transition:transform .15s,opacity .2s}.btn:active{transform:scale(.98)}
 .btn.sm{height:38px;width:auto;padding:0 16px;border-radius:11px;font-size:13px}.ghost{height:38px;padding:0 14px;border-radius:11px;border:1px solid rgba(255,255,255,.14);font-weight:600;font-size:13px}
 .ghost.red{color:var(--red);border-color:rgba(255,107,94,.35)}
 .note{font-size:12px;color:var(--mute);margin-top:14px;text-align:center}
 /* shell */
 #app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
 nav.side{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
-.org{margin:16px 4px 14px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.org b{display:block;font-size:13.5px}.org span{font-size:11.5px;color:var(--mute)}
-.nv{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;color:#c9c9d2;font-weight:500;text-align:left;width:100%;transition:background .15s}
-.nv:hover{background:rgba(255,255,255,.04)}.nv.on{background:rgba(232,197,71,.10);color:var(--gold)}.nv svg{width:18px;height:18px;flex:none}
+.sgap{height:22px;flex:none}.org{margin:16px 4px 14px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.org b{display:block;font-size:13.5px}.org span{font-size:11.5px;color:var(--mute)}
+.nv{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;color:#cdd4e2;font-weight:500;text-align:left;width:100%;transition:background .15s}
+.nv:hover{background:rgba(255,255,255,.04)}.nv.on{background:rgba(var(--g3),.10);color:var(--gold)}.nv svg{width:18px;height:18px;flex:none}
 .nv .ct{margin-left:auto;font-size:11px;background:var(--gold);color:#000;border-radius:9px;padding:1px 7px;font-weight:800}
-.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid var(--line)}.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2a2f45,#151824);display:grid;place-items:center;font-weight:700;font-size:12px;border:1.5px solid rgba(232,197,71,.6)}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid var(--line)}.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#34405c,#1b2131);display:grid;place-items:center;font-weight:700;font-size:12px;border:1.5px solid rgba(var(--g3),.6)}
 .me b{display:block;font-size:13px}.me span{font-size:11.5px;color:var(--mute)}
 main{padding:22px 28px 90px;min-width:0}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.top h2{font-size:22px;letter-spacing:-.3px}.top .sub{color:var(--mute);font-size:13px}
 .live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 11px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(95,211,138,.6);animation:pulse 2s infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,211,138,.55)}70%{box-shadow:0 0 0 9px rgba(95,211,138,0)}100%{box-shadow:0 0 0 0 rgba(95,211,138,0)}}
-.bell{position:relative;width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}.bell i{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.bell{position:relative;width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}.bell svg{width:19px;height:19px}.bell i{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .kpi span{font-size:12px;color:var(--mute)}.kpi b{display:block;font-size:26px;font-weight:800;margin-top:4px;letter-spacing:-.5px;transition:color .4s}.kpi b.bump{color:var(--gold)}
 .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
 .card h3{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}.card h3 small{margin-left:auto;font-weight:500;color:var(--mute);font-size:12px}
 .row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 8px;border-radius:12px;cursor:pointer;transition:background .2s}.row+.row{border-top:1px solid var(--line)}
-.row:hover{background:rgba(255,255,255,.03)}.row.flash{animation:flash 1.4s}@keyframes flash{0%{background:rgba(232,197,71,.18)}100%{background:transparent}}
+.row:hover{background:rgba(255,255,255,.03)}.row.flash{animation:flash 1.4s}@keyframes flash{0%{background:rgba(var(--g3),.18)}100%{background:transparent}}
 .row b{font-size:14px;display:block}.row .rt{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .tm{text-align:right;font-size:12.5px;color:var(--mute);white-space:nowrap}.row .tm b{color:var(--text);font-size:13.5px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;border-radius:9px;padding:4px 9px;white-space:nowrap}
-.c-search{background:rgba(232,197,71,.12);color:var(--gold)}.c-assigned,.c-enroute{background:rgba(111,168,255,.13);color:var(--blue)}.c-arrived{background:rgba(111,168,255,.2);color:#9cc4ff}
-.c-intrip{background:rgba(95,211,138,.13);color:var(--green)}.c-done{background:rgba(255,255,255,.06);color:#b9b9c2}.c-sched{background:rgba(255,255,255,.06);color:#d9d9e0}.c-cancel{background:rgba(255,107,94,.12);color:var(--red)}
-.feed{display:flex;flex-direction:column;gap:2px;max-height:270px;overflow:hidden}.ev{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 4px;font-size:13px;animation:in .45s ease}.ev time{color:var(--mute);font-size:12px}
+.c-search{background:rgba(var(--g3),.12);color:var(--gold)}.c-assigned,.c-enroute{background:rgba(111,168,255,.13);color:var(--blue)}.c-arrived{background:rgba(111,168,255,.2);color:#9cc4ff}
+.c-intrip{background:rgba(95,211,138,.13);color:var(--green)}.c-done{background:rgba(255,255,255,.06);color:#b9b9c2}.c-sched{background:rgba(255,255,255,.06);color:#dbe1ec}.c-cancel{background:rgba(255,107,94,.12);color:var(--red)}
+.feed{display:flex;flex-direction:column;gap:2px;max-height:270px;overflow:hidden}.ev{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:8px 4px;font-size:13px;animation:in .45s ease}.ev time{white-space:nowrap;color:var(--mute);font-size:12px}
 @keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .map{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0A1128}.map svg{display:block;width:100%;height:100%}
-.mchip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(22,22,28,.92);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:8px 14px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
+.mchip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(27,33,49,.94);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:8px 14px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
 .mchip b{display:block;font-size:14.5px}.mchip span{font-size:12px;color:var(--mute)}
-.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{padding:8px 13px;border-radius:11px;font-weight:600;font-size:13px;color:#bdbdc6;background:var(--card);border:1px solid var(--line)}.tabs button.on{background:rgba(232,197,71,.12);color:var(--gold);border-color:rgba(232,197,71,.35)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{padding:8px 13px;border-radius:11px;font-weight:600;font-size:13px;color:#bcc5d6;background:var(--card);border:1px solid var(--line)}.tabs button.on{background:rgba(214,227,245,.13);color:var(--text);border-color:rgba(214,227,245,.2)}
 table{width:100%;border-collapse:collapse}th{font-size:11.5px;color:var(--mute);text-align:left;font-weight:600;padding:8px;border-bottom:1px solid var(--line)}td{padding:11px 8px;border-bottom:1px solid var(--line);font-size:13.5px}tr.click{cursor:pointer}tr.click:hover td{background:rgba(255,255,255,.025)}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.tier{border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:left;background:var(--card2);transition:border-color .2s,transform .15s}.tier:hover{transform:translateY(-2px)}.tier.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,197,71,.1)}
+.tier{border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:left;background:var(--card2);transition:border-color .2s,transform .15s}.tier:hover{transform:translateY(-2px)}.tier.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--g3),.1)}
 .tier img{width:100%;height:54px;object-fit:contain}.tier b{display:block;font-size:13.5px;margin-top:4px}.tier span{font-size:12px;color:var(--mute)}.tier em{font-style:normal;font-weight:800;display:block;margin-top:2px}
 .pay{display:flex;gap:10px}.pay label{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--card2)}.pay label.on{border-color:var(--gold)}.pay b{display:block;font-size:13.5px}.pay span{font-size:12px;color:var(--mute)}
 .pay input{display:none}
 .det{display:grid;grid-template-columns:390px 1fr;gap:16px;align-items:start}
-.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0 12px}.steps div{height:5px;border-radius:3px;background:#24242c;transition:background .5s}.steps div.on{background:var(--gold)}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0 12px}.steps div{height:5px;border-radius:3px;background:var(--up);transition:background .5s}.steps div.on{background:var(--gold)}
 .sl{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:10.5px;color:var(--mute)}.sl span.on{color:#e8e8ee}
 .drv{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;animation:in .5s}.drv .av{width:48px;height:48px;font-size:15px}
 .plate{width:104px;height:52px;border-radius:8px;background:#fff;color:#0b5d1e;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2.5px solid #0b5d1e}.plate small{font-size:8px;font-weight:800;letter-spacing:1.3px;color:#f39c12}.plate b{font-size:19px;font-weight:800;letter-spacing:1.4px}
 .kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:13px}.kv span{color:var(--mute)}
-.rail{display:grid;grid-template-columns:20px 1fr;gap:0 10px}.ring{width:14px;height:14px;border-radius:50%;border:3px solid var(--gold);margin-top:3px}.ring.w{border-color:#fff}.conn{width:2px;height:18px;margin:2px auto;background:linear-gradient(var(--gold),#fff)}
+.rail{display:grid;grid-template-columns:20px 1fr;gap:0 10px}.ring{width:14px;height:14px;border-radius:50%;border:3px solid var(--gold);margin-top:3px}.ring.w{border-color:#fff}.rail>:nth-child(1){grid-area:1/1}.rail>:nth-child(2){grid-area:1/2;padding-bottom:16px}.rail>:nth-child(3){grid-area:1/1/3/2;display:flex;padding:17px 0 0 6px;margin-bottom:-3px}.rail>:nth-child(4){grid-area:2/2}.rail>:nth-child(5){grid-area:3/1}.rail>:nth-child(6){grid-area:3/2}.conn{width:2px;background:linear-gradient(var(--gold),#fff)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 #toasts{position:fixed;top:16px;right:16px;z-index:80;display:flex;flex-direction:column;gap:8px}
-.toast{min-width:280px;max-width:360px;background:#1b1b22;border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--gold);border-radius:14px;padding:11px 14px;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:tin .35s ease;transition:opacity .4s,transform .4s}
+.toast{min-width:280px;max-width:360px;background:var(--card2);border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--gold);border-radius:14px;padding:11px 14px;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:tin .35s ease;transition:opacity .4s,transform .4s}
 .toast b{display:block;font-size:13.5px}.toast span{font-size:12.5px;color:var(--mute)}@keyframes tin{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
 .perm{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tg{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
-.sw{width:40px;height:23px;border-radius:12px;background:#33333c;position:relative;transition:background .2s;flex:none}.sw:after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s}.sw.on{background:var(--gold)}.sw.on:after{transform:translateX(17px)}
-.no li{padding:6px 0;color:#d9d9e0;font-size:13.5px;list-style:none}.no li:before{content:'✕';color:var(--red);font-weight:800;margin-right:8px}
-.yes li{padding:6px 0;color:#d9d9e0;font-size:13.5px;list-style:none}.yes li:before{content:'✓';color:var(--green);font-weight:800;margin-right:8px}
+.sw{width:40px;height:23px;border-radius:12px;background:#3a4358;position:relative;transition:background .2s;flex:none}.sw:after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s}.sw.on{background:var(--gold)}.tsw{margin-top:auto}.tsw .sw{margin-left:auto}.tsw+.me{margin-top:4px;padding:10px 6px}.me .av{flex:none}.sw.on:after{transform:translateX(17px)}
+.no li{padding:6px 0;color:#dbe1ec;font-size:13.5px;list-style:none}.no li:before{content:'✕';color:var(--red);font-weight:800;margin-right:8px}
+.yes li{padding:6px 0;color:#dbe1ec;font-size:13.5px;list-style:none}.yes li:before{content:'✓';color:var(--green);font-weight:800;margin-right:8px}
 .badge{font-size:11px;font-weight:700;border-radius:8px;padding:3px 8px;background:rgba(255,255,255,.06)}
 .muted{color:var(--mute)}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.det,.form,.perm{grid-template-columns:1fr}.tiers{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){#app{grid-template-columns:1fr}nav.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.org,.me{display:none}main{padding:16px 14px 100px}}
 .mv .ln{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.mlist{position:absolute;left:14px;top:14px;width:310px;max-height:calc(100% - 28px);overflow:auto;background:rgba(17,17,22,.94);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.mlist{position:absolute;left:14px;top:14px;width:310px;max-height:calc(100% - 28px);overflow:auto;background:rgba(27,33,49,.95);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .mh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13.5px}.mrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}
 .mrow b{display:block;font-size:13px}.mrow span{font-size:12px;color:var(--mute)}.mrow em{font-style:normal;font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap}
 @media (max-width:760px){.mlist{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:42%}}
-.chatw{display:grid;grid-template-columns:320px 1fr;gap:16px;height:calc(100vh - 150px);min-height:480px}.clist{overflow:auto;padding:10px}
-.conv{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:12px}.conv:hover{background:rgba(255,255,255,.03)}.conv.on{background:rgba(232,197,71,.10)}
+.chatw{display:grid;grid-template-columns:320px 1fr;gap:16px;height:calc(100vh - 176px);min-height:440px}.clist{overflow:auto;padding:10px}
+.conv{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:12px}.conv:hover{background:rgba(255,255,255,.03)}.conv.on{background:rgba(var(--g3),.10)}
 .conv .av{width:40px;height:40px;font-size:12.5px}.conv b{display:block;font-size:13.5px}.conv span{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cthread{display:flex;flex-direction:column;padding:0}.cth{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.bub{display:flex}.bub.agency{justify-content:flex-end}.bw{max-width:70%;padding:9px 12px;border-radius:14px;background:#1d1d25;font-size:13.5px;animation:in .3s}.bub.agency .bw{background:rgba(232,197,71,.16)}.bub.driver .bw{background:rgba(111,168,255,.13)}
+.bub{display:flex}.bub.agency{justify-content:flex-end}.bw{max-width:70%;padding:9px 12px;border-radius:14px;background:var(--up);font-size:13.5px;animation:in .3s}.bub.agency .bw{background:rgba(var(--g3),.16)}.bub.driver .bw{background:rgba(111,168,255,.13)}
 .bw b{display:block;font-size:12px;color:var(--gold);margin-bottom:2px}.bub.driver .bw b{color:var(--blue)}.bw time{display:block;font-size:10.5px;color:var(--mute);margin-top:3px;text-align:right}
-.cin{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.cin input{flex:1;height:42px;border-radius:12px;background:#121217;border:1px solid rgba(255,255,255,.1);padding:0 14px;outline:none}.cin input:focus{border-color:var(--gold)}
+.cin{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.cin input{flex:1;height:42px;border-radius:12px;background:var(--field);border:1px solid rgba(255,255,255,.1);padding:0 14px;outline:none}.cin input:focus{border-color:var(--gold)}
 @media (max-width:900px){.chatw{grid-template-columns:1fr;height:auto}.cthread{min-height:420px}}
 .nv.old{opacity:.55}.nv .new{margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:.8px;color:#000;background:var(--gold);border-radius:6px;padding:2px 6px}
 .ov{position:fixed;inset:0;z-index:95}.ovbg{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}.ov.in .ovbg{opacity:1}
-.ovbox{position:absolute;background:#121217;border:1px solid rgba(255,255,255,.09);box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s;opacity:0}
+.ovbox{position:absolute;background:var(--field);border:1px solid rgba(255,255,255,.09);box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s;opacity:0}
 .ov.right .ovbox{top:0;right:0;bottom:0;width:400px;max-width:100%;border-radius:22px 0 0 22px;transform:translateX(30px);overflow:auto}.ov.center .ovbox{left:50%;top:50%;width:760px;max-width:94vw;border-radius:22px;transform:translate(-50%,-46%)}
 .ov.in .ovbox{opacity:1}.ov.right.in .ovbox{transform:none}.ov.center.in .ovbox{transform:translate(-50%,-50%)}
-.x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:#1d1d25;color:#ccc}
-.pf{padding:26px 22px;position:relative}.pfh{display:flex;gap:14px;align-items:center}.pfav{position:relative;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#2a2f45,#151824);display:grid;place-items:center;font-size:22px;font-weight:800;border:2px solid var(--gold)}
-.pfav .ok{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#000;font-size:13px;font-weight:900;display:grid;place-items:center;border:3px solid #121217}
+.x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:var(--up);color:#ccc}
+.pf{padding:26px 22px;position:relative}.pfh{display:flex;gap:14px;align-items:center}.pfav{position:relative;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#34405c,#1b2131);display:grid;place-items:center;font-size:22px;font-weight:800;border:2px solid var(--gold)}
+.pfav .ok{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#000;font-size:13px;font-weight:900;display:grid;place-items:center;border:3px solid var(--field)}
 .pfn{font-size:21px;font-weight:800}.pfs{font-size:12.5px;color:var(--mute);margin-top:4px;display:flex;align-items:center;gap:8px}.lvl{font-size:11px;font-weight:800;color:#000;background:var(--c);border-radius:8px;padding:2px 8px}
-.pfk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.pfk div{background:#17171d;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.pfk b{display:block;font-size:17px}.pfk span{font-size:11.5px;color:var(--mute)}
-.pfsec{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--mute);margin:18px 0 8px;text-transform:uppercase}.pfcar{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;background:#17171d;border:1px solid var(--line);border-radius:14px;padding:10px}
-.pfcar img{width:86px}.pfcar b{display:block;font-size:13.5px}.pfcar span{font-size:12px;color:var(--mute)}.pfp{display:flex;flex-wrap:wrap;gap:8px}.pfp span{border:1px solid rgba(232,197,71,.3);background:rgba(232,197,71,.07);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:600}.pfp em{font-style:normal;color:var(--gold);margin-left:6px}
-.pfa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pfa div{background:#17171d;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.pfa span{display:block;font-size:11.5px;color:var(--mute)}.pfa b{font-size:13.5px}
-.pfn2{font-size:12px;color:var(--mute);margin-top:16px;line-height:1.5}.cth{flex-direction:row!important;align-items:center;gap:8px}.sysm{align-self:center;font-size:12px;color:var(--mute);background:#17171d;border-radius:10px;padding:6px 12px;margin-top:6px}
+.pfk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.pfk div{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.pfk b{display:block;font-size:17px}.pfk span{font-size:11.5px;color:var(--mute)}
+.pfsec{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--mute);margin:18px 0 8px;text-transform:uppercase}.pfcar{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px}
+.pfcar img{width:86px}.pfcar b{display:block;font-size:13.5px}.pfcar span{font-size:12px;color:var(--mute)}.pfp{display:flex;flex-wrap:wrap;gap:8px}.pfp span{border:1px solid rgba(var(--g3),.3);background:rgba(var(--g3),.07);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:600}.pfp em{font-style:normal;color:var(--gold);margin-left:6px}
+.pfa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pfa div{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.pfa span{display:block;font-size:11.5px;color:var(--mute)}.pfa b{font-size:13.5px}
+.pfn2{font-size:12px;color:var(--mute);margin-top:16px;line-height:1.5}.cth{flex-direction:row!important;align-items:center;gap:8px}.sysm{align-self:center;font-size:12px;color:var(--mute);background:var(--card2);border-radius:10px;padding:6px 12px;margin-top:6px}
 .cin.closed{align-items:center;justify-content:space-between}
-.sh{padding:24px;position:relative}.sh h3{font-size:19px}.shg{display:grid;grid-template-columns:1fr 230px;gap:22px;margin-top:16px}.sms{background:#17171d;border:1px solid var(--line);border-radius:16px;padding:12px}.smsh{font-size:11px;color:var(--mute);font-weight:700;letter-spacing:1px;margin-bottom:6px}
-.smsb{background:#2a6df4;color:#fff;border-radius:16px 16px 4px 16px;padding:10px 12px;font-size:13px;line-height:1.45}.smsb u{color:#dfe9ff}.lnk{display:flex;align-items:center;gap:8px;margin-top:10px;background:#0f0f14;border:1px dashed rgba(255,255,255,.15);border-radius:12px;padding:8px 8px 8px 12px;font-size:13px}.lnk span{flex:1;color:var(--gold)}
+.sh{padding:24px;position:relative}.sh h3{font-size:19px}.shg{display:grid;grid-template-columns:1fr 230px;gap:22px;margin-top:16px}.sms{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px}.smsh{font-size:11px;color:var(--mute);font-weight:700;letter-spacing:1px;margin-bottom:6px}
+.smsb{background:#2a6df4;color:#fff;border-radius:16px 16px 4px 16px;padding:10px 12px;font-size:13px;line-height:1.45}.smsb u{color:#dfe9ff}.lnk{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--field);border:1px dashed rgba(255,255,255,.15);border-radius:12px;padding:8px 8px 8px 12px;font-size:13px}.lnk span{flex:1;color:var(--gold)}
 .phn{display:flex;flex-direction:column;align-items:center}.phs{width:210px;height:380px;border-radius:30px;border:6px solid #23232b;background:#0A1128;overflow:hidden;display:flex;flex-direction:column}.phb{padding:16px 12px 8px;background:#0B0B0F}.phb b{display:block;letter-spacing:2px;font-size:11px;color:var(--gold)}.phb span{font-size:12px}
 .phm{flex:1;background:url(map_ph.jpg) 62% 70%/360% auto;position:relative}.dot2{position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px rgba(232,197,71,.25)}
 .phc{background:#0B0B0F;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.phc b{font-size:13px}.phc span{font-size:11px;color:var(--mute)}.plate.sm{width:78px;height:36px;margin-top:4px;border-width:2px}.plate.sm b{font-size:13px}.plate.sm small{font-size:6.5px}
@@ -120,15 +122,14 @@ table{width:100%;border-collapse:collapse}th{font-size:11.5px;color:var(--mute);
 @media (max-width:760px){.shg{grid-template-columns:1fr}.phn{display:none}}
 .map.sm .mchip{top:8px;padding:5px 11px;border-radius:10px}.map.sm .mchip b{font-size:12.5px}.map.sm .mchip span{display:none}
 .pay.one{grid-template-columns:1fr}.pay.one label{cursor:default}
-.map::after{content:'© Mapbox © OpenStreetMap';position:absolute;right:8px;bottom:6px;font-size:10px;color:rgba(255,255,255,.45);pointer-events:none}
 .side .brand{flex-wrap:wrap;gap:4px 0;min-width:0}.side .brand small{flex-basis:100%;border-left:0;margin-left:0;padding-left:47px;font-size:10.5px;letter-spacing:3.4px;line-height:1}
-.xp{margin:4px 0 14px;padding:14px;border:1px solid rgba(232,197,71,.22);border-radius:14px;background:linear-gradient(180deg,rgba(232,197,71,.05),rgba(232,197,71,0) 70%)}
+.xp{margin:4px 0 14px;padding:14px;border:1px solid rgba(var(--g3),.22);border-radius:14px;background:linear-gradient(180deg,rgba(var(--g3),.05),rgba(var(--g3),0) 70%)}
 .xh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.xh svg{width:20px;height:20px;color:var(--gold);flex:none}.xh b{font-size:14px}.xh span{margin-left:auto;font-size:12px;color:var(--mute);text-align:right}
 .alq{margin-bottom:10px}
 .alg{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px;max-height:244px;overflow:auto;padding:2px 2px 2px 0}
 .al{display:flex;align-items:center;gap:9px;padding:8px 9px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
-.al:hover{border-color:rgba(255,255,255,.2)}.al.on{border-color:var(--gold);background:rgba(232,197,71,.09)}
-.al img,.al .nol{width:30px;height:30px;border-radius:8px;background:#fff;object-fit:contain;flex:none}.al .nol{background:#23232b;color:var(--mute);display:grid;place-items:center}.al .nol svg{width:16px;height:16px}
+.al:hover{border-color:rgba(255,255,255,.2)}.al.on{border-color:var(--gold);background:rgba(var(--g3),.09)}
+.al img,.al .nol{width:30px;height:30px;border-radius:8px;background:#fff;object-fit:contain;flex:none}.al .nol{background:var(--up);color:var(--mute);display:grid;place-items:center}.al .nol svg{width:16px;height:16px}
 .al span{min-width:0}.al b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.al em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
 .xsel{margin-top:10px;font-size:12.5px;color:var(--gold);font-weight:600}
 .fl2{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:14px}.fl2 .fld{margin:0}.fl2 .ghost{height:46px;padding:0 16px;white-space:nowrap}
@@ -138,39 +139,39 @@ table{width:100%;border-collapse:collapse}th{font-size:11.5px;color:var(--mute);
 .flh em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}.flh em.ok{background:rgba(95,211,138,.12);color:var(--green)}.flh em.late{background:rgba(255,107,94,.14);color:var(--red)}
 .flr{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:14px}.flr small{display:block;font-size:11px;color:var(--mute);font-weight:600;letter-spacing:.6px}.flr b{font-size:15px;white-space:nowrap}.flr s{color:var(--mute);font-weight:500;font-size:12px;margin-right:5px}
 .fll{position:relative;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 6px,transparent 6px 11px)}.fll i{position:absolute;top:50%;transform:translate(-50%,-50%) rotate(90deg);color:var(--gold);transition:left 1.4s cubic-bezier(.4,0,.2,1)}.fll i svg{width:18px;height:18px;display:block}
-.flt p{margin:12px 0 0;font-size:12.5px;color:#c9c9d2;line-height:1.5}.flt p b{color:var(--gold)}
+.flt p{margin:12px 0 0;font-size:12.5px;color:#cdd4e2;line-height:1.5}.flt p b{color:var(--gold)}
 .flog{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--mute)}.flog div{display:flex;gap:10px;margin-top:5px}.flog time{color:var(--text);font-weight:600;min-width:64px}
-.tchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.tc{padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.tc.on{border-color:var(--gold);background:rgba(232,197,71,.09);color:var(--gold)}
-.plf{position:relative}.pdd{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#1b1b22;border:1px solid rgba(255,255,255,.1);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.55);z-index:30;overflow:hidden;display:none}.plf.open .pdd{display:block}
+.tchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.tc{padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.tc.on{border-color:var(--gold);background:rgba(var(--g3),.09);color:var(--gold)}
+.plf{position:relative}.pdd{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--card2);border:1px solid rgba(255,255,255,.1);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.55);z-index:30;overflow:hidden;display:none}.plf.open .pdd{display:block}
 .pdd button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}.pdd button:hover{background:rgba(255,255,255,.05)}.pdd b{display:block;font-size:13px;font-weight:600}.pdd span{display:block;font-size:11.5px;color:var(--mute)}.pdd svg{width:16px;height:16px;color:var(--gold);flex:none}
-.swr{display:flex;justify-content:flex-end;margin:-10px 6px -8px 0;position:relative;z-index:2}.swap{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:#1b1b22;color:var(--gold);cursor:pointer;display:grid;place-items:center}.swap svg{width:17px;height:17px}
+.swr{display:flex;justify-content:flex-end;margin:-10px 6px -8px 0;position:relative;z-index:2}.swap{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:var(--card2);color:var(--gold);cursor:pointer;display:grid;place-items:center}.swap svg{width:17px;height:17px}
 .note1{font-size:12px;color:var(--mute);margin:-4px 0 14px;line-height:1.45}.note1 b{color:var(--text);font-weight:600}
 .tier.off{opacity:.42;cursor:not-allowed;filter:grayscale(1)}.tier.off em{font-size:12px;color:var(--mute)}
 #dProf{white-space:nowrap}
 @media (max-width:760px){.top .live{font-size:0;padding:9px;gap:0}.top .live .dot{margin:0}}
 .ov.center .ovbox{max-height:92vh;overflow:auto}.ov.center.wide .ovbox{width:880px}
-.btabs{display:flex;gap:6px;margin-bottom:14px}.btabs button{padding:9px 14px;border-radius:11px;font-weight:600;font-size:13px;color:#bdbdc6;background:var(--card);border:1px solid var(--line);cursor:pointer}.btabs button.on{background:rgba(232,197,71,.12);color:var(--gold);border-color:rgba(232,197,71,.35)}
-.btab tr.rc{cursor:pointer;transition:background .15s}.btab tr.rc:hover td{background:rgba(232,197,71,.06)}.btab .vr{color:var(--gold);font-weight:600;font-size:12.5px;white-space:nowrap}
-.inv{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:16px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card2);margin-bottom:10px;cursor:pointer;transition:border-color .2s}.inv:hover{border-color:rgba(232,197,71,.4)}
-.inv .ii{width:40px;height:40px;border-radius:11px;background:rgba(232,197,71,.12);color:var(--gold);display:grid;place-items:center}.inv .ii svg{width:20px;height:20px}
+.btabs{display:flex;gap:6px;margin-bottom:14px}.btabs button{padding:9px 14px;border-radius:11px;font-weight:600;font-size:13px;color:#bcc5d6;background:var(--card);border:1px solid var(--line);cursor:pointer}.btabs button.on{background:rgba(214,227,245,.13);color:var(--text);border-color:rgba(214,227,245,.2)}
+.btab tr.rc{cursor:pointer;transition:background .15s}.btab tr.rc:hover td{background:rgba(var(--g3),.06)}.btab .vr{color:var(--gold);font-weight:600;font-size:12.5px;white-space:nowrap}
+.inv{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:16px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card2);margin-bottom:10px;cursor:pointer;transition:border-color .2s}.inv:hover{border-color:rgba(var(--g3),.4)}
+.inv .ii{width:40px;height:40px;border-radius:11px;background:rgba(var(--g3),.12);color:var(--gold);display:grid;place-items:center}.inv .ii svg{width:20px;height:20px}
 .inv b{display:block;font-size:14px}.inv span{display:block;font-size:12px;color:var(--mute)}.inv .amt{font-size:16px;font-weight:800;text-align:right}
-.pill{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}.pill.paid{background:rgba(95,211,138,.12);color:var(--green)}.pill.open{background:rgba(232,197,71,.13);color:var(--gold)}
+.pill{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}.pill.paid{background:rgba(95,211,138,.12);color:var(--green)}.pill.open{background:rgba(var(--g3),.13);color:var(--gold)}
 .rcpt{padding:24px 24px 20px;position:relative}.rcpt .x{z-index:3}
-.rch{display:flex;align-items:center;gap:12px;margin-bottom:16px}.rch img{height:30px}.rch .rk{font-size:11px;letter-spacing:2.4px;color:var(--gold);font-weight:800;padding-left:12px;border-left:1px solid rgba(232,197,71,.35)}
+.rch{display:flex;align-items:center;gap:12px;margin-bottom:16px}.rch img{height:30px}.rch .rk{font-size:13px;white-space:nowrap;color:var(--gold);font-weight:700;padding-left:12px;border-left:1px solid rgba(var(--g3),.35)}
 .rtop{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px}.rtop h3{font-size:20px;letter-spacing:-.3px}.rtop .sub{color:var(--mute);font-size:12.5px;margin-top:3px}.rtop .big{font-size:30px;font-weight:800;letter-spacing:-.8px;text-align:right}
 .rmap{height:230px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;background:#0A1128;position:relative}.rmap svg{display:block;width:100%;height:100%}
 .rsec{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card2)}.rsec h4{font-size:11.5px;letter-spacing:1.2px;color:var(--mute);font-weight:700;margin-bottom:10px;text-transform:uppercase}
-.rrail{display:grid;grid-template-columns:16px 1fr auto;gap:2px 10px;align-items:center}.rrail .ring{width:12px;height:12px;border-radius:50%;border:3px solid var(--gold)}.rrail .ring.w{border-color:#fff}.rrail .cn{width:2px;height:18px;background:linear-gradient(var(--gold),#fff);margin-left:5px}.rrail b{font-size:13.5px}.rrail time{font-size:12.5px;color:var(--mute);text-align:right}
+.rrail{display:grid;grid-template-columns:16px 1fr auto;gap:2px 10px;align-items:center}.rrail .ring{width:12px;height:12px;border-radius:50%;border:3px solid var(--gold)}.rrail .ring.w{border-color:#fff}.rrail .ring{align-self:start;margin-top:3px}.rrail>:nth-child(1){grid-area:1/1}.rrail>:nth-child(2){grid-area:1/2}.rrail>:nth-child(3){grid-area:1/3}.rrail>:nth-child(5){grid-area:2/2;height:14px}.rrail>:nth-child(6){grid-area:2/3}.rrail>:nth-child(7){grid-area:3/1}.rrail>:nth-child(8){grid-area:3/2}.rrail>:nth-child(9){grid-area:3/3}.rrail .cn{grid-area:1/1/3/2;align-self:stretch;width:2px;background:linear-gradient(var(--gold),#fff);margin:15px 0 -5px 5px}.rrail b{font-size:13.5px}.rrail time{font-size:12.5px;color:var(--mute);text-align:right}
 .rkv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px}.rkv span{color:var(--mute)}.rkv b{text-align:right;font-weight:600}
-.rln{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0}.rln span{color:#c9c9d2}.rln.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:16px;font-weight:800}.rln.tot span{color:var(--text)}
+.rln{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0}.rln span{color:#cdd4e2}.rln.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:16px;font-weight:800}.rln.tot span{color:var(--text)}
 .racts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.racts .link{margin-left:auto;color:var(--gold);font-weight:600;font-size:13px;background:none;border:0;cursor:pointer}
 .invdoc{padding:28px 30px 24px;position:relative}.invh{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}.invh img{height:34px}.invh .t{text-align:right;padding-right:46px}.invh .t h3{font-size:24px;letter-spacing:-.4px}.invh .t div{font-size:12.5px;color:var(--mute);margin-top:4px}
-.inv3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-bottom:16px}.inv3>div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card2)}.inv3 small{display:block;font-size:11px;letter-spacing:1px;color:var(--mute);font-weight:700;text-transform:uppercase;margin-bottom:6px}.inv3 b{display:block;font-size:13.5px}.inv3 span{display:block;font-size:12.5px;color:#c9c9d2}
+.inv3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-bottom:16px}.inv3>div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card2)}.inv3 small{display:block;font-size:11px;letter-spacing:1px;color:var(--mute);font-weight:700;text-transform:uppercase;margin-bottom:6px}.inv3 b{display:block;font-size:13.5px}.inv3 span{display:block;font-size:12.5px;color:#cdd4e2}
 .invtot{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-top:14px}.invtot .rsec{margin:0}
-.fab{position:fixed;right:22px;bottom:22px;z-index:80;display:flex;align-items:center;gap:9px;height:50px;padding:0 18px 0 14px;border-radius:999px;background:linear-gradient(90deg,#F5D96B,#E3BC3A);color:#000;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.2);cursor:pointer;transition:transform .18s,opacity .2s}.fab:hover{transform:translateY(-2px)}.fab svg{width:20px;height:20px}.fab.hide{opacity:0;pointer-events:none;transform:translateY(10px)}.fab i{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:#FF6B5E;border:2px solid #E8C547;display:none}.fab.unread i{display:block}
+.fab{position:fixed;right:22px;bottom:22px;z-index:80;display:flex;align-items:center;gap:9px;height:50px;padding:0 18px 0 14px;border-radius:999px;background:linear-gradient(90deg,var(--fill2),var(--fill));color:#fff;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.2);cursor:pointer;transition:transform .18s,opacity .2s}.fab:hover{transform:translateY(-2px)}.fab svg{width:20px;height:20px}.fab.hide{opacity:0;pointer-events:none;transform:translateY(10px)}.fab i{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid var(--fill);display:none}.fab.unread i{display:block}
 .sd{display:flex;flex-direction:column;height:100%}.sdh{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}.sdh .lg{width:44px;height:44px;flex:none}.sdh .lg img{width:44px;height:44px;display:block}.sdh b{display:block;font-size:15px}.sdh span{display:block;font-size:12px;color:var(--mute)}.sdh span em{font-style:normal;color:var(--green)}.sdh .x{position:static;margin-left:auto}
-.sdq{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}.sdq button{padding:7px 11px;border-radius:999px;border:1px solid rgba(232,197,71,.3);color:var(--gold);font-size:12px;font-weight:600;background:rgba(232,197,71,.06);cursor:pointer}
-.sd .msgs{flex:1;min-height:0}.sd .cin input{flex:1;height:44px;border-radius:12px;background:#121217;border:1px solid rgba(255,255,255,.1);padding:0 14px;outline:none}.sd .cin input:focus{border-color:var(--gold)}.sd .cin .btn{width:auto;padding:0 18px;height:44px}
+.sdq{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}.sdq button{padding:7px 11px;border-radius:999px;border:1px solid rgba(var(--g3),.3);color:var(--gold);font-size:12px;font-weight:600;background:rgba(var(--g3),.06);cursor:pointer}
+.sd .msgs{flex:1;min-height:0}.sd .cin input{flex:1;height:44px;border-radius:12px;background:var(--field);border:1px solid rgba(255,255,255,.1);padding:0 14px;outline:none}.sd .cin input:focus{border-color:var(--gold)}.sd .cin .btn{width:auto;padding:0 18px;height:44px}
 .sd .foot{font-size:11.5px;color:var(--mute);padding:0 16px 14px;line-height:1.4}
 @media (max-width:760px){.fab{bottom:18px;right:14px;padding:0 14px;height:48px}.fab span{display:none}.inv{grid-template-columns:auto 1fr auto}.inv .pill,.inv .dl{display:none}.inv3{grid-template-columns:1fr}.invtot{grid-template-columns:1fr}.invdoc,.rcpt{padding:20px 16px}.rtop .big{font-size:24px}}
 .iphw{width:calc(414px*var(--k));height:calc(868px*var(--k));flex:none;position:relative}
@@ -191,28 +192,46 @@ table{width:100%;border-collapse:collapse}th{font-size:11.5px;color:var(--mute);
 .trk .who{flex:1;min-width:0}.trk .who .n{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trk .who .n em{font-style:normal;color:#E8C547;font-size:13px;margin-left:5px}.trk .who .c{font-size:13px;color:#bdbbc5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trk .plt{flex:none;background:#fff;color:#111;border-radius:7px;padding:4px 9px;font-size:14px;font-weight:700;letter-spacing:.06em}
 .trk .rl{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:12px;font-size:14px}.trk .rg{width:14px;height:14px;border-radius:50%;border:2.5px solid #E8C547;margin-top:4px;display:grid;place-items:center;background:#0A1430}.trk .rg.dot::after{content:"";width:5px;height:5px;border-radius:50%;background:#E8C547}.trk .rg.w{border-color:#fff}.trk .rg.off{opacity:.45}
-.trk .cn2{width:2px;height:16px;margin:2px 0 2px 6px;background:linear-gradient(#E8C547,#fff);opacity:.55}.trk .lb{font-size:11px;color:#8f8d97;letter-spacing:.06em;text-transform:uppercase}.trk .ad{color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk .rl>:nth-child(1){grid-area:1/1}.trk .rl>:nth-child(2){grid-area:1/2;padding-bottom:12px}.trk .rl>:nth-child(3){grid-area:1/1/3/2;display:flex;padding:18px 0 0 6px;margin-bottom:-4px}.trk .rl>:nth-child(4){grid-area:2/2}.trk .rl>:nth-child(5){grid-area:3/1}.trk .rl>:nth-child(6){grid-area:3/2}.trk .cn2{width:2px;background:linear-gradient(#E8C547,#fff);opacity:.55}.trk .lb{font-size:11px;color:#8f8d97;letter-spacing:.06em;text-transform:uppercase}.trk .ad{color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trk .ft{font-size:12px;color:#8f8d97;text-align:center}.trk .cta{justify-self:center;font-size:14px;font-weight:600;color:#E8C547;border:1px solid rgba(232,197,71,.5);border-radius:999px;padding:8px 18px}
 .trk .dm{width:56px;height:56px;border-radius:50%;background:rgba(111,224,160,.14);color:#6fe0a0;display:grid;place-items:center;font-size:28px;justify-self:center}.trk .ctr{text-align:center}
 .shg2{display:grid;grid-template-columns:1fr auto;gap:26px;align-items:start}.phcap{text-align:center;font-size:12px;color:var(--mute);margin-top:10px}.phcap b{color:var(--gold);font-weight:600}
-.smsb a,.lnk a{color:inherit;text-decoration:underline;cursor:pointer}.lnk a{color:var(--gold);text-decoration:none;flex:1}
+.smsb a,.lnk a{color:inherit;text-decoration:underline;cursor:pointer}.lnk a{color:var(--gold);text-decoration:none;flex:1}.lnk a.ghost{flex:none;color:inherit;display:grid;place-items:center}
+.rv #login,.rv #app,.rv #toasts,.rv #fab{display:none!important}.rvp{position:fixed;inset:0;background:#0A1430}.trk.full .mcr{top:calc(12px + env(safe-area-inset-top,0px));right:12px}.trk.full .tsh{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}@media (min-width:761px){.trk.full .tsh{left:50%;right:auto;bottom:22px;width:440px;margin-left:-220px;border-radius:24px;padding-bottom:20px}}.rvx{height:100%;display:grid;place-content:center;gap:6px;text-align:center;padding:24px;color:#fff}.rvx b{font-size:19px}.rvx span{color:#98A2B7;font-size:14px}
 .ov.phonev .ovbox{width:auto;background:transparent;border:0;box-shadow:none;overflow:visible;max-height:none;display:flex;gap:34px;align-items:center}
 .phside{width:260px;color:#ddd}.phside h3{font-size:20px;margin-bottom:6px}.phside p{font-size:13px;color:var(--mute);line-height:1.5;margin-bottom:14px}.phside .ghost{margin-right:6px;margin-bottom:6px}
 .ov.phonev .x{position:fixed;top:18px;right:18px}
 @media (max-width:860px){.shg2{grid-template-columns:1fr}.shg2 .phwrap{justify-self:center}.ov.phonev .ovbox{flex-direction:column;gap:14px}.phside{display:none}}
-</style></head><body>
+.brand.vg{display:block}.brand.vg img{height:auto;width:172px;max-width:100%}#login .brand.vg img{width:230px}
+.by{display:block;font-size:11px;color:var(--mute);letter-spacing:.2px}.me .by{margin-top:3px;font-size:11px;opacity:.85;white-space:nowrap}#login .by{text-align:center;margin-top:18px}
+.mapc{display:block;font-size:10px;color:var(--mute);opacity:.7;letter-spacing:.1px}.mapc a{color:inherit;text-decoration:none}.mapc a:hover{text-decoration:underline}.md{width:9px;height:9px;border-radius:50%;background:var(--c)}.mrow em{color:var(--c)}.mrow div>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow>div{min-width:0}.mrow.on{background:rgba(214,227,245,.07)}.ft .mapc{margin-top:4px}
+.s-intrip{--c:#5FD38A}.s-enroute,.s-assigned{--c:#B4D8F0}.s-arrived{--c:#F6C65B}.s-search{--c:#FF6476}.s-sched{--c:#8C97AD}
+.mini,.sdot{cursor:pointer;transition:opacity .2s}.mini .bg{fill:#0B1530;stroke:var(--c);stroke-width:2.4}.mini .arr{fill:var(--c)}.sdot .bg{fill:var(--c);stroke:#0B1530;stroke-width:2.4}.sdot .pu{fill:var(--c);animation:sdp 1.8s ease-out infinite}@keyframes sdp{from{r:7;opacity:.55}to{r:24;opacity:0}}
+.many.hi .cars>g:not(.on){opacity:.28}.hic{pointer-events:none}
+@media (min-width:761px){main.mhp{padding:0 24px 20px}.hp{position:relative;height:calc(100vh - 20px);min-height:690px;display:grid;grid-template-rows:minmax(345px,50vh) auto minmax(0,1fr);gap:12px}.hp .top{position:absolute;left:0;right:0;top:18px;z-index:2;margin:0;pointer-events:none}.hp .top>*{pointer-events:auto}.hp .top>div:first-child{white-space:nowrap}#hq{flex-shrink:1;min-width:90px}
+/* the map is the top half of the page, edge to edge: no frame, it melts into the page below */
+.hp>.map{margin:0 -24px;border:0;border-radius:0}.hp>.map::before,.hp>.map::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}.hp>.map::before{top:0;height:120px;background:linear-gradient(rgba(20,25,38,.94),rgba(20,25,38,.62) 52%,rgba(20,25,38,0))}.hp>.map::after{bottom:0;height:64px;background:linear-gradient(rgba(20,25,38,0),var(--bg))}.hp>.map .mcr{z-index:2}
+.hk{display:grid;grid-template-columns:repeat(4,auto);background:var(--card);border:1px solid var(--line);border-radius:14px}.hk div{display:flex;align-items:baseline;justify-content:center;gap:9px;padding:9px 14px;min-width:0}.hk div+div{border-left:1px solid var(--line)}.hk span{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hk b{font-size:19px;font-weight:800;letter-spacing:-.3px;transition:color .4s}.hk b.bump{color:var(--gold)}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:12px;min-height:0}.hb .card{display:flex;flex-direction:column;min-height:0;padding:12px 14px 6px}.hb h3{margin:0}.hh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.hh:has(.hf button) h3{display:none}.hp .top .btn{margin-left:auto;flex:none}#hq+.btn{margin-left:0!important}.hp .top .live{margin-left:0;white-space:nowrap}
+.hf{display:flex;gap:5px;min-width:0;flex:1;align-items:center;overflow-x:auto;scrollbar-width:none}.hf:empty{display:none}.hf button{display:flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--mute);white-space:nowrap;transition:background .15s,color .15s}.hf button:hover{color:var(--text)}.hf button em{font-style:normal;font-weight:700}.hf button.on{background:rgba(214,227,245,.11);color:var(--text)}#hq{margin-left:auto;width:min(290px,28vw);height:38px;border-radius:12px;background:var(--field);border:1px solid var(--line);padding:0 14px;font-size:13px;outline:none;transition:border-color .2s}#hq:focus{border-color:var(--gold)}
+.hls,.hb .feed{flex:1;min-height:0;overflow-y:auto;max-height:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(214,227,245,.2) transparent}.ha{padding-bottom:64px!important}.ha h3{margin-bottom:4px}.ha .feed{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}.hb .ev{font-size:12.5px;padding:6px 2px;grid-template-columns:58px 1fr}.hb .ev time{font-size:11.5px}
+.hr{position:relative;display:grid;grid-template-columns:96px minmax(110px,1fr) minmax(0,2.1fr) minmax(70px,.8fr) 116px;gap:12px;align-items:center;height:38px;padding:0 8px;border-radius:9px;font-size:13px;cursor:pointer}.hr+.hr::before{content:"";position:absolute;left:8px;right:8px;top:0;height:1px;background:var(--line)}.hr:hover,.hr.on{background:rgba(214,227,245,.07)}.hr.flash{animation:flash 1.4s}.hs{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--c);white-space:nowrap}.hr.s-sched .hs{color:#c3cbdb}.hr b,.hr .rt,.hr .dr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.hr b small{font-weight:500;color:var(--mute);font-size:12px}.hr .rt,.hr .dr{color:var(--mute);font-size:12.5px}.hr em{font-style:normal;text-align:right;font-weight:600;font-size:12.5px;white-space:nowrap}.hr.s-search em{color:var(--c)}}
+@media (min-width:761px) and (max-width:1180px){.hf{gap:4px}.hf button{padding:0 6px;gap:5px;font-size:11.5px}.hb{grid-template-columns:minmax(0,1fr) 200px}.hr .dr{display:none}.hr{grid-template-columns:92px minmax(100px,1fr) minmax(0,1.9fr) 112px}}
+@media (min-width:761px) and (max-width:980px){.hp .top .live{display:none}.hp{height:auto}.hb{grid-template-columns:1fr}.hls{max-height:420px}.hb .feed{max-height:220px}.hk{grid-template-columns:1fr 1fr}.hk div:nth-child(3){border-left:0}}
+</style><link rel="stylesheet" href="phone.css?v=1229"><link rel="stylesheet" href="light.css?v=1229"><script>if(/^#t=/.test(location.hash))document.documentElement.classList.add('rv');else{let t=(location.search.match(/[?&]tema=(claro|oscuro)/)||[])[1];try{t=t||localStorage.getItem('pd-tema')}catch(e){}if(t==='claro')document.documentElement.classList.add('lt')}</script></head><body>
 <div id="toasts"></div>
 
 <!-- LOGIN -->
 <section id="login">
   <div class="lg">
-    <div class="brand"><img src="logo.png" alt="Cruise in Ride" style="height:58px"><small>PARTNERS</small></div>
-    <h1>Acceso para agencias</h1>
-    <p>Entra con la cuenta que te dio Cruise para crear y seguir los viajes de tus clientes.</p>
+    <div class="brand vg"><img src="img/vega_logo.png" alt="Smooth Transfers"></div>
+    <h1>Acceso del equipo</h1>
+    <p>Entra para crear y seguir los viajes de tus clientes.</p>
     <label class="fld"><span>Correo</span><input id="lgMail" value="vegasmooth"></label>
     <label class="fld"><span>Contraseña</span><input type="password" value="••••••••••"></label>
     <button class="btn" id="lgGo">Entrar</button>
-    <div class="note">Código de 6 dígitos al correo la primera vez en cada computadora · Este acceso no es el panel de Cruise</div>
+    <div class="note">Código de 6 dígitos al correo la primera vez en cada computadora</div>
+    <span class="by">Dispatcher by Cruiseinride</span>
   </div>
 </section>
 
@@ -226,14 +245,14 @@ table{width:100%;border-collapse:collapse}th{font-size:11.5px;color:var(--mute);
 
 <script>
 const $=s=>document.querySelector(s);
-const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',trips:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',bill:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="7" r="2.5"/><path d="M16 13c3 0 6 2 6 5"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',agency:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18"/>'};
+const IC={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',trips:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',bill:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="7" r="2.5"/><path d="M16 13c3 0 6 2 6 5"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',agency:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const ST={search:['Buscando conductor','c-search'],assigned:['Conductor asignado','c-assigned'],enroute:['En camino','c-enroute'],arrived:['Llegó','c-arrived'],intrip:['En viaje','c-intrip'],done:['Terminado','c-done'],sched:['Reserva','c-sched'],cancel:['Cancelado','c-cancel']};
 const ORDER=['search','assigned','enroute','arrived','intrip','done'];
 const now=()=>{const d=new Date();return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 const fmt=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const SEED1051=(()=>{const e=earliest(),pk=Math.min(e.min+90,1425);return {id:1051,pax:'Carolina S.',phone:'(786) •••-3304',from:'MIA · Terminal D (North) — American Airlines',to:'Fontainebleau Miami Beach',day:e.day,pick:pk,when:`${e.day?'Mañana':'Hoy'} · ${clk(pk)}`,tier:'Premium',price:58.75,status:'sched',drv:{n:'Michael R.',car:'Toyota Camry negro',plate:'MRC·2K7',r:4.93,trips:1240,since:'2024',lvl:'Oro',langs:'Español · English',from:'Venezuela',praise:[['Amable',88],['Carro limpio',71],['Buena ruta',40]]},times:{},flight:{c:'AA',num:'1234',al:'American Airlines',term:'Terminal D (North)',city:'Nueva York',iata:'JFK',pickup:true,land:pk-20,pick:pk,dep:pk+150,status:'ok',log:[]}}})();
-const S={role:'dispatcher',page:'home',tab:'live',sel:null,feed:[],seq:1052,
+const S={role:'dispatcher',page:'home',tab:'live',sel:null,feed:[],seq:1052,base:1284.6,prev:21,hf:'all',hq:'',hi:null,
   trips:[
    {id:1049,pax:'Andrea M.',phone:'(305) •••-4410',from:'Four Seasons Brickell',to:'MIA · Terminal D',when:'Hoy · 1:40 PM',tier:'Premium',price:58.75,status:'intrip',drv:{n:'Carlos D.',car:'Chevrolet Traverse negra',plate:'LQX·K82',r:4.95,trips:860,since:'2025',lvl:'Platino',langs:'Español · English',from:'Colombia',praise:[['Amable',141],['Carro limpio',120],['Buena ruta',77]]},prog:.55,times:{search:'1:22 PM',assigned:'1:23 PM',enroute:'1:24 PM',arrived:'1:38 PM',intrip:'1:41 PM'}},
    {id:1050,pax:'John P.',phone:'(786) •••-1290',from:'Kimpton EPIC Hotel',to:'PortMiami · Terminal B — Norwegian Cruise Line',when:'Mañana · 9:30 AM',tier:'VIP',price:96.10,status:'sched',cruise:{k:'norwegian',n:'Norwegian Cruise Line',term:'B',ship:'Norwegian Encore',pickup:false},drv:{n:'Luis G.',car:'Chevrolet Suburban negra · 2025',plate:'VIP·L25',r:4.98,trips:2104,since:'2023',lvl:'Élite',langs:'Español · English',from:'Venezuela',praise:[['Amable',402],['Manejo suave',351],['Carro limpio',330]]},times:{}},
@@ -253,7 +272,7 @@ const canDriverChat=t=>!!t.drv&&!['done','cancel'].includes(t.status);
 const PRICES={Standard:34.02,'Electric Pro':39.40,Premium:58.75,VIP:96.10},IMG={Standard:'standard','Electric Pro':'electric_pro',Premium:'premium',VIP:'vip'};
 
 function toast(t,s){const el=document.createElement('div');el.className='toast';el.innerHTML=`<b>${t}</b><span>${s||''}</span>`;$('#toasts').prepend(el);setTimeout(()=>{el.style.opacity=0;el.style.transform='translateX(20px)';setTimeout(()=>el.remove(),400)},4200);}
-function event(t){S.feed.unshift({t:now(),m:t});S.feed=S.feed.slice(0,30);if(S.page==='home'){const f=$('#feed');if(f){f.insertAdjacentHTML('afterbegin',`<div class="ev"><time>${now()}</time><div>${t}</div></div>`);while(f.children.length>9)f.lastChild.remove();}}}
+function event(t){S.feed.unshift({t:now(),m:t});S.feed=S.feed.slice(0,30);if(S.page==='home'){const f=$('#feed');if(f){f.insertAdjacentHTML('afterbegin',`<div class="ev"><time>${now()}</time><div>${t}</div></div>`);while(f.children.length>30)f.lastChild.remove();}}}
 
 /* ---------- side nav ---------- */
 function side(){
@@ -261,15 +280,18 @@ function side(){
   if(r==='owner')items=[['p_home','Inicio','home'],['trips','Viajes','trips'],['p_map','Mapa','map'],['p_res','Reservas','trips'],['p_riders','Pasajeros','team'],['p_drivers','Conductores','team'],['p_verif','Verificación','bill'],['achats','Soporte · Agencias','chat'],['agencies','Agencias','agency'],['audit','Actividad de agencias','bill']];
   else{items=[['home','Inicio','home'],['trips','Viajes','trips'],['new','Nuevo viaje','plus'],['map','Mapa en vivo','map'],['bill','Facturación','bill']];if(r==='agencyadmin')items.push(['team','Equipo','team']);items.push(['msgs','Mensajes','chat']);}
   const live=S.trips.filter(t=>['search','assigned','enroute','arrived','intrip'].includes(t.status)).length;
-  $('#side').innerHTML=`<div class="brand" style="padding:2px 2px"><img src="logo.png" alt="Cruise in Ride" style="height:42px"><small>${r==='owner'?'PANEL':'PARTNERS'}</small></div>
-  ${r==='owner'?'<div class="org"><b>Cruise Dispatch — Panel</b><span>Tu panel de siempre · acceso total</span></div>':'<div class="org"><b>Vega Smooth Transfers</b><span>Agencia asociada · Miami</span></div>'}
+  const h=`${r==='owner'?'<div class="brand" style="padding:2px 2px"><img src="logo.png" alt="Cruise in Ride" style="height:42px"><small>PANEL</small></div>':'<div class="brand vg" style="padding:4px 6px"><img src="img/vega_logo.png" alt="Smooth Transfers"></div>'}
+  ${r==='owner'?'<div class="org"><b>Cruise Dispatch — Panel</b><span>Tu panel de siempre · acceso total</span></div>':'<div class="sgap"></div>'}
   ${items.map(([k,l,i])=>`<button class="nv ${S.page===k?'on':''} ${k.startsWith('p_')?'old':''}" data-p="${k}">${svg(i)}${l}${k==='trips'&&live?`<span class="ct">${live}</span>`:''}${r==='owner'&&['achats','agencies','audit'].includes(k)?'<span class="new">NUEVO</span>':''}</button>`).join('')}
-  <div class="me"><div class="av">${r==='owner'?'JM':'LV'}</div><div><b>${r==='owner'?'Dueño':'Laura V.'}</b><span>${{dispatcher:'Dispatcher',agencyadmin:'Admin de agencia',owner:'Superadmin'}[r]}</span></div></div>`;
-  document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>go(b.dataset.p));
+  <button class="nv tsw" data-tema role="switch" aria-checked="${LT}">${svg('sun')}Tema claro${temaSw()}</button>
+  <div class="me"><div class="av">${r==='owner'?'JM':'LV'}</div><div><b>${r==='owner'?'Dueño':'Laura V.'}</b>${r==='dispatcher'?'':`<span>${{agencyadmin:'Admin de agencia',owner:'Superadmin'}[r]}</span>`}${r==='owner'?'':'<span class="by">Dispatcher by Cruiseinride</span>'}</div></div>`;
+  /* same menu as before: the buttons stay, a click in progress is never lost */
+  if(S._side===h)return;S._side=h;$('#side').innerHTML=h;
+  document.querySelectorAll('.nv[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
 }
 const PNAME={home:'el inicio',trips:'la lista de viajes',new:'Nuevo viaje',map:'el mapa en vivo',bill:'la facturación',team:'el equipo',msgs:'los mensajes'};
 function go(p,sel){if(p.startsWith('p_')){toast('Página de siempre del panel','Aquí se muestran las partes nuevas');return;}S.page=p;if(sel!==undefined)S.sel=sel;if(p==='detail')logAct(`abrió el viaje #${S.sel}`);else if(PNAME[p])logAct(`abrió ${PNAME[p]}`);side();render();window.scrollTo(0,0);}
-function head(t,sub){return `<div class="top"><div><h2>${t}</h2><div class="sub">${sub}</div></div><div class="live"><span class="dot"></span>En vivo · <span id="ago">ahora</span></div><button class="bell">${svg('chat')}<i></i></button></div>`}
+function head(t,sub){return `<div class="top"><div><h2>${t}</h2><div class="sub">${sub}</div></div><div class="live"><span class="dot"></span>En vivo</div><button class="bell">${svg('chat')}<i></i></button></div>`}
 function chip(s){const[a,c]=ST[s];return `<span class="chip ${c}">${a}</span>`}
 function tripRow(t){return `<div class="row" data-id="${t.id}"><div>${chip(t.status)}</div><div><b>${t.pax} · #${t.id}</b><div class="rt">${t.from} → ${t.to}</div></div><div class="tm"><b>${t.when}</b><div>${t.drv?t.drv.n:'—'}</div></div></div>`}
 function bindRows(){document.querySelectorAll('[data-id]').forEach(r=>r.onclick=()=>go('detail',+r.dataset.id));}
@@ -278,40 +300,87 @@ function bindRows(){document.querySelectorAll('[data-id]').forEach(r=>r.onclick=
 const MW=2400,MH=1600,LO2PAD=600; /* the farthest picture reaches 600 more above and below */
 function mkPath(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,c,L:c[c.length-1]}}
 const PATH={drv:mkPath(PT.drv),trip:mkPath(PT.trip)};
+/* where each ride runs: the demo's own route, or (a busy day) one of the real routes in many.js */
+const GEO0={drv:PATH.drv,trip:PATH.trip,a:PT.a,b:PT.b,m1:7,m2:16,wide:false},geos={};
+function geo(t){const n=t?t.rt:null;if(n==null||!window.RT||!RT[n])return GEO0;if(geos[n])return geos[n];
+ const up=q=>{const o=[];for(let i=0;i<q.length;i+=2)o.push([q[i],q[i+1]]);return o;},r=RT[n],tp=up(r.t),dp=r.d?up(r.d):[tp[0],tp[0]];
+ return geos[n]={drv:mkPath(dp),trip:mkPath(tp),a:tp[0],b:tp[tp.length-1],m1:r.dm||7,m2:r.m,wide:tp.concat(dp).some(q=>q[0]<40||q[0]>MW-40||q[1]<40||q[1]>MH-40)};}
+const minsLeft=t=>Math.max(1,Math.ceil((t.status==='intrip'?geo(t).m2:geo(t).m1)*(1-(t.status==='assigned'?0:t.prog||0))));
+/* the map pictures; the wide pair covers the whole city (x, y, width, height in the same units) */
+const WIDE={iw:[-2200,-1400,6400,4400],ip:[-1800,-4200,5600,12400]};
+/* the light theme has its own pictures, same place and size; the passenger's page (dk) is always dark */
+let LT=document.documentElement.classList.contains('lt');
+/* the light / dark switch (menu on the computer, Más on the phone). The other pictures are loaded first, then everything changes at once; nothing is drawn again, so a form or a scroll stays as it was. The passenger's page is always dark */
+const temaSw=()=>`<span class="sw ${LT?'on':''}"></span>`;
+const temaImg=(h,lt)=>{const b=h.replace(/(_lt)?\.\w+$/,'');return lt?b+'_lt.webp':b+(b.startsWith('map_wide')?'.webp':'.jpg');};
+let temaN=0;
+async function setTema(v){const n=++temaN;document.querySelectorAll('[data-tema]').forEach(b=>{b.setAttribute('aria-checked',v);b.querySelector('.sw').classList.toggle('on',v);});try{localStorage.setItem('pd-tema',v?'claro':'oscuro')}catch(e){}
+ const L=()=>[...document.querySelectorAll('svg.mv image')],u=[...new Set(L().map(i=>temaImg(i.getAttribute('href'),v)))];
+ await Promise.race([Promise.all(u.map(s=>{const i=new Image();i.src=s;return i.decode().catch(()=>{});})),new Promise(r=>setTimeout(r,2500))]);if(n!==temaN)return;
+ LT=v;document.documentElement.classList.toggle('lt',v);L().forEach(i=>i.setAttribute('href',temaImg(i.getAttribute('href'),v)));side();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(b)setTema(b.getAttribute('aria-checked')!=='true');});
+const pics=(w,dk)=>{const s=picsD(w);return LT&&!dk?s.replace(/href="(map\w*)\.\w+"/g,'href="$1_lt.webp"'):s;};
+const picsD=w=>w?['ip','iw'].map(c=>`<image class="${c}" href="map_wide${c==='ip'?'_ph':''}.webp" x="${WIDE[c][0]}" y="${WIDE[c][1]}" width="${WIDE[c][2]}" height="${WIDE[c][3]}" preserveAspectRatio="none"/>`).join('')
+ :`<image class="i0" href="map.jpg" width="${MW}" height="${MH}"/><image class="i1" href="map_lo.jpg" width="${MW}" height="${MH}" style="display:none"/><image class="i2" href="map_lo2.jpg" x="0" y="${-LO2PAD}" width="${MW}" height="${MH+2*LO2PAD}" style="display:none"/>`;
 function at(P,s){s=Math.max(0,Math.min(P.L,s));let i=1;while(i<P.c.length-1&&P.c[i]<s)i++;const k=(s-P.c[i-1])/((P.c[i]-P.c[i-1])||1);return[P.p[i-1][0]+(P.p[i][0]-P.p[i-1][0])*k,P.p[i-1][1]+(P.p[i][1]-P.p[i-1][1])*k,i]}
 const LIVE=['assigned','enroute','arrived','intrip'];
 function vis(t){if(t.status==='assigned')return{path:'drv',f:0,car:1};if(t.status==='enroute')return{path:'drv',f:t.prog||0,car:1};if(t.status==='arrived')return{path:'drv',f:1,car:1};if(t.status==='intrip')return{path:'trip',f:t.prog||0,car:1};return{path:'trip',f:0,car:0}}
 const pl=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
-const grad=(id,a,b)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><stop offset="0" stop-color="#E8C547"/><stop offset="1" stop-color="#fff"/></linearGradient>`;
-const tri=(pts,g,attr)=>`<polyline ${attr} class="ln" points="${pl(pts)}" stroke="#E8C547" stroke-opacity=".28" stroke-width="13" filter="url(#bl)"/><polyline ${attr} class="ln" points="${pl(pts)}" stroke="#06070a" stroke-opacity=".8" stroke-width="8.5"/><polyline ${attr} class="ln" points="${pl(pts)}" stroke="url(#${g})" stroke-width="5.5"/>`;
-const PIN_A='<path d="M-9 4l9 5 9-5" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9 4l9 5 9-5" fill="none" stroke="#E8C547" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0C0 0-14-14-14-25a14 14 0 0 1 28 0C14-14 0 0 0 0z" fill="#E8C547" stroke="#000" stroke-opacity=".55" stroke-width="1.5"/><circle cy="-25" r="4.6" fill="#000"/>';
+const grad=(id,a,b)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><stop offset="0" stop-color="var(--route)"/><stop offset="1" stop-color="#fff"/></linearGradient>`;
+const tri=(pts,g,attr)=>`<polyline ${attr} class="ln" points="${pl(pts)}" stroke="var(--route)" stroke-opacity=".28" stroke-width="13" filter="url(#bl)"/><polyline ${attr} class="ln" points="${pl(pts)}" stroke="#06070a" stroke-opacity=".8" stroke-width="8.5"/><polyline ${attr} class="ln" points="${pl(pts)}" stroke="url(#${g})" stroke-width="5.5"/>`;
+const PIN_A='<path d="M-9 4l9 5 9-5" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9 4l9 5 9-5" fill="none" stroke="var(--route)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0C0 0-14-14-14-25a14 14 0 0 1 28 0C14-14 0 0 0 0z" fill="var(--route)" stroke="#000" stroke-opacity=".55" stroke-width="1.5"/><circle cy="-25" r="4.6" fill="#000"/>';
 const PIN_B='<path d="M-9 4l9 5 9-5" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9 4l9 5 9-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0C0 0-14-14-14-25a14 14 0 0 1 28 0C14-14 0 0 0 0z" fill="#fff" stroke="#000" stroke-opacity=".55" stroke-width="1.5"/><path d="M0-4l-1.6 1.2V1L-6 3.6V5l4.4-1.4V6.4L-3 7.6V8.8L0 8l3 .8V7.6L1.6 6.4V3.6L6 5V3.6L1.6 1V-2.8z" fill="#000" transform="translate(0,-25) scale(.95)"/>';
 const PIN_W=PIN_B.replace(/<path d="M0-4l[^"]*"[^>]*\/>/,'<circle cy="-25" r="4.6" fill="#000"/>');
-const CAR='<circle r="23" fill="#E8C547" opacity=".18"/><circle r="16" fill="#0B1530" stroke="#E8C547" stroke-width="2.8"/><path class="arr" d="M0-9.5L7.5 7.5 0 3.6-7.5 7.5z" fill="#fff"/>';
-function etaText(t){return{assigned:'Asignado',enroute:`Llega en ${Math.max(1,Math.ceil(7*(1-(t.prog||0))))} min`,arrived:'Esperando',intrip:`Destino en ${Math.max(1,Math.ceil(16*(1-(t.prog||0))))} min`}[t.status]||''}
+const CAR='<circle r="23" fill="var(--route)" opacity=".18"/><circle r="16" fill="#0B1530" stroke="var(--route)" stroke-width="2.8"/><path class="arr" d="M0-9.5L7.5 7.5 0 3.6-7.5 7.5z" fill="#fff"/>';
+function etaText(t){return{assigned:'Asignado',enroute:`Llega en ${minsLeft(t)} min`,arrived:'Esperando',intrip:`Destino en ${minsLeft(t)} min`}[t.status]||''}
 /* list = the rides this map shows. One ride going to the pickup frames
    car + pickup; anything else frames the whole trip (both pins). */
-function mapSvg(list,padl,o){o=o||{};
+/* Mapbox and OpenStreetMap require their credit: it is written in Más (phone); the owner took it off the computer menu and the passenger's page */
+const CRED='<span class="mapc"><a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></span>';
+const MCR='<div class="mcr"><em>@cruiseinride</em></div>';
+function mapSvg(list,padl,o){return mapDraw(list,padl,o)+MCR}
+function mapDraw(list,padl,o){o=o||{};if(o.many)return manyDraw(list,padl,o);const g=geo(list.length===1?list[0]:null);
  const cars=list.filter(t=>vis(t).car),still=list.filter(t=>!vis(t).car);
  const fit=!list.length?'none':(list.length===1&&['assigned','enroute','arrived'].includes(list[0].status))?'drv':'all';
- if(!list.length)return `<svg class="mv" data-fit="none" viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid slice"><image class="i0" href="map.jpg" width="${MW}" height="${MH}"/><image class="i1" href="map_lo.jpg" width="${MW}" height="${MH}" style="display:none"/><image class="i2" href="map_lo2.jpg" x="0" y="${-LO2PAD}" width="${MW}" height="${MH+2*LO2PAD}" style="display:none"/></svg>`;
+ if(!list.length)return `<svg class="mv" data-fit="none" viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid slice">${pics(0)}</svg>`;
  const needA=list.some(t=>t.status!=='intrip');
- let s=`<svg class="mv" data-fit="${fit}" data-padl="${padl||36}" ${o.padt?`data-padt="${o.padt}"`:''} ${o.padb?`data-padb="${o.padb}"`:''} viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid meet"><image class="i0" href="map.jpg" width="${MW}" height="${MH}"/><image class="i1" href="map_lo.jpg" width="${MW}" height="${MH}" style="display:none"/><image class="i2" href="map_lo2.jpg" x="0" y="${-LO2PAD}" width="${MW}" height="${MH+2*LO2PAD}" style="display:none"/>
- <defs>${grad('gd',PT.drv[0],PT.a)}${grad('gt',PT.a,PT.b)}<filter id="bl"><feGaussianBlur stdDeviation="4"/></filter></defs>
- <polyline class="ln" points="${pl(PT.trip)}" stroke="#fff" stroke-opacity=".22" stroke-width="4"/>`;
- if(still.length)s+=tri(PT.trip,'gt','');
- cars.forEach(t=>{const v=vis(t);s+=tri(PATH[v.path].p,v.path==='drv'?'gd':'gt',`data-line="${t.id}"`);});
+ let s=`<svg class="mv" data-fit="${fit}" ${list.length===1?`data-one="${list[0].id}"`:''} ${g.wide?'data-wide="1"':''} data-padl="${padl||36}" ${o.padt?`data-padt="${o.padt}"`:''} ${o.padb?`data-padb="${o.padb}"`:''} viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid meet">${pics(g.wide)}
+ <defs>${grad('gd',g.drv.p[0],g.a)}${grad('gt',g.a,g.b)}<filter id="bl"><feGaussianBlur stdDeviation="4"/></filter></defs>
+ <polyline class="ln" points="${pl(g.trip.p)}" stroke="#fff" stroke-opacity=".22" stroke-width="4"/>`;
+ if(still.length)s+=tri(g.trip.p,'gt','');
+ cars.forEach(t=>{const v=vis(t);s+=tri(g[v.path].p,v.path==='drv'?'gd':'gt',`data-line="${t.id}"`);});
  /* a ride that starts at the airport: the gold pickup pin goes there, a plain white pin at the address */
- const rev=list.length===1&&!vis(list[0]).car&&/^(MIA|PortMiami)/.test(list[0].from);
- if(rev){s=s.replace(grad('gt',PT.a,PT.b),grad('gt',PT.b,PT.a));s+=`<g class="pin" data-x="${PT.a[0]}" data-y="${PT.a[1]}">${PIN_W}</g><g class="pin" data-x="${PT.b[0]}" data-y="${PT.b[1]}">${PIN_A}</g>`;}
- else{if(needA)s+=`<g class="pin" data-x="${PT.a[0]}" data-y="${PT.a[1]}">${PIN_A}</g>`;
- s+=`<g class="pin" data-x="${PT.b[0]}" data-y="${PT.b[1]}">${PIN_B}</g>`;}
+ const rev=list.length===1&&g===GEO0&&!vis(list[0]).car&&/^(MIA|PortMiami)/.test(list[0].from);
+ if(rev){s=s.replace(grad('gt',g.a,g.b),grad('gt',g.b,g.a));s+=`<g class="pin" data-x="${g.a[0]}" data-y="${g.a[1]}">${PIN_W}</g><g class="pin" data-x="${g.b[0]}" data-y="${g.b[1]}">${PIN_A}</g>`;}
+ else{if(needA)s+=`<g class="pin" data-x="${g.a[0]}" data-y="${g.a[1]}">${PIN_A}</g>`;
+ s+=`<g class="pin" data-x="${g.b[0]}" data-y="${g.b[1]}">${g===GEO0?PIN_B:pinB(list[0])}</g>`;}
  cars.forEach(t=>{s+=`<g class="car" data-id="${t.id}">${CAR}</g><g class="clbl" data-id="${t.id}"><rect x="18" y="-44" rx="9" height="27" width="120" fill="#16161c" stroke="rgba(255,255,255,.14)"/><text x="29" y="-26" font-size="12.5" font-weight="700" fill="#fff" font-family="Inter,system-ui,sans-serif"></text></g>`;});
  return s+'</svg>';
 }
+/* a busy day: every ride is a small arrow in the colour of its state; the ride you point at shows its whole route */
+const isMany=()=>S.trips.filter(t=>t.status==='search'||LIVE.includes(t.status)).length>4;
+const pinB=t=>/^MIA/.test(t.to)?PIN_B:PIN_W; /* the plane only when the ride ends at the airport */
+const mini=t=>{const g=geo(t);return vis(t).car?`<g class="car mini s-${t.status}" data-id="${t.id}"><circle class="bg" r="12.5"/><path class="arr" d="M0-7.6L6.2 6.2 0 3-6.2 6.2z"/></g>`:`<g class="pin sdot s-search" data-id="${t.id}" data-x="${g.a[0]}" data-y="${g.a[1]}"><circle class="pu" r="7"/><circle class="bg" r="7"/></g>`;};
+const manyOrder={search:3,arrived:2,enroute:1,assigned:1,intrip:0},manyCars=l=>[...l].sort((a,b)=>manyOrder[a.status]-manyOrder[b.status]).map(mini).join('');
+function manyDraw(list,padl,o){return `<svg class="mv many" data-fit="many" data-wide="1" data-padl="${padl||36}" ${o.padt?`data-padt="${o.padt}"`:''} ${o.padb?`data-padb="${o.padb}"`:''} viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="xMidYMid meet">${pics(1)}<defs><filter id="bl"><feGaussianBlur stdDeviation="4"/></filter></defs><g class="hil"></g><g class="cars">${manyCars(list)}</g><g class="hic"></g></svg>`;}
+function scalePins(sv){const k=+sv.dataset.k||1;sv.querySelectorAll('.pin').forEach(p=>p.setAttribute('transform',`translate(${p.dataset.x},${p.dataset.y}) scale(${k.toFixed(4)})`));}
+/* the rides changed: only the arrows are drawn again, the map picture stays */
+function manySync(){document.querySelectorAll('svg.many').forEach(sv=>{const live=S.trips.filter(t=>t.status==='search'||LIVE.includes(t.status));sv.querySelector('.cars').innerHTML=manyCars(S.page==='home'&&sv.closest('.hp')?live.filter(hmatch):live);hiDraw(sv);scalePins(sv);});drawCars(0,1);}
+function hiDraw(sv){const t=S.trips.find(x=>x.id===S.hi&&(x.status==='search'||LIVE.includes(x.status))),A=sv.querySelector('.hil'),B=sv.querySelector('.hic');sv.classList.toggle('hi',!!t);sv.querySelectorAll('.cars .on').forEach(e=>e.classList.remove('on'));
+ if(!t){A.innerHTML=B.innerHTML='';return;}const g=geo(t),v=vis(t),P=g[v.path],end=v.path==='drv'?g.a:g.b;
+ A.innerHTML=`<defs>${grad('gh',P.p[0],end)}</defs>${v.path==='drv'?`<polyline class="ln" points="${pl(g.trip.p)}" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>`:''}${tri(P.p,'gh',`data-line="${t.id}"`)}`;
+ B.innerHTML=`${t.status==='intrip'?'':`<g class="pin" data-x="${g.a[0]}" data-y="${g.a[1]}">${PIN_A}</g>`}<g class="pin" data-x="${g.b[0]}" data-y="${g.b[1]}">${pinB(t)}</g>${v.car?`<g class="clbl" data-id="${t.id}"><rect x="18" y="-44" rx="9" height="27" width="120" fill="#16161c" stroke="rgba(255,255,255,.14)"/><text x="29" y="-26" font-size="12.5" font-weight="700" fill="#fff" font-family="Inter,system-ui,sans-serif"></text></g>`:''}`;
+ const c=sv.querySelector(`.cars [data-id="${t.id}"]`);if(c){c.classList.add('on');c.parentNode.appendChild(c);}}
+function setHi(id,from){if(S.hi===id)return;S.hi=id;document.querySelectorAll('svg.many').forEach(sv=>{hiDraw(sv);scalePins(sv);});drawCars(0,1);
+ document.querySelectorAll('.hr.on,.mrow.on').forEach(e=>e.classList.remove('on'));const e=id&&document.querySelector(`.hr[data-id="${id}"],.mrow[data-id="${id}"]`);if(!e)return;e.classList.add('on');
+ if(from==='map'){const b=e.parentNode,y=e.offsetTop-b.offsetTop;if(b.scrollHeight>b.clientHeight&&(y<b.scrollTop||y+e.offsetHeight>b.scrollTop+b.clientHeight))b.scrollTop=y-b.clientHeight/2;}}
+/* the list reorders by itself: with the mouse still, the route stays on the trip you were looking at (a wheel scroll does move it) */
+const HM=[-1,-1,0];addEventListener('wheel',()=>{HM[2]=performance.now()},{passive:true});
+for(const k of['mouseover','mousemove'])document.addEventListener(k,e=>{if(!document.querySelector('svg.many'))return;
+ if(e.clientX===HM[0]&&e.clientY===HM[1]&&performance.now()-HM[2]>500&&S.hi&&document.querySelector(`.hr[data-id="${S.hi}"],.mrow[data-id="${S.hi}"]`))return;HM[0]=e.clientX;HM[1]=e.clientY;const x=e.target.closest('.hr[data-id],.mrow[data-id],svg.many [data-id]');setHi(x?+x.dataset.id:null,x&&x.closest('svg')?'map':'list');});
 /* what's left of each ride on this map: the car + the rest of its line + the pin it goes to */
-function activePts(sv){let out=[];sv.querySelectorAll('g.car').forEach(g=>{const t=S.trips.find(x=>x.id==g.dataset.id);if(!t)return;const v=vis(t),P=PATH[v.path],c=at(P,v.f*P.L);
- out=out.concat([[c[0],c[1]]],P.p.slice(c[2]),[v.path==='drv'?PT.a:PT.b]);});
+function activePts(sv){let out=[];sv.querySelectorAll('g.car').forEach(g=>{const t=S.trips.find(x=>x.id==g.dataset.id);if(!t)return;const v=vis(t),P=geo(t)[v.path],c=at(P,v.f*P.L);
+ out=out.concat([[c[0],c[1]]],P.p.slice(c[2]),[v.path==='drv'?geo(t).a:geo(t).b]);});
  if(!out.length)out=[PT.a].concat(PATH.trip.p.filter((q,i)=>PATH.trip.c[i]<PATH.trip.L*.4));return out;}
 function frameFor(pts,W,H,sv){let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
  const small=H<340,padl=small?24:(+sv.dataset.padl||36),padr=small?24:40,padT=+sv.dataset.padt||(small?56:86),padB=+sv.dataset.padb||(small?22:48);
@@ -319,43 +388,55 @@ function frameFor(pts,W,H,sv){let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(.
  x0-=padl*k0;x1+=padr*k0;y0-=padT*k0;y1+=padB*k0;let w=x1-x0,h=y1-y0;const a=W/H;
  if(w/h<a){const nw=h*a;x0-=(nw-w)/2;w=nw;}else{const nh=w/a;y0-=(nh-h)/2;h=nh;}
  /* never blow the picture up more than 1.2x: big blurry street names look like a mistake */
- if(w<W/1.2){const cx=x0+w/2,cy=y0+h/2;w=W/1.2;h=w/a;x0=cx-w/2;y0=cy-h/2;}
+ const mz=sv.dataset.wide?.45:1.2;if(w<W/mz){const cx=x0+w/2,cy=y0+h/2;w=W/mz;h=w/a;x0=cx-w/2;y0=cy-h/2;}
  /* the rider page: the bottom of the frame sits under the sheet, so only the part above it needs map picture */
  const vf=sv.dataset.padb?Math.max(.3,(H-(+sv.dataset.padb))/H):1;
- const sc0=Math.min(1,MW/w,MH/(h*vf)),fits=sc0>.86;
+ const [bx,by,bw,bh]=sv.dataset.wide?WIDE.iw:[0,0,MW,MH],sc0=Math.min(1,bw/w,bh/(h*vf)),fits=sc0>.86;
  /* never frame past the map picture: no empty bands */
  if(sc0<1){const cx=x0+w/2,cy=y0+h/2;w*=sc0;h*=sc0;x0=cx-w/2;y0=cy-h/2;}
- x0=Math.max(0,Math.min(MW-w,x0));y0=Math.max(0,Math.min(MH-h*vf,y0));return{x0,y0,w,h,fits};}
+ x0=Math.max(bx,Math.min(bx+bw-w,x0));y0=Math.max(by,Math.min(by+bh-h*vf,y0));return{x0,y0,w,h,fits};}
+/* the phone home: the whole ride between the numbers and the sheet. The far picture lies under the
+   near one, so the strip above the near picture (behind the numbers) still has map */
+function frameTall(pts,W,H,sv){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pt=+sv.dataset.padt,pb=+sv.dataset.padb,px=46,aW=W-2*px,aH=Math.max(60,H-pt-pb);
+ const k=Math.min(Math.max((x1-x0)/aW,(y1-y0)/aH,sv.dataset.wide?2.2:1/1.2),(sv.dataset.wide?WIDE.ip[2]:MW)/W),[lx,top,lw,lh]=sv.dataset.wide?WIDE.ip:[0,-LO2PAD,MW,MH+2*LO2PAD],bot=top+lh;
+ return{x0:Math.max(lx,Math.min(lx+lw-W*k,(x0+x1)/2-(px+aW/2)*k)),y0:Math.max(top,Math.min(bot-H*k,(y0+y1)/2-(pt+aH/2)*k)),w:W*k,h:H*k,fits:true};}
 function fitMaps(){document.querySelectorAll('svg.mv').forEach(sv=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
  /* nobody driving one of your rides: the whole city, nothing zoomed */
  if(sv.dataset.fit==='none'){const a=W/H;let w=Math.min(MW,Math.max(W*1.15,1300)),h=w/a;if(h>MH){h=MH;w=h*a;}const cx=(PT.a[0]+PT.b[0])/2,cy=(PT.a[1]+PT.b[1])/2;const x0=Math.max(0,Math.min(MW-w,cx-w/2)),y0=Math.max(0,Math.min(MH-h,cy-h/2));sv.setAttribute('viewBox',`${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);pickPic(sv,W/w);return;}
- const all=sv.dataset.fit==='drv'?PT.drv.concat([PT.a]):PT.trip.concat(PT.drv,[PT.a,PT.b]);
- let f=frameFor(all,W,H,sv);
+ const many=sv.dataset.fit==='many',G=geo(S.trips.find(x=>x.id==sv.dataset.one)),all=many?[[-973,213],[2902,1612]]:sv.dataset.fit==='drv'?G.drv.p.concat([G.a]):G.trip.p.concat(G===GEO0||(S.trips.find(x=>x.id==sv.dataset.one)||{}).status!=='intrip'?G.drv.p:[],[G.a,G.b]);
+ let f=sv.dataset.tall?frameTall(all,W,H,sv):frameFor(all,W,H,sv);
  /* a tall phone box can't hold the whole trip: show what's left of the ride instead */
  if(!f.fits&&sv.querySelector('g.car'))f=frameFor(activePts(sv),W,H,sv);
  /* the rider page with no car on the map: show the end that matters (the pickup before, where they arrived after) */
- else if(!f.fits&&sv.dataset.padb){const tk=sv.closest('.trk'),t=tk&&S.trips.find(x=>x.id==tk.dataset.t);if(t){const rev=/^(MIA|PortMiami)/.test(t.from),fin=t.status==='done'||t.status==='cancel',atEnd=fin?!rev:rev,P=PATH.trip;
-  f=frameFor(atEnd?P.p.filter((q,i)=>P.c[i]>P.L*.55).concat([PT.b]):[PT.a].concat(P.p.filter((q,i)=>P.c[i]<P.L*.45)),W,H,sv);}}
+ else if(!f.fits&&sv.dataset.padb){const tk=sv.closest('.trk'),t=tk&&S.trips.find(x=>x.id==tk.dataset.t);if(t){const rev=geo(t)===GEO0&&/^(MIA|PortMiami)/.test(t.from),fin=t.status==='done'||t.status==='cancel',atEnd=fin?!rev:rev,g=geo(t),P=g.trip;
+  f=frameFor(atEnd?P.p.filter((q,i)=>P.c[i]>P.L*.55).concat([g.b]):[g.a].concat(P.p.filter((q,i)=>P.c[i]<P.L*.45)),W,H,sv);}}
  const {x0,y0,w,h}=f;
  sv.setAttribute('viewBox',`${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
  pickPic(sv,W/w);
- const ms=Math.max(.6,Math.min(1,Math.min(W,H*1.7)/720)),k=(w/W)*ms;sv.dataset.k=k;
+ const ms=many?(W<600?.54:Math.max(.72,Math.min(.95,W/1500))):+sv.dataset.ms||Math.max(.6,Math.min(1,Math.min(W,H*1.7)/720)),k=(w/W)*ms;sv.dataset.k=k;
  sv.querySelectorAll('.pin').forEach(p=>p.setAttribute('transform',`translate(${p.dataset.x},${p.dataset.y}) scale(${k.toFixed(4)})`));});
- drawCars(0);}
+ drawCars(0,1);}
 addEventListener('resize',fitMaps);
-function drawCars(dt){document.querySelectorAll('svg.mv').forEach(sv=>{const k=+sv.dataset.k||1;
- sv.querySelectorAll('g.car').forEach(g=>{const t=S.trips.find(x=>x.id==g.dataset.id);if(!t)return;const v=vis(t),P=PATH[v.path],s=v.f*P.L,[x,y,i]=at(P,s),a=at(P,s-8),b=at(P,s+14);
-  const hd=Math.atan2(b[0]-a[0],-(b[1]-a[1]))*180/Math.PI;if(t.rot==null)t.rot=hd;t.rot+=(((hd-t.rot+540)%360)-180)*Math.min(1,dt?dt*8:1);
-  g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(4)})`);g.querySelector('.arr').setAttribute('transform',`rotate(${t.rot.toFixed(1)})`);
+/* slow = the ten-times-a-second tick: fifty arrows and the minutes don't need sixty */
+function drawCars(dt,slow){document.querySelectorAll('svg.mv').forEach(sv=>{const k=+sv.dataset.k||1,mn=sv.classList.contains('many');if(mn&&!slow)return;
+ sv.querySelectorAll('g.car').forEach(g=>{const t=S.trips.find(x=>x.id==g.dataset.id);if(!t)return;const v=vis(t),P=geo(t)[v.path],s=v.f*P.L,[x,y,i]=at(P,s),a=at(P,s-8),b=at(P,s+14);
+  const hd=Math.atan2(b[0]-a[0],-(b[1]-a[1]))*180/Math.PI;if(t.rot==null)t.rot=hd;t.rot+=(((hd-t.rot+540)%360)-180)*Math.min(1,dt?(mn?.5:dt*8):1);
+  g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(4)})`);g.querySelector('.arr').setAttribute('transform',`rotate(${t.rot.toFixed(1)})`);if(mn&&t.id!==S.hi)return;
   const rest=pl([[x,y]].concat(P.p.slice(i)));sv.querySelectorAll(`[data-line="${t.id}"]`).forEach(e=>e.setAttribute('points',rest));
   const lb=sv.querySelector(`g.clbl[data-id="${t.id}"]`);if(lb){lb.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(4)})`);const tx=`#${t.id} · ${etaText(t)}`,te=lb.querySelector('text'),rc=lb.querySelector('rect'),wd=tx.length*7.4+22;if(te.textContent!==tx)te.textContent=tx;const vb=sv.viewBox.baseVal,left=x+(wd+30)*k>vb.x+vb.width;rc.setAttribute('width',wd.toFixed(0));rc.setAttribute('x',left?(-wd-18).toFixed(0):'18');te.setAttribute('x',left?(-wd-7).toFixed(0):'29');}});});
+ if(!slow)return;document.querySelectorAll('[data-he]').forEach(e=>{const t=S.trips.find(x=>x.id==e.dataset.he);if(t){const tx=hEta(t);if(e.textContent!==tx)e.textContent=tx;}});
  document.querySelectorAll('[data-eta]').forEach(e=>{const t=S.trips.find(x=>x.id==e.dataset.eta);if(t){const tx=etaText(t);if(e.textContent!==tx)e.textContent=tx;}});}
-let lastT=performance.now();
-function frame(tm){const dt=Math.min(.1,(tm-lastT)/1000);lastT=tm;
+let lastT=performance.now(),slowT=0;
+/* a busy day: the driver sets off to the pickup / a ride looks for a driver, finds one and sets off */
+function startRide(t){t.prog=0;t.ps=performance.now();t.pd=TRIPMS(t)*RT[t.rt].dm/RT[t.rt].m;t.fired=0;t.rot=null;setStatus(t,'enroute',`${t.drv.n} va en camino por ${t.pax} (#${t.id})`);}
+function seekRide(t,ms){const d=MANY.driver(t);setTimeout(()=>{if(t.status!=='search')return;t.drv=d;setStatus(t,'assigned',`${d.n} aceptó el viaje #${t.id}`);setTimeout(()=>{if(t.status==='assigned')startRide(t);},6000);},ms);}
+function board(t){if(t.status!=='arrived')return;t.prog=0;t.ps=performance.now();t.pd=t.rt==null?16000:TRIPMS(t);t.fired=0;setStatus(t,'intrip',`${t.pax} ya va en camino al destino`,'En viaje');}
+function frame(tm){const dt=Math.min(.1,(tm-lastT)/1000);if(S.many&&tm-lastT>1500)S.trips.forEach(t=>{if(t.ps)t.ps+=tm-lastT;}); /* the page was in the background: the day waits, fifty rides don't end at once */
+ lastT=tm;
  S.trips.forEach(t=>{if((t.status==='enroute'||t.status==='intrip')&&t.ps!=null){t.prog=Math.min(1,(tm-t.ps)/t.pd);
-  if(t.prog>=1&&!t.fired){t.fired=1;if(t.status==='enroute'){setStatus(t,'arrived',`${t.drv.n} llegó por ${t.pax}`,'Tu conductor llegó');setTimeout(()=>{t.prog=0;t.ps=performance.now();t.pd=16000;t.fired=0;setStatus(t,'intrip',`${t.pax} ya va en camino al destino`,'En viaje');},5000);}
-   else setStatus(t,'done',`Viaje #${t.id} terminado · ${fmt(t.price)} a la cuenta de la agencia`,'Viaje terminado');}}});
- drawCars(dt);if(S.page==='detail'){const ch=$('#dChip b'),t=S.trips.find(x=>x.id===S.sel);if(ch&&t){const tx=chipText(t);if(ch.textContent!==tx)ch.textContent=tx;}}
+  if(t.prog>=1&&!t.fired){t.fired=1;if(t.status==='enroute'){setStatus(t,'arrived',`${t.drv.n} llegó por ${t.pax}`,'Tu conductor llegó');setTimeout(()=>board(t),t.rt==null?5000:25000);}
+   else setStatus(t,'done',`Viaje #${t.id} terminado · ${fmt(t.price)} a la cuenta de la agencia`,'Viaje terminado');}}});const slow=tm-slowT>95;if(slow)slowT=tm;
+ drawCars(dt,slow);if(S.page==='detail'){const ch=$('#dChip b'),t=S.trips.find(x=>x.id===S.sel);if(ch&&t){const tx=chipText(t);if(ch.textContent!==tx)ch.textContent=tx;}}
  requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 
@@ -384,53 +465,53 @@ function showDriver(t){const d=t.drv;if(!d)return;logAct(`vio el perfil del cond
 /* ---------- the rider's live page (same as cruiseinride.com/track), inside a real phone ---------- */
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
 function trkSheet(t){const n=t.pax,d=t.drv,dest=t.to.split(' — ')[0],st=t.status,p=t.prog||0;
- let kk=`Viaje de ${n}`,tt='',su='',bar=null,ft='Se actualiza en vivo · el link se apaga al terminar el viaje',done=false,cta=false;
+ let kk=`Viaje de ${n}`,tt='',su='',bar=null,ft='Se actualiza en vivo · el link se apaga al terminar el viaje',done=false;
  if(st==='search'){tt=`Buscando conductor para ${n}`;su='Esta página se actualiza sola.';}
  else if(st==='sched'){tt=`${n} tiene un viaje reservado`;su=`${t.when}${d?` · lo lleva <b>${d.n}</b>`:''}`;}
- else if(st==='assigned'||st==='enroute'){const m=Math.max(1,Math.ceil(7*(1-(st==='enroute'?p:0))));tt=`${d.n} va por ${n}`;su=`Llega a la recogida en <b>${m} min</b> · ${clk(nowMin()+m)}`;bar=st==='enroute'?p:0;}
+ else if(st==='assigned'||st==='enroute'){const m=minsLeft(t);tt=`${d.n} va por ${n}`;su=`Llega a la recogida en <b>${m} min</b> · ${clk(nowMin()+m)}`;bar=st==='enroute'?p:0;}
  else if(st==='arrived'){tt=`${d.n} llegó por ${n}`;su='Esperando en la recogida';bar=1;}
- else if(st==='intrip'){const m=Math.max(1,Math.ceil(16*(1-p)));tt=`${n} va a ${dest}`;su=`Llega a las <b>${clk(nowMin()+m)}</b> · ${m} min`;bar=p;}
- else if(st==='done'){done=true;tt=`${n} llegó`;su=`A ${dest}${t.times.done?', a las '+t.times.done:''}`;ft='El viaje terminó: ya no se comparte la ubicación del carro.';cta=true;}
- else if(st==='cancel'){tt='Este viaje se canceló';ft='Ya no se comparte la ubicación del carro.';cta=true;}
+ else if(st==='intrip'){const m=minsLeft(t);tt=`${n} va a ${dest}`;su=`Llega a las <b>${clk(nowMin()+m)}</b> · ${m} min`;bar=p;}
+ else if(st==='done'){done=true;tt=`${n} llegó`;su=`A ${dest}${t.times.done?', a las '+t.times.done:''}`;ft='El viaje terminó: ya no se comparte la ubicación del carro.';}
+ else if(st==='cancel'){tt='Este viaje se canceló';ft='Ya no se comparte la ubicación del carro.';}
  const live=['assigned','enroute','arrived','intrip'].includes(st);
  return `<div class="grab"></div>${done?'<div class="dm">✓</div>':''}<div class="${done?'ctr':''}">${done?'':`<div class="kk">${kk}</div>`}<div class="tt">${tt}</div>${su?`<div class="su">${su}</div>`:''}</div>
  ${bar!=null?`<div class="bar"><i style="width:${Math.round(bar*100)}%"></i></div>`:''}
  ${d&&live?`<div class="dv"><div class="av2">${d.n.split(' ').map(w=>w[0]).join('')}</div><div class="who"><div class="n">${d.n}<em>★ ${d.r}</em></div><div class="c">${d.car}</div></div><div class="plt">${d.plate}</div></div>`:''}
  ${done||st==='cancel'?'':`<div class="rl"><div class="rg dot ${st==='intrip'?'off':''}"></div><div><div class="lb">Recogida</div><div class="ad">${t.from.split(' — ')[0]}</div></div><div><div class="cn2"></div></div><div></div><div class="rg w"></div><div><div class="lb">Destino</div><div class="ad">${dest}</div></div></div>`}
- <div class="ft">${ft}</div>${cta?'<div class="cta">Pide tu Cruise</div>':''}`;}
+ <div class="ft">${ft}</div>`;}
 const STB=`<span class="clk"></span><span class="ic"><svg viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" fill="#fff"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4C13.4 1.4 10.8.3 8 .3S2.6 1.4.7 3.2L2 4.6c1.6-1.5 3.7-2.4 6-2.4zm0 3.8c1.3 0 2.5.5 3.4 1.3l1.3-1.4C11.5 4.8 9.8 4.1 8 4.1s-3.5.7-4.7 1.8l1.3 1.4C5.5 6.5 6.7 6 8 6zm0 3.8c.6 0 1.1.2 1.5.6L8 12 6.5 10.4c.4-.4.9-.6 1.5-.6z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#fff"/><rect x="24.5" y="4" width="1.6" height="4" rx=".8" fill="#fff" fill-opacity=".45"/></svg></span>`;
 function phoneHtml(t,k){return `<div class="iphw" style="--k:${k}"><div class="iph"><span class="sb a"></span><span class="sb b"></span><span class="sb c"></span><span class="sb d"></span><div class="scr"><div class="di"></div><div class="stb">${STB}</div>
- <div class="trk" data-t="${t.id}"><div class="tmap"></div><div class="tbr">CRUISE IN RIDE</div><div class="tsh"></div></div>
+ <div class="trk" data-t="${t.id}"><div class="tmap"></div><div class="tsh"></div></div>
  <div class="saf"><svg viewBox="0 0 12 14" fill="#fff"><path d="M6 0a3.5 3.5 0 0 0-3.5 3.5V6H2a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-.5V3.5A3.5 3.5 0 0 0 6 0zm2 6H4V3.5a2 2 0 1 1 4 0z"/></svg>cruiseinride.com</div><div class="hi"></div></div></div></div>`;}
 /* keeps every phone on screen in step with the ride: text each half second, the map when the ride changes phase */
 
 /* the map picture drawn at the zoom closest to what is on screen: street names keep their size */
-function pickPic(sv,sc){const want=sc>=.7?'i0':sc>=.35?'i1':'i2';if(sv.dataset.pic===want)return;sv.dataset.pic=want;['i0','i1','i2'].forEach(c=>{const im=sv.querySelector('image.'+c);if(im)im.style.display=c===want?'':'none';});}
+function pickPic(sv,sc){if(sv.dataset.wide){const near=sc>.16;sv.querySelector('image.iw').style.display=near?'':'none';sv.querySelector('image.ip').style.display=!near||sv.dataset.tall?'':'none';return;}const want=sc>=.7?'i0':sc>=.35?'i1':'i2';if(sv.dataset.pic===want)return;sv.dataset.pic=want;['i0','i1','i2'].forEach(c=>{const im=sv.querySelector('image.'+c);if(im)im.style.display=c===want||c==='i2'&&sv.dataset.tall?'':'none';});if(sv.dataset.tall){const far=sv.querySelector('image.i2');if(far!==sv.firstElementChild)sv.insertBefore(far,sv.firstElementChild);}}
 /* ---------- the rider's share page, drawn the way cruiseinride.com/track draws it ---------- */
-const RING_G='<circle r="8.2" fill="#0A1430" stroke="#E8C547" stroke-width="3.5"/><circle r="3" fill="#E8C547"/>',RING_W='<circle r="8.2" fill="#0A1430" stroke="#fff" stroke-width="3.5"/>';
+const RING_G='<circle r="8.2" fill="#0A1430" stroke="var(--route)" stroke-width="3.5"/><circle r="3" fill="var(--route)"/>',RING_W='<circle r="8.2" fill="#0A1430" stroke="#fff" stroke-width="3.5"/>';
 const carKind=t=>/vip|electric|suv/i.test(t.tier)?'suv':/premium|sedan/i.test(t.tier)?'sedan':'economy';
 let trkSeq=0;
 function trkBuild(el,t){const g='tg'+(++trkSeq);el._g=g;el._cam=null;el._b=null;
- el.querySelector('.tmap').innerHTML=`<svg class="tmv" preserveAspectRatio="none"><image class="i0" href="map.jpg" width="${MW}" height="${MH}"/><image class="i1" href="map_lo.jpg" width="${MW}" height="${MH}" style="display:none"/><image class="i2" href="map_lo2.jpg" x="0" y="${-LO2PAD}" width="${MW}" height="${MH+2*LO2PAD}" style="display:none"/>
- <defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E8C547"/><stop offset="1" stop-color="#fff"/></linearGradient><filter id="${g}s" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-opacity=".55"/></filter></defs>
+ el.querySelector('.tmap').innerHTML=`<svg class="tmv" ${geo(t).wide?'data-wide="1"':''} preserveAspectRatio="none">${pics(geo(t).wide,1)}
+ <defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--route)"/><stop offset="1" stop-color="#fff"/></linearGradient><filter id="${g}s" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-opacity=".55"/></filter></defs>
  <polyline class="tcs" fill="none" stroke="#05070F" stroke-opacity=".7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
  <polyline class="tln" fill="none" stroke="url(#${g})" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
  <g class="tds" filter="url(#${g}s)">${RING_W}</g><g class="tpk" filter="url(#${g}s)">${RING_G}</g>
  <g class="tcar"><image href="img/cars/${carKind(t)}.png" x="-26" y="-26" width="52" height="52"/></g></svg>`;}
 function trkFrame(dt){document.querySelectorAll('.trk').forEach(el=>{const t=S.trips.find(x=>x.id==el.dataset.t),sv=el.querySelector('svg.tmv');if(!t||!sv)return;
  const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;const sheetH=el.querySelector('.tsh').offsetHeight;
- const rev=/^(MIA|PortMiami)/.test(t.from),pick=rev?PT.b:PT.a,dest=rev?PT.a:PT.b,st=t.status,live=LIVE.includes(st);
+ const g=geo(t),rev=g===GEO0&&/^(MIA|PortMiami)/.test(t.from),pick=rev?g.b:g.a,dest=rev?g.a:g.b,st=t.status,live=LIVE.includes(st);
  let pts,car=null,rest=null;
- if(live){const v=vis(t),P=PATH[v.path],sp=v.f*P.L,c=at(P,sp),a=at(P,Math.min(P.L,sp+16));car=[c[0],c[1]];rest=[car].concat(P.p.slice(c[2]));
+ if(live){const v=vis(t),P=g[v.path],sp=v.f*P.L,c=at(P,sp),a=at(P,Math.min(P.L,sp+16));car=[c[0],c[1]];rest=[car].concat(P.p.slice(c[2]));
   if(Math.hypot(a[0]-c[0],a[1]-c[1])>1.5){const b=Math.atan2(a[0]-c[0],-(a[1]-c[1]))*180/Math.PI;el._b=el._b==null?b:el._b+((((b-el._b)%360)+540)%360-180)*Math.min(1,dt*5);}
-  pts=[car,v.path==='drv'?PT.a:PT.b];}
+  pts=[car,v.path==='drv'?g.a:g.b];}
  else if(st==='done'||st==='cancel')pts=[dest];else pts=[pick,dest];
  /* like the page: fit the car and where it goes, above the sheet (top 90 + status bar, sides 56, sheet + 70) */
- const padT=104,padB=sheetH+70,padX=56,aW=Math.max(60,W-2*padX),aH=Math.max(60,H-padT-padB);
+ const padT=el.classList.contains('full')?64:104,padB=sheetH+70,padX=56,aW=Math.max(60,W-2*padX),aH=Math.max(60,H-padT-padB);
  const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- let k=Math.max((x1-x0)/aW,(y1-y0)/aH,1/1.2);const far=k>1/.35,Y0=far?-LO2PAD:0,Y1=far?MH+LO2PAD:MH;k=Math.min(k,MW/W,(Y1-Y0)/(H-sheetH+24));
+ let k=Math.max((x1-x0)/aW,(y1-y0)/aH,g.wide?2.2:1/1.2);const far=k>(g.wide?1/.16:1/.35),B=g.wide?WIDE[far?'ip':'iw']:[0,far?-LO2PAD:0,MW,far?MH+2*LO2PAD:MH],X0=B[0],X1=B[0]+B[2],Y0=B[1],Y1=B[1]+B[3];k=Math.min(k,(X1-X0)/W,(Y1-Y0)/(H-sheetH+24));
  let vx=(x0+x1)/2-(padX+aW/2)*k,vy=(y0+y1)/2-(padT+aH/2)*k;
- vx=Math.max(0,Math.min(MW-W*k,vx));vy=Math.max(Y0,Math.min(Y1-(H-sheetH+24)*k,vy));
+ vx=Math.max(X0,Math.min(X1-W*k,vx));vy=Math.max(Y0,Math.min(Y1-(H-sheetH+24)*k,vy));
  if(!el._cam)el._cam={x:vx,y:vy,k};else{const e=1-Math.exp(-dt*2.2);el._cam.x+=(vx-el._cam.x)*e;el._cam.y+=(vy-el._cam.y)*e;el._cam.k+=(k-el._cam.k)*e;}
  const c=el._cam;sv.setAttribute('viewBox',`${c.x.toFixed(1)} ${c.y.toFixed(1)} ${(W*c.k).toFixed(1)} ${(H*c.k).toFixed(1)}`);pickPic(sv,1/c.k);
  const sc=`scale(${c.k.toFixed(4)})`,ln=sv.querySelector('.tln'),cs=sv.querySelector('.tcs'),gr=sv.querySelector('linearGradient');
@@ -448,38 +529,84 @@ function trkTick(){const c=clk(nowMin()).replace(/ (AM|PM)/,'');document.querySe
   if(sh.dataset.h!==h){sh.innerHTML=h;sh.dataset.h=h;}
   if(!el.querySelector('svg.tmv'))trkBuild(el,t);el.dataset.st=t.status;});}
 setInterval(trkTick,500);
-function trackLink(t){return `cruiseinride.com/t/${(t.id*7919).toString(36)}`;}
-function openTrack(t){logAct(`abrió el enlace de seguimiento de #${t.id}`);const k=Math.min(1,(innerHeight-60)/868);
- const o=overlay(`<button class="x" data-close>✕</button>${phoneHtml(t,k)}<div class="phside"><h3>Así lo ve ${t.pax}</h3><p>Es la página que abre el enlace en su teléfono: el carro se mueve en vivo, con quién viene, la placa y cuánto falta. No muestra precio, código ni teléfonos, y se apaga sola al terminar el viaje.</p><div style="font-size:12px;color:var(--gold);margin-bottom:12px">${trackLink(t)}</div><button class="ghost" id="tkCopy">Copiar enlace</button><button class="ghost" data-close>Cerrar</button></div>`,'center phonev');
- o.querySelector('#tkCopy').onclick=()=>toast('Enlace copiado',trackLink(t));trkTick();}
+/* The passenger's link: cruiseinride.com/t/#code[.start][.ride]. It opens the ride and nothing else (no portal, no
+   button), and it never carries the phone or the price. What comes from a link is escaped: anybody can write one. */
+const RV_K=7919,RV_ST=['search','sched','assigned','enroute','arrived','intrip','done','cancel'];
+const rvCore=t=>[t.pax,t.from,t.to,t.when,t.tier,RV_ST.indexOf(t.status),t.drv?[t.drv.n,t.drv.car,t.drv.plate,t.drv.r]:0,t.times.done||0,Math.round(t.pd||0)].concat(t.rt==null?[]:[t.rt]);
+const RV_SEED=Object.fromEntries(S.trips.filter(t=>t.id!==1051).map(t=>[t.id,JSON.stringify(rvCore({...t,pd:t.status==='intrip'?480000:0}))])); /* 480000 = the seeded ride's length, set at the end of this script */
+/* the pickup code of each ride, as in the app: 4 letters, never I, L or O; always the same one for the same ride and never repeated */
+const PINL='ABCDEFGHJKMNPQRSTUVWXYZ',pinOf=t=>{let n=(t.id*100003+7)%279841,s='';for(let i=0;i<4;i++){s+=PINL[n%23];n=Math.floor(n/23);}return s;};
+const trackCode=t=>(t.id*RV_K).toString(36);
+function trackLink(t){return `cruiseinride.com/t/#${trackCode(t)}`;}
+function trackUrl(t){const mv=t.ps!=null&&(t.status==='enroute'||t.status==='intrip'),st=mv?Math.round((Date.now()-(performance.now()-t.ps))/1000).toString(36):'',c=JSON.stringify(rvCore(t));
+ const ride=c===RV_SEED[t.id]?'':btoa(String.fromCharCode(...new TextEncoder().encode(c))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ return `${location.origin}/t/#${trackCode(t)}${st||ride?'.'+st:''}${ride?'.'+ride:''}`;}
+function rvRead(h){const[code,st,ride]=h.split('.'),n=parseInt(code,36);if(!/^[0-9a-z]{1,9}$/.test(code)||n%RV_K)return null;const id=n/RV_K;let t=S.trips.find(x=>x.id===id);
+ if(ride){try{const e=v=>String(v==null?'':v).slice(0,90).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+   const v=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(ride.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),d=v[6];
+   if(!RV_ST[v[5]])return null;
+   t={id,pax:e(v[0]),from:e(v[1]),to:e(v[2]),when:e(v[3]),tier:e(v[4]),status:RV_ST[v[5]],price:0,drv:d?{n:e(d[0]),car:e(d[1]),plate:e(d[2]),r:+d[3]||5}:null,times:v[7]?{done:e(v[7])}:{},pd:Math.max(1000,+v[8]||480000),prog:0};if(Number.isInteger(v[9])&&window.RT&&RT[v[9]])t.rt=v[9];
+   if(!t.drv&&LIVE.includes(t.status))return null;}catch(_){return null;}}
+ if(!t)return null;const s0=parseInt(st||'',36)*1000;
+ if(s0&&(t.status==='enroute'||t.status==='intrip')){const el=Math.max(0,Date.now()-s0);
+  if(t.status==='intrip'&&el>=t.pd){const f=new Date(s0+t.pd);t.status='done';t.times={done:clk(f.getHours()*60+f.getMinutes())};}else t.ps=performance.now()-el;}
+ return t;}
+/* true = this page was opened by a passenger's link */
+function riderView(){const h=location.hash.replace(/^#t=/,'');if(!document.documentElement.classList.contains('rv'))return false;
+ const t=rvRead(h);render=side=toast=event=logAct=bumpK=fabSync=()=>{};document.title='Tu viaje · Vega Smooth Transfers';
+ const b=document.createElement('div');b.className='rvp';document.body.appendChild(b);
+ if(!t){b.innerHTML='<div class="rvx"><b>Este enlace ya no está disponible</b><span>Pídele uno nuevo a tu agencia.</span></div>';return true;}
+ S.trips=[t];b.innerHTML=`<div class="trk full" data-t="${t.id}"><div class="tmap"></div><div class="tsh"></div></div>`;trkTick();return true;}
+function copyText(x){const old=()=>{const a=document.createElement('textarea');a.value=x;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}a.remove();return ok;};
+ return navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(x).then(()=>true,old):Promise.resolve(old());}
 
-function shareLink(t){const link=trackLink(t);
+function shareLink(t){const link=trackLink(t),url=trackUrl(t),A=`href="${url}" target="_blank" rel="noopener" data-open`;
  const o=overlay(`<div class="sh"><button class="x" data-close>✕</button><h3>Enviar enlace al pasajero</h3><p class="muted">${t.pax} sigue el viaje en vivo desde su teléfono, sin instalar nada.</p>
  <div class="shg2"><div><label class="fld"><span>Teléfono del pasajero</span><input value="${t.phone.replace('•••','555')}"></label>
- <div class="sms"><div class="smsh">Mensaje de texto</div><div class="smsb">Vega Smooth Transfers: tu viaje con Cruise ${t.status==='sched'?'está reservado para '+t.when:'ya está en marcha'}. Síguelo en vivo: <a data-open>${link}</a></div></div>
- <div class="lnk"><a data-open>${link}</a><button class="ghost" id="shOpen">Abrir</button><button class="ghost" id="shCopy">Copiar</button></div>
+ <div class="sms"><div class="smsh">Mensaje de texto</div><div class="smsb">Tu viaje está ${t.status==='sched'?'reservado para '+t.when:'en marcha'}. Síguelo en vivo: <a ${A}>${link}</a></div></div>
+ <div class="lnk"><a ${A}>${link}</a><a class="ghost" ${A}>Abrir</a><button class="ghost" id="shCopy">Copiar</button></div>
  <div class="muted" style="font-size:12px;margin-top:8px">El enlace se apaga solo al terminar el viaje. No muestra precio, código ni teléfonos.</div>
  <button class="btn" id="shSend" style="margin-top:14px">Enviar por SMS</button></div>
  <div class="phwrap">${phoneHtml(t,.6)}<div class="phcap">Lo que ve el pasajero · <b>en vivo</b></div></div></div></div>`,'center wide');
  trkTick();
- o.querySelectorAll('[data-open]').forEach(a=>a.onclick=()=>openTrack(t));o.querySelector('#shOpen').onclick=()=>openTrack(t);
- o.querySelector('#shCopy').onclick=()=>toast('Enlace copiado',link);
+ o.querySelectorAll('[data-open]').forEach(a=>a.onclick=()=>logAct(`abrió el enlace de seguimiento de #${t.id}`));
+ o.querySelector('#shCopy').onclick=()=>copyText(url).then(ok=>ok?toast('Enlace copiado',link):toast('No se pudo copiar','Mantén presionado el enlace para copiarlo'));
  o.querySelector('#shSend').onclick=()=>{logAct(`envió el enlace de seguimiento de #${t.id} por SMS`);closeOv();toast('Enlace enviado',`${t.pax} lo recibe por SMS`);};}
+/* ---------- PC home: half the page is the map, the rides and the activity go below ---------- */
+const HG=[['all','Todos'],['intrip','En viaje'],['enroute','A recoger'],['arrived','Esperando'],['search','Buscando'],['sched','Reservas']],HW={search:0,arrived:1,assigned:2,enroute:3,intrip:4,sched:5},HL={search:'Buscando',arrived:'Esperando',assigned:'Asignado',enroute:'A recoger',intrip:'En viaje',sched:'Reserva'};
+const hgrp=t=>t.status==='assigned'?'enroute':t.status,sht=x=>x.split(' — ')[0].replace(' (North)','');
+const htext=t=>!S.hq||`#${t.id} ${t.pax} ${t.from} ${t.to} ${t.drv?t.drv.n:''}`.toLowerCase().includes(S.hq);
+const hmatch=t=>(S.hf==='all'||S.hf==='sched'||hgrp(t)===S.hf)&&htext(t);
+const hEta=t=>({search:'Sin conductor',arrived:'En la recogida',assigned:'Por salir',enroute:`Llega en ${minsLeft(t)} min`,intrip:`Destino en ${minsLeft(t)} min`,sched:t.when})[t.status]||'';
+const hRow=t=>`<div class="hr s-${t.status}${S.hi===t.id?' on':''}" data-id="${t.id}"><span class="hs">${HL[t.status]}</span><b>${t.pax} <small>#${t.id}</small></b><span class="rt">${sht(t.from)} → ${sht(t.to)}</span><span class="dr">${t.drv?t.drv.n:'—'}</span><em data-he="${t.id}">${hEta(t)}</em></div>`;
+function homeList(fl){const box=$('#hlist');if(!box)return;const all=S.trips.filter(t=>HW[t.status]!=null),big=all.length>6;if(!big){S.hf='all';S.hq='';}
+ const L=all.filter(t=>(S.hf==='all'||hgrp(t)===S.hf)&&htext(t)).sort((a,b)=>HW[a.status]-HW[b.status]||(a.status==='sched'?/^Hoy/.test(b.when)-/^Hoy/.test(a.when):minsLeft(a)-minsLeft(b)));
+ /* a row that didn't change stays the same element: a click or a scroll in progress is never lost */
+ const was=new Map([...box.children].map(n=>[n.dataset.id,n])),key=t=>[t.status,t.pax,t.from,t.to,t.when,t.drv?t.drv.n:''].join('|');
+ L.forEach((t,i)=>{let n=was.get(String(t.id));if(n&&n._k===key(t))was.delete(String(t.id));else{const d=document.createElement('div');d.innerHTML=hRow(t);n=d.firstChild;n._k=key(t);n.onclick=()=>go('detail',t.id);}if(box.children[i]!==n)box.insertBefore(n,box.children[i]||null);});
+ was.forEach(n=>n.remove());if(!L.length)box.innerHTML=`<p class="muted" style="padding:14px 8px">${S.hq?'Nada con ese nombre, número o lugar.':'Sin viajes aquí ahora.'}</p>`;
+ const F=$('#hfil');if(big&&!F.children.length){F.innerHTML=HG.map(([k,l])=>`<button data-hf="${k}">${l} <em></em></button>`).join('');$('#hNew').insertAdjacentHTML('beforebegin','<input id="hq" placeholder="Buscar pasajero, número o lugar" aria-label="Buscar pasajero, número o lugar">');
+  F.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{S.hf=b.dataset.hf;box.scrollTop=0;homeList();manySync();});const i=$('#hq');i.value=S.hq;i.oninput=()=>{S.hq=i.value.trim().toLowerCase();homeList();manySync();};}
+ F.querySelectorAll('[data-hf]').forEach(b=>{const k=b.dataset.hf;b.classList.toggle('on',S.hf===k);b.querySelector('em').textContent=k==='all'?all.length:all.filter(t=>hgrp(t)===k).length;});
+ if(fl){const n=box.querySelector(`.hr[data-id="${fl}"]`);n&&n.classList.add('flash');}}
+/* a ride changed while the home is open: numbers, list and arrows follow, nothing else is drawn again */
+function homeSync(t){if(S.page!=='home'||!$('.hp'))return;homeList(t&&t.id);if(document.querySelector('svg.many'))manySync();document.querySelectorAll('.hp svg.many [data-id]').forEach(r=>r.onclick=()=>go('detail',+r.dataset.id));
+ $('#k3').textContent=S.trips.filter(x=>x.status==='sched').length;$('#k1').textContent=S.trips.filter(x=>x.when.startsWith('Hoy')).length;$('#k4').textContent=fmt(S.trips.filter(x=>x.status==='done').reduce((a,x)=>a+x.price,0)+S.base);}
 /* ---------- pages ---------- */
 function render(){
- const m=$('#main');const r=S.role;
+ const m=$('#main');const r=S.role;m.classList.toggle('mhp',S.page==='home'&&r!=='owner');S.hi=null;
  if(S.page==='home'&&r!=='owner'){
-  const live=S.trips.filter(t=>['search','assigned','enroute','arrived','intrip'].includes(t.status));const sched=S.trips.filter(t=>t.status==='sched');const today=S.trips.filter(t=>t.when.startsWith('Hoy'));const spend=S.trips.filter(t=>t.status==='done').reduce((a,t)=>a+t.price,0)+1284.6;
-  m.innerHTML=head('Hola, Laura','Vega Smooth Transfers · solo ves los viajes de tu agencia')+
-  `<div class="kpis"><div class="kpi"><span>Viajes hoy</span><b id="k1">${today.length}</b></div><div class="kpi"><span>En curso</span><b id="k2">${live.length}</b></div><div class="kpi"><span>Reservas próximas 24 h</span><b id="k3">${sched.length}</b></div><div class="kpi"><span>Este mes (cuenta de la agencia)</span><b id="k4">${fmt(spend)}</b></div></div>
-  <div class="grid2"><div class="card"><h3>Viajes en curso y próximos <small><button class="btn sm" id="hNew">+ Nuevo viaje</button></small></h3><div id="hlist">${[...live,...sched].map(tripRow).join('')||'<p class="muted" style="padding:14px">Sin viajes en curso.</p>'}</div></div>
-  <div style="display:grid;gap:16px"><div class="map sm" style="height:260px">${mapSvg(live.filter(t=>t.status!=='search'))}<div class="mchip"><b>${live.length} viaje${live.length==1?'':'s'} en curso</b><span>Solo los de tu agencia</span></div></div>
-  <div class="card"><h3>Actividad en vivo</h3><div class="feed" id="feed">${S.feed.slice(0,9).map(e=>`<div class="ev"><time>${e.t}</time><div>${e.m}</div></div>`).join('')}</div></div></div></div>`;
-  $('#hNew').onclick=()=>go('new');bindRows();
+  const live=S.trips.filter(t=>['search','assigned','enroute','arrived','intrip'].includes(t.status));const sched=S.trips.filter(t=>t.status==='sched');const today=S.trips.filter(t=>t.when.startsWith('Hoy'));const spend=S.trips.filter(t=>t.status==='done').reduce((a,t)=>a+t.price,0)+S.base;
+  m.innerHTML=`<div class="hp">${head('Hola, Laura','Vega Smooth Transfers')}
+  <div class="map">${mapSvg(live.filter(t=>isMany()?hmatch(t):t.status!=='search'),36,{many:isMany(),padt:96,padb:50})}</div>
+  <div class="hk"><div><span>En curso</span><b id="k2">${live.length}</b></div><div><span>Reservas próximas 24 h</span><b id="k3">${sched.length}</b></div><div><span>Viajes hoy</span><b id="k1">${today.length}</b></div><div><span>Este mes (cuenta de la agencia)</span><b id="k4">${fmt(spend)}</b></div></div>
+  <div class="hb"><div class="card"><div class="hh"><h3>Viajes</h3><div class="hf" id="hfil"></div></div><div class="hls" id="hlist"></div></div>
+  <div class="card ha"><h3>Actividad en vivo</h3><div class="feed" id="feed">${S.feed.slice(0,30).map(e=>`<div class="ev"><time>${e.t}</time><div>${e.m}</div></div>`).join('')}</div></div></div></div>`;
+  $('.hp .live').insertAdjacentHTML('beforebegin','<button class="btn sm" id="hNew">+ Nuevo viaje</button>');$('#hNew').onclick=()=>go('new');homeList();bindRows();
  }
  else if(S.page==='trips'){
   const groups={live:['search','assigned','enroute','arrived','intrip'],sched:['sched'],done:['done'],cancel:['cancel']};
-  const list=S.trips.filter(t=>groups[S.tab].includes(t.status));
+  const list=S.trips.filter(t=>groups[S.tab].includes(t.status));if(S.tab==='live'&&list.length>6)list.sort((a,b)=>HW[a.status]-HW[b.status]||minsLeft(a)-minsLeft(b));
   m.innerHTML=head('Viajes',r==='owner'?'Todos los viajes · la columna Agencia dice de quién es cada uno':'Solo los viajes de Vega Smooth Transfers')+
   `<div class="tabs">${[['live','En vivo'],['sched','Reservas'],['done','Terminados'],['cancel','Cancelados']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${l} · ${S.trips.filter(t=>groups[k].includes(t.status)).length}</button>`).join('')}</div>
   <div class="card"><table><tr><th>#</th><th>Estado</th><th>Pasajero</th><th>Ruta</th><th>Cuándo</th><th>Conductor</th>${r==='owner'?'<th>Agencia</th>':''}<th style="text-align:right">Precio</th></tr>
@@ -527,7 +654,7 @@ function render(){
   <div class="sl">${['Pedido','Asignado','En camino','Llegó','En viaje','Terminado'].map((l,i)=>`<span class="${i<=idx&&idx>=0?'on':''}">${l}<br>${t.times[ORDER[i]]||''}</span>`).join('')}</div></div>
   ${t.drv?`<div class="card"><h3>Conductor</h3><div class="drv"><div class="av">${t.drv.n.split(' ').map(w=>w[0]).join('')}</div><div><b>${t.drv.n}</b><div class="muted" style="font-size:12.5px">★ ${t.drv.r} · ${t.drv.car}</div></div><div class="plate"><small>FLORIDA</small><b>${t.drv.plate}</b></div></div><div style="display:flex;align-items:center;gap:10px;margin-top:12px"><button class="ghost" id="dProf">Ver perfil</button><span class="muted" style="font-size:12px">Nombre e inicial, carro y placa. Nunca su teléfono.</span></div></div>`:`<div class="card"><h3>Conductor</h3><div style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:var(--gold)"></span><b>${t.status==='sched'?'Un conductor la toma antes de la hora':'Buscando el conductor más cercano…'}</b></div></div>`}
   <div class="card"><h3>Ruta</h3><div class="rail"><div class="ring"></div><div><b>${t.from}</b><div class="muted" style="font-size:12px">Recogida</div></div><div><div class="conn"></div></div><div></div><div class="ring w"></div><div><b>${t.to}</b><div class="muted" style="font-size:12px">Destino</div></div></div>
-  <div class="kv" style="margin-top:14px"><span>Pasajero</span><b>${t.pax} · ${t.phone}</b><span>Precio</span><b>${fmt(t.price)} · cuenta de la agencia</b><span>Código</span><b>${t.status==='done'||t.status==='cancel'?'—':'4 8 2 7 · se lo das al pasajero'}</b></div></div>
+  <div class="kv" style="margin-top:14px"><span>Pasajero</span><b>${t.pax} · ${t.phone}</b><span>Precio</span><b>${fmt(t.price)} · cuenta de la agencia</b><span>Código</span><b>${t.status==='done'||t.status==='cancel'?'—':pinOf(t).split('').join(' ')+(t.status==='intrip'?' · ya se usó al recoger':' · se lo das al pasajero')}</b></div></div>
   ${t.flight?`<div class="card"><h3>Vuelo <small style="font-weight:500;color:var(--mute)">· se sigue en vivo</small></h3>${flightCard(t.flight)}</div>`:''}${t.cruise?`<div class="card"><h3>Crucero</h3><div class="flh">${t.cruise.k==='other'?'':`<img src="img/cl/${t.cruise.k}.png" alt="">`}<div><b>${t.cruise.n}</b><span>PortMiami · Terminal ${t.cruise.term}${t.cruise.ship?' · '+t.cruise.ship:''}</span></div></div><p class="muted xs">El conductor ${t.cruise.pickup?'recoge al pasajero':'deja al pasajero'} en la acera de la Terminal ${t.cruise.term}.</p></div>`:''}
   <div class="acts">${['search','assigned','sched'].includes(t.status)?'<button class="ghost">Cambiar hora o dirección</button>':''}<button class="ghost" id="dShare">Enviar enlace al pasajero</button><button class="ghost" id="dCruise">Escribir a Cruise</button><button class="ghost" id="dDrv" ${canDriverChat(t)?'':'disabled style="opacity:.45;cursor:not-allowed" title="Se habilita cuando haya un conductor asignado"'}>${canDriverChat(t)?'Escribir al conductor':'Conductor: aún sin asignar'}</button>${['search','assigned','sched'].includes(t.status)?'<button class="ghost red" id="dCancel">Cancelar viaje</button>':''}</div></div>
   <div class="map" style="height:620px">${mapSvg([t])}<div class="mchip" id="dChip"><b>${chipText(t)}</b><span>${t.drv?t.drv.car+' · '+t.drv.plate:'Cruise está asignando un conductor'}</span></div></div></div>`;
@@ -537,18 +664,18 @@ function render(){
   if(canDriverChat(t))$('#dDrv').onclick=()=>{S.chat='drv-'+t.id;go('msgs');};
  }
  else if(S.page==='map'){
-  const act=S.trips.filter(t=>LIVE.includes(t.status));
-  m.innerHTML=head('Mapa en vivo','Los conductores que llevan viajes de tu agencia, en tiempo real')+`<div class="map" style="height:calc(100vh - 160px);min-height:520px">${mapSvg(act,innerWidth>760?340:36)}
-  <div class="mlist"><div class="mh"><span class="dot"></span><b>Conductores con viaje · ${act.length}</b></div>${act.map(t=>`<div class="mrow" data-id="${t.id}">${chip(t.status)}<div><b>${t.drv?t.drv.n:'—'} · #${t.id}</b><span>${t.pax} · ${t.drv?t.drv.plate:''}</span></div><em data-eta="${t.id}">${etaText(t)}</em></div>`).join('')||'<div class="muted" style="padding:8px 2px">Ningún conductor lleva un viaje tuyo ahora.</div>'}</div></div>`;
-  bindRows();
+  const act=S.trips.filter(t=>LIVE.includes(t.status)),ml=$('.mlist'),my=ml?ml.scrollTop:0;
+  m.innerHTML=head('Mapa en vivo','Los conductores que llevan viajes de tu agencia, en tiempo real')+`<div class="map" style="height:calc(100vh - 160px);min-height:520px">${mapSvg(act,innerWidth>760?340:36,{many:act.length>4})}
+  <div class="mlist"><div class="mh"><span class="dot"></span><b>Conductores con viaje · ${act.length}</b></div>${act.map(t=>`<div class="mrow s-${t.status}" data-id="${t.id}"><i class="md"></i><div><b>${t.drv?t.drv.n:'—'} · #${t.id}</b><span>${t.pax} · ${t.drv?t.drv.plate:''}</span></div><em data-eta="${t.id}">${etaText(t)}</em></div>`).join('')||'<div class="muted" style="padding:8px 2px">Ningún conductor lleva un viaje tuyo ahora.</div>'}</div></div>`;
+  $('.mlist').scrollTop=my;bindRows();
  }
  else if(S.page==='bill'){
   const rows=billRows(),spent=decSpent();S.btab=S.btab||'trips';
   const nov=invNov(),dec=invDec();
   m.innerHTML=head('Facturación','Diciembre 2026 · se factura el día 1 de cada mes')+
-  `<div class="kpis"><div class="kpi"><span>Gastado este mes</span><b>${fmt(spent)}</b></div><div class="kpi"><span>Crédito disponible</span><b>$3,715.40</b></div><div class="kpi"><span>Viajes facturables</span><b>${rows.length+21}</b></div><div class="kpi"><span>Próxima factura</span><b>1 ene</b></div></div>
+  `<div class="kpis"><div class="kpi"><span>Gastado este mes</span><b>${fmt(spent)}</b></div><div class="kpi"><span>Crédito disponible</span><b>$3,715.40</b></div><div class="kpi"><span>Viajes facturables</span><b>${rows.length+S.prev}</b></div><div class="kpi"><span>Próxima factura</span><b>1 ene</b></div></div>
   <div class="btabs"><button class="${S.btab==='trips'?'on':''}" data-bt="trips">Viajes y recibos</button><button class="${S.btab==='inv'?'on':''}" data-bt="inv">Facturas</button></div>
-  ${S.btab==='trips'?`<div class="card"><h3>Viajes del mes <small><button class="ghost" id="bCsv">Descargar CSV</button></small></h3><table class="btab"><tr><th>Fecha</th><th>#</th><th>Pasajero</th><th>Ruta</th><th>Carro</th><th style="text-align:right">Monto</th><th></th></tr>${rows.map(r=>`<tr class="rc" data-rc="${r.id}"><td>${r.date} · ${r.time}</td><td>${r.id}</td><td>${r.pax}</td><td class="muted">${r.from.split(' — ')[0]} → ${r.to.split(' — ')[0]}</td><td>${r.tier}</td><td style="text-align:right">${fmt(r.price)}</td><td style="text-align:right"><span class="vr">Ver recibo ›</span></td></tr>`).join('')}<tr><td colspan="7" class="muted">+ 21 viajes anteriores de diciembre · todos con su recibo</td></tr></table></div>`
+  ${S.btab==='trips'?`<div class="card"><h3>Viajes del mes <small><button class="ghost" id="bCsv">Descargar CSV</button></small></h3><table class="btab"><tr><th>Fecha</th><th>#</th><th>Pasajero</th><th>Ruta</th><th>Carro</th><th style="text-align:right">Monto</th><th></th></tr>${rows.map(r=>`<tr class="rc" data-rc="${r.id}"><td>${r.date} · ${r.time}</td><td>${r.id}</td><td>${r.pax}</td><td class="muted">${r.from.split(' — ')[0]} → ${r.to.split(' — ')[0]}</td><td>${r.tier}</td><td style="text-align:right">${fmt(r.price)}</td><td style="text-align:right"><span class="vr">Ver recibo ›</span></td></tr>`).join('')}<tr><td colspan="7" class="muted">+ ${S.prev} viajes anteriores de diciembre · todos con su recibo</td></tr></table></div>`
   :`<div class="card"><h3>Facturas</h3>
    <div class="inv" data-inv="dec"><div class="ii">${DOCI}</div><div><b>${dec.name}</b><span>En curso · se emite el ${dec.issued}</span></div><span class="pill open">En curso</span><div class="amt">${fmt(dec.total)}</div><span class="vr dl">Ver ›</span></div>
    <div class="inv" data-inv="nov"><div class="ii">${DOCI}</div><div><b>${nov.name} · ${nov.no}</b><span>${nov.rows.length} viajes · emitida ${nov.issued}</span></div><span class="pill paid">Pagada</span><div class="amt">${fmt(nov.total)}</div><span class="vr dl">Ver ›</span></div>
@@ -608,7 +735,7 @@ function render(){
   $('#aView').onclick=()=>setRole('agencyadmin');
  }
 }
-function chipText(t){return {search:'Buscando conductor',assigned:'Conductor asignado',enroute:`Llega en ${Math.max(1,Math.ceil(7*(1-(t.prog||0))))} min`,arrived:'Tu pasajero ya puede salir',intrip:`Llega al destino en ${Math.max(1,Math.ceil(16*(1-(t.prog||0))))} min`,done:'Viaje terminado',sched:'Reserva confirmada',cancel:'Viaje cancelado'}[t.status]}
+function chipText(t){return {search:'Buscando conductor',assigned:'Conductor asignado',enroute:`Llega en ${minsLeft(t)} min`,arrived:'Tu pasajero ya puede salir',intrip:`Llega al destino en ${minsLeft(t)} min`,done:'Viaje terminado',sched:'Reserva confirmada',cancel:'Viaje cancelado'}[t.status]}
 
 /* ---------- real-time simulation ---------- */
 
@@ -696,7 +823,7 @@ function fareLines(r){const[b,pm]=TPOS[r.tier]||TPOS.Standard,tm=+(r.min*pm).toF
 function addMin(tm,m){const x=tm.match(/(\d+):(\d+) (AM|PM)/);if(!x)return '—';let h=+x[1]%12+(x[3]==='PM'?12:0);return clk(h*60+(+x[2])+m);}
 function showReceipt(r){const f=fareLines(r);logAct(`abrió el recibo del viaje #${r.id}`);
  const o=overlay(`<div class="rcpt"><button class="x" data-close>✕</button>
- <div class="rch"><img src="logo.png" alt="Cruise in Ride"><span class="rk">RECIBO</span></div>
+ <div class="rch"><img src="img/vega_logo.png" alt="Smooth Transfers"><span class="rk">Invoice by Cruiseinride</span></div>
  <div class="rtop"><div><h3>Viaje #${r.id}</h3><div class="sub">${r.date==='Hoy'?'Hoy, 22 dic 2026':r.date+' 2026'} · ${r.tier}</div></div><div><div class="big">${fmt(r.price)}</div><div class="sub" style="text-align:right"><span class="pill paid">Cuenta de la agencia</span></div></div></div>
  ${/MIA/.test(r.from+r.to)?`<div class="rmap">${mapSvg([{...r,status:'done',times:{}}])}</div>`:''}
  <div class="rsec"><h4>Ruta</h4><div class="rrail"><div class="ring"></div><b>${r.from}</b><time>${r.time}</time><div class="cn"></div><div></div><div></div><div class="ring w"></div><b>${r.to}</b><time>${addMin(r.time,r.min)}</time></div></div>
@@ -711,13 +838,13 @@ function invNov(){const rows=NOVT.map(([d,tier,price,w],i)=>({id:1001+i*2,date:d
  const byTier={};rows.forEach(r=>{byTier[r.tier]=byTier[r.tier]||{n:0,v:0};byTier[r.tier].n++;byTier[r.tier].v+=r.price-r.wait;});
  const wait=rows.reduce((a,r)=>a+r.wait,0),canc=5,total=rows.reduce((a,r)=>a+r.price,0)+canc;
  return {no:'INV-2026-11',name:'Noviembre 2026',period:'1 – 30 nov 2026',issued:'1 dic 2026',due:'16 dic 2026',paid:'8 dic 2026 · transferencia ACH ••4421',rows,byTier,wait,canc,total};}
-function decSpent(){return billRows().reduce((a,r)=>a+r.price,0)+1012.4;}
+function decSpent(){return billRows().reduce((a,r)=>a+r.price,0)+S.base-DEC.reduce((a,r)=>a+r.price,0);}
 function invDec(){const rows=billRows();
  return {no:'Borrador',name:'Diciembre 2026',period:'1 – 31 dic 2026',issued:'1 ene 2027',due:'16 ene 2027',paid:null,rows,extra:21,total:decSpent(),draft:true};}
 function showInvoice(v){logAct(`abrió la factura ${v.name}`);
  const tiers=v.byTier?Object.entries(v.byTier):[];
  const o=overlay(`<div class="invdoc"><button class="x" data-close>✕</button>
- <div class="invh"><img src="logo.png" alt="Cruise in Ride"><div class="t"><h3>Factura ${v.draft?'(en curso)':v.no}</h3><div>${v.name} · ${v.period}</div><div style="margin-top:8px"><span class="pill ${v.paid?'paid':'open'}">${v.paid?'Pagada':'En curso'}</span></div></div></div>
+ <div class="invh"><div><img src="img/vega_logo.png" alt="Smooth Transfers"><span class="by" style="margin-top:4px">Invoice by Cruiseinride</span></div><div class="t"><h3>Factura ${v.draft?'(en curso)':v.no}</h3><div>${v.name} · ${v.period}</div><div style="margin-top:8px"><span class="pill ${v.paid?'paid':'open'}">${v.paid?'Pagada':'En curso'}</span></div></div></div>
  <div class="inv3"><div><small>Facturado a</small><b>Vega Smooth Transfers LLC</b><span>Brickell Ave, Miami, FL</span></div><div><small>${v.draft?'Se emite':'Emitida'}</small><b>${v.issued}</b><span>Vence ${v.due}</span></div><div><small>${v.paid?'Pagada':'Pago'}</small><b>${v.paid?v.paid.split(' · ')[0]:'Al emitirse'}</b><span>${v.paid?v.paid.split(' · ')[1]:'Transferencia o tarjeta'}</span></div></div>
  <div class="rsec"><h4>Viajes · ${v.rows.length+(v.extra||0)}</h4><table class="btab"><tr><th>Fecha</th><th>#</th><th>Pasajero</th><th>Carro</th><th style="text-align:right">Monto</th></tr>${v.rows.map(r=>`<tr><td>${r.date}</td><td>${r.id}</td><td>${r.pax}</td><td>${r.tier}</td><td style="text-align:right">${fmt(r.price)}</td></tr>`).join('')}${v.extra?`<tr><td colspan="5" class="muted">+ ${v.extra} viajes anteriores de diciembre · ${fmt(v.total-v.rows.reduce((a,r)=>a+r.price,0))}</td></tr>`:''}</table></div>
  <div class="invtot"><div class="rsec"><h4>Resumen</h4>${tiers.length?tiers.map(([k,x])=>`<div class="rln"><span>${k} · ${x.n} viaje${x.n>1?'s':''}</span><b>${fmt(x.v)}</b></div>`).join('')+`<div class="rln"><span>Espera después de los minutos gratis</span><b>${fmt(v.wait)}</b></div><div class="rln"><span>Cancelación tardía · 1</span><b>${fmt(v.canc)}</b></div>`:`<div class="rln"><span>${v.rows.length+(v.extra||0)} viajes hasta hoy</span><b>${fmt(v.total)}</b></div><div class="muted" style="font-size:12px">Se cierra el 31 dic. Lo que se sume después aparece aquí solo.</div>`}</div>
@@ -755,7 +882,8 @@ function createTrip(){const e=earliest(),err=t=>{$('#nErr').innerHTML=`<div clas
  S.trips.unshift(t);event(`Laura V. reservó #${id} para ${t.pax} · ${t.when}`);logAct(`reservó #${id} · ${t.tier} · ${t.when} · ${t.from.split(',')[0]} → ${t.to.split('—')[0].trim()}`);toast('Reserva confirmada',`#${id} · ${t.when}`);NF=null;go('detail',id);runResv(t);}
 /* demo: a driver takes the reservation, then the tracked flight runs late and the pickup moves on its own */
 const DRV_M={n:'Michael R.',car:'Toyota Camry negro',plate:'MRC·2K7',r:4.93,trips:1240,since:'2024',lvl:'Oro',langs:'Español · English',from:'Venezuela',praise:[['Amable',88],['Carro limpio',71],['Buena ruta',40]]};
-function refreshFor(t){if(S.page==='detail'&&S.sel===t.id||S.page==='trips'||S.page==='home')render();side();}
+/* the computer home is never drawn again whole: that dropped the route you were looking at and sent the list back to the top */
+function refreshFor(t){if(S.page==='home'&&$('.hp'))homeSync(t);else if(S.page==='detail'&&S.sel===t.id||S.page==='trips'||S.page==='home')render();side();}
 function runResv(t){setTimeout(()=>{if(t.status!=='sched')return;t.drv={...DRV_M};t.times.assigned=now();event(`${t.drv.n} tomó la reserva #${t.id}`);toast('Conductor asignado',`#${t.id} · ${t.drv.n} · ${t.when}`);refreshFor(t);
   if(t.flight&&t.flight.pickup)setTimeout(()=>flightLate(t,25),7000);},5000);}
 function flightLate(t,mins){if(!t)return;const f=t.flight;if(!f||t.status!=='sched'||f.status==='late')return;f.status='late';f.delay=mins;f.who=t.drv?t.drv.n:null;
@@ -763,17 +891,22 @@ function flightLate(t,mins){if(!t)return;const f=t.flight;if(!f||t.status!=='sch
  f.log=[[now(),`Vuelo ${f.c} ${f.num} retrasado ${mins} min · aterriza ${clk(f.land+mins)}`],[now(),`Recogida movida a las ${np}`],[now(),t.drv?`${t.drv.n} recibió el aviso en su app`:'El conductor lo verá al tomar la reserva']];
  event(`Vuelo ${f.c} ${f.num} de ${t.pax} (#${t.id}) retrasado ${mins} min · recogida ${np}`);toast(`Vuelo ${f.c} ${f.num} retrasado ${mins} min`,`#${t.id} · recogida a las ${np}${t.drv?' · '+t.drv.n+' ya fue avisado':''}`);
  if(S.chats['drv-'+t.id])S.chats['drv-'+t.id].push({f:'system',w:'Cruise',m:`Vuelo retrasado ${mins} min. Nueva hora de recogida: ${np}.`,t:now()});refreshFor(t);}
-function setStatus(t,s,msg,tt){t.status=s;t.times[s]=now();event(msg);toast(tt||ST[s][0],`#${t.id} · ${t.pax}`);
+function setStatus(t,s,msg,tt){t.status=s;t.times[s]=now();event(msg);if(!S.many)toast(tt||ST[s][0],`#${t.id} · ${t.pax}`); /* fifty rides: the list and the activity say it, a pop-up each time would not let you work */
+ if(s==='done'&&S.many){const q=NEXT(S,t,nowMin(),clk);if(q)setTimeout(()=>{if(q.drv)return startRide(q);setStatus(q,'search',`Buscando conductor para ${q.pax} (#${q.id})`);seekRide(q,45000);},0);}
  const r=document.querySelector(`.row[data-id="${t.id}"]`);if(r){r.outerHTML=tripRow(t);bindRows();const n=document.querySelector(`.row[data-id="${t.id}"]`);n&&n.classList.add('flash');}
- if(S.page==='detail'&&S.sel===t.id||S.page==='map'||S.page==='trips')render();side();bumpK();}
+ if(S.page==='detail'&&S.sel===t.id||S.page==='map'||S.page==='trips')render();side();bumpK();homeSync(t);}
 function bumpK(){if(S.page!=='home')return;const live=S.trips.filter(t=>['search','assigned','enroute','arrived','intrip'].includes(t.status)).length;const k=$('#k2');if(k&&k.textContent!=String(live)){k.textContent=live;k.classList.add('bump');setTimeout(()=>k.classList.remove('bump'),900);}}
 function runTrip(t){
  setTimeout(()=>{t.drv={n:'Michael R.',car:'Toyota Camry negro · 2024',plate:'CRZ·M24',r:4.97,trips:1240,since:'2024',lvl:'Oro',langs:'English · Español',from:'Miami',praise:[['Amable',212],['Carro limpio',188],['Manejo suave',140]]};setStatus(t,'assigned',`Michael R. aceptó el viaje #${t.id}`,'Conductor asignado');},3500);
  setTimeout(()=>{t.prog=0;t.ps=performance.now();t.pd=22000;t.fired=0;t.rot=null;setStatus(t,'enroute',`Michael R. va en camino a ${t.from.split(',')[0]}`,'En camino');},8000);
 }
-setInterval(()=>{const a=$('#ago');if(a)a.textContent='actualizado hace 1 s'},1000);
 // background life: the seeded in-trip ride finishes on its own
 {const t=S.trips.find(x=>x.id===1049);t.pd=480000;t.ps=performance.now()-.4*480000;}
+/* ?viajes=50: a busy day, fifty rides at the same time (many.js) */
+const MANYN=+new URLSearchParams(location.search).get('viajes')||0;
+if(MANYN>4&&window.MANY&&!/^#t=/.test(location.hash)){S.many=1;S.seq=1130;S.base=38214.6;S.prev=924;{const t=S.trips[0],c=m=>clk(Math.max(0,Math.min(1439,nowMin()+m)));t.when=`Hoy · ${c(-9)}`;t.times={search:c(-22),assigned:c(-21),enroute:c(-20),arrived:c(-11),intrip:c(-8)};}const nw=nowMin(),add=MANY(MANYN-1,nw,clk);S.trips=S.trips.filter(t=>t.id!==1047).slice(0,1).concat(add.filter(t=>t.status!=='done'),S.trips.filter(t=>t.status==='sched'),add.filter(t=>t.status==='done'));
+ let w=0;add.forEach(t=>{
+  if(t.status==='arrived')setTimeout(()=>board(t),14000+(w++)*17000);else if(t.status==='assigned')setTimeout(()=>startRide(t),9000);else if(t.status==='search')seekRide(t,24000+(w++)*21000);});}
 
 /* ---------- roles / demo bar ---------- */
 function setRole(r){setTimeout(fabSync,0);document.querySelectorAll('#demo button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
@@ -782,6 +915,9 @@ function setRole(r){setTimeout(fabSync,0);document.querySelectorAll('#demo butto
 document.querySelectorAll('#demo button').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
 $('#lgGo').onclick=()=>{toast('Bienvenida, Laura','Vega Smooth Transfers · Dispatcher');setRole('dispatcher');logAct('inició sesión desde Chrome · Miami');if(!S.lateArmed){S.lateArmed=1;setTimeout(()=>flightLate(S.trips.find(x=>x.id===1051),25),20000);}};
 S.feed=[{t:'1:41 PM',m:'Andrea M. (#1049) ya va en camino a MIA'},{t:'1:38 PM',m:'Carlos D. llegó por Andrea M. (#1049)'},{t:'12:02 PM',m:'Kevin R. reservó #1050 para mañana 9:30 AM'},{t:'10:41 AM',m:'Viaje #1047 terminado · $31.40'}];
+if(S.many)S.feed=S.trips.map(t=>t.status==='done'?[t.times.done,`Viaje #${t.id} terminado · ${fmt(t.price)}`]:t.status==='intrip'?[t.times.intrip,`${t.pax} (#${t.id}) ya va en camino a ${sht(t.to)}`]:t.status==='arrived'?[t.times.arrived,`${t.drv.n} llegó por ${t.pax} (#${t.id})`]:t.status==='enroute'?[t.times.enroute,`${t.drv.n} va en camino por ${t.pax} (#${t.id})`]:t.status==='search'?[t.times.search,`Viaje #${t.id} busca conductor · ${t.pax}`]:null).filter(x=>x&&x[0]).map(([t,m])=>({t,m,k:(q=>{const n=nowMin(),v=((+q[1]%12)+(q[3]==='PM'?12:0))*60+ +q[2];return v>n?v-1440:v;})(/(\d+):(\d+) (AM|PM)/.exec(t))})).sort((a,b)=>b.k-a.k).slice(0,30);
 const _render=render;render=function(){_render();fitMaps();};
-setRole('login');
+</script>
+<script src="phone.js?v=1229"></script>
+<script>if(!riderView())setRole('login');
 </script></body></html>
