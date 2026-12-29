@@ -1695,7 +1695,7 @@ function closeConoce(silent){
 }
 
 /* ── paso 6: día y hora ───────────────────────────────────────────── */
-var LEAD=40,STEP=5,DAYS=30;
+var LEAD=60,STEP=5,DAYS=30;
 function earliestMs(){var n=Date.now()+LEAD*60000,s=STEP*60000;return Math.ceil(n/s)*s;}
 function renderWhen(next){
   S.step=6;_render=null;
@@ -1963,7 +1963,7 @@ function reserve(){
   if(vfGate(function(){renderChoose({instant:true});}))return;
   var d=rideData();
   /* antes de CUALQUIER retención: con "solo reservas" no hay viaje para
-     ahora, y una reserva lleva ≥40 min (book.html ~L9904) */
+     ahora, y una reserva lleva ≥1 h (book.html ~L9904) */
   if(S.resOnly!==false&&!S.when){B2.toast(t('resOnlyToast'));renderWhen(function(){renderChoose();});return;}
   if(S.when&&S.when<Date.now()+LEAD*60000-60000){B2.toast(t('leadToast'),'err');renderWhen(function(){renderChoose();});return;}
   if(!qFor(S.tier)){B2.toast(t('priceErr'),'err');return;}
