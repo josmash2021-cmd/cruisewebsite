@@ -6,7 +6,7 @@
 <script>
 (async()=>{const say=(a,b)=>{document.getElementById('a').textContent=a;document.getElementById('b').textContent=b;document.getElementById('m').style.display='grid';addEventListener('hashchange',()=>location.reload());};
 const code=decodeURIComponent(location.hash.slice(1)).trim();if(!code)return say('Este enlace necesita su código','Ábrelo completo, tal como te lo enviaron.');
-let d;try{const r=await fetch('app.bin?v=5c44625329');if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer());}catch(e){return say('No se pudo abrir','Revisa tu conexión y vuelve a cargar la página.');}
+let d;try{const r=await fetch('app.bin?v=d31cf31a39');if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer());}catch(e){return say('No se pudo abrir','Revisa tu conexión y vuelve a cargar la página.');}
 let h;try{const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)),'AES-GCM',false,['decrypt']);h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12)));}catch(e){return say('Este código no es correcto','Ábrelo completo, tal como te lo enviaron.');}
 document.open();document.write(h);document.close();})();
 </script></body></html>
