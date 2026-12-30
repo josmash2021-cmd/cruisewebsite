@@ -650,7 +650,7 @@ html.lt .hp>.map .mcr em{color:#26262E;text-shadow:0 0 4px #fff}
 <div id="toasts"></div>
 
 <!-- LOGIN -->
-<section id="login">
+<section id="login" class="dk">
   <div class="lg">
     <div class="brand"><img src="logo.png" alt="Cruise in Ride" style="height:58px"><small>PARTNERS</small></div>
     <h1>Acceso del equipo</h1>
@@ -1430,6 +1430,6 @@ setInterval(()=>{if(!ph())return;const c=$('#phc');if(c)c.textContent=now();S.tr
 })();
 
 </script>
-<script>/* on the computer the menu stays dark in both themes (.dk, see _mk_light.py) */{const q=matchMedia('(min-width:761px)'),f=()=>$('#side').classList.toggle('dk',q.matches);f();q.addEventListener('change',f);}
+<script>/* .dk = always dark, see _mk_light.py: the login, and on the computer the menu */{const q=matchMedia('(min-width:761px)'),f=()=>$('#side').classList.toggle('dk',q.matches);f();q.addEventListener('change',f);}
 if(!riderView())setRole('login');
 </script></body></html>
