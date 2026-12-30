@@ -1,1 +1,7 @@
 theme_export__*/
+
+# Partners demo: the readable page and its code stay on this computer; only the encrypted page is published (see _build.mjs)
+partners-smoothtransfers/src.html
+partners-smoothtransfers/*.js
+partners-smoothtransfers/*.css
+partners-smoothtransfers/_*
