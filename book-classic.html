@@ -8785,9 +8785,9 @@ setTimeout(_vrPfKick,1200);
       function _vrMinAllowed(){
         var n=new Date();
         if(_schedDate&&(_schedDate.getFullYear()!==n.getFullYear()||_schedDate.getMonth()!==n.getMonth()||_schedDate.getDate()!==n.getDate()))return{h:0,m:0};
-        /* 2026-12-05: como la app, al menos 1 hora de anticipación, subido
+        /* 2026-12-05: como la app, al menos 40 min de anticipación, subido
            a la siguiente :00/:30 (antes podía quedar a 1 min). */
-        n.setMinutes(n.getMinutes()+60,0,0);
+        n.setMinutes(n.getMinutes()+40,0,0);
         var mi=n.getMinutes(),ad=mi%30?(30-mi%30):0;
         n.setMinutes(mi+ad,0,0);
         return {h:n.getHours(),m:n.getMinutes()};
@@ -9908,7 +9908,7 @@ setTimeout(_vrPfKick,1200);
            sin quote válida, un $0 es error de precio y no se crea nada */
         var _dSel=_getRideData();
         /* 2026-12-05: antes de CUALQUIER retención — con "solo reservas" no hay
-           viaje para ahora, y una reserva lleva ≥1 h (el servidor rechaza
+           viaje para ahora, y una reserva lleva ≥40 min (el servidor rechaza
            <30 DESPUÉS de cobrar la retención). */
         var _esW=(currentLang==='es');
         if(window.__VR_RES_ONLY!==false&&!window.__vrScheduleActive){
@@ -9919,8 +9919,8 @@ setTimeout(_vrPfKick,1200);
         if(window.__vrScheduleActive){
           var _wd=(_dSel.metadata&&_dSel.metadata.date)||'',_wt=(_dSel.metadata&&_dSel.metadata.time)||'';
           var _wAt=(_wd&&_wt)?new Date(_wd+'T'+_wt):null;
-          if(!_wAt||isNaN(_wAt.getTime())||_wAt.getTime()<Date.now()+59*60000){
-            _vrToast(_esW?'Elige una hora con al menos 1 hora de anticipación.':'Pick a time at least 1 hour from now.','err');
+          if(!_wAt||isNaN(_wAt.getTime())||_wAt.getTime()<Date.now()+40*60000){
+            _vrToast(_esW?'Elige una hora con al menos 40 minutos de anticipación.':'Pick a time at least 40 minutes from now.','err');
             if(window.__vrOpenSchedule)window.__vrOpenSchedule();
             return;
           }
