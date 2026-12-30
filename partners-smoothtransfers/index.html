@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#141926">
-<title>Smooth Transfers · Dispatcher by Cruiseinride</title><meta property="og:title" content="Smooth Transfers · Dispatcher by Cruiseinride"><meta property="og:description" content="Panel de viajes"><link rel="icon" type="image/png" href="img/vega_mark.png">
-<style>html,body{margin:0;height:100%;background:#141926;color:#F3F5FA;font:15px/1.5 system-ui,sans-serif}#m{height:100%;display:none;place-content:center;justify-items:center;text-align:center;padding:24px;box-sizing:border-box}#m img{width:190px;margin-bottom:26px}#m b{font-size:19px}#m span{color:#98A2B7;max-width:320px;margin-top:6px}</style></head><body>
-<div id="m"><img src="img/vega_logo.png" alt="Smooth Transfers"><b id="a"></b><span id="b"></span></div>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0B0B0F">
+<title>Cruise Partners</title><meta property="og:title" content="Cruise Partners"><meta property="og:description" content="Panel de viajes"><link rel="icon" type="image/png" href="img/logo_mark.png">
+<style>html,body{margin:0;height:100%;background:#0B0B0F;color:#EDEDF2;font:15px/1.5 system-ui,sans-serif}#m{height:100%;display:none;place-content:center;justify-items:center;text-align:center;padding:24px;box-sizing:border-box}#l{display:flex;align-items:center;gap:12px;margin-bottom:26px}#l img{height:58px}#l small{font-size:11px;font-weight:800;letter-spacing:1.6px;color:#E8C547;padding-left:12px;border-left:1px solid rgba(232,197,71,.35)}#m b{font-size:19px}#m span{color:#8C8C96;max-width:320px;margin-top:6px}</style></head><body>
+<div id="m"><div id="l"><img src="logo.png" alt="Cruise in Ride"><small>PARTNERS</small></div><b id="a"></b><span id="b"></span></div>
 <script>
 (async()=>{const say=(a,b)=>{document.getElementById('a').textContent=a;document.getElementById('b').textContent=b;document.getElementById('m').style.display='grid';addEventListener('hashchange',()=>location.reload());};
 const code=decodeURIComponent(location.hash.slice(1)).trim();if(!code)return say('Este enlace necesita su código','Ábrelo completo, tal como te lo enviaron.');
-let d;try{const r=await fetch('app.bin?v=a18073d373');if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer());}catch(e){return say('No se pudo abrir','Revisa tu conexión y vuelve a cargar la página.');}
+let d;try{const r=await fetch('app.bin?v=5c44625329');if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer());}catch(e){return say('No se pudo abrir','Revisa tu conexión y vuelve a cargar la página.');}
 let h;try{const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)),'AES-GCM',false,['decrypt']);h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12)));}catch(e){return say('Este código no es correcto','Ábrelo completo, tal como te lo enviaron.');}
 document.open();document.write(h);document.close();})();
 </script></body></html>
