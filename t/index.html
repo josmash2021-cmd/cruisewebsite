@@ -6,7 +6,7 @@
 <script>
 // A ride's link carries a long key: its page is the server's own (/track).
 const key=location.hash.slice(1);
-if(/^[A-Za-z0-9_-]{30,80}$/.test(key))location.replace('https://cruiseapp2-production.up.railway.app/track/'+key);
+if(/^[A-Za-z0-9_-]{30,80}$/.test(key))location.replace('https://partners.cruiseinride.com/track/'+key);
 else document.getElementById('no').hidden=false;
 addEventListener('hashchange',()=>location.reload());
 </script></body></html>
