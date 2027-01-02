@@ -473,7 +473,9 @@ function initMap(){
     attributionControl:false,antialias:false,trackResize:false,
     /* la cámara se inclina sola al dibujar la ruta (dueño 2026-12-22); el dedo nunca inclina */
     maxPitch:45,dragRotate:false,pitchWithRotate:false,touchPitch:false,
-    fadeDuration:120,cooperativeGestures:false,keyboard:false
+    fadeDuration:120,cooperativeGestures:false,keyboard:false,
+    /* lo ya bajado se queda a mano: al alejarse hay con qué pintar */
+    maxTileCacheSize:600
   });
   try{map.touchZoomRotate.disableRotation();}catch(_){}
   map.on('style.load',function(){
@@ -488,6 +490,17 @@ function initMap(){
     Object.keys(ROUTES).forEach(function(id){var r=ROUTES[id];_addRouteLayers(id,r.coords,r.o,false);});
   });
   map.once('load',function(){B2.map=map;_mapResolve(map);});
+  /* El mapa completo desde el primer momento (dueño 2027-01-02: al elegir un
+     aeropuerto o un puerto la vista se aleja y el mapa quedaba a medio
+     cargar unos segundos, con un solo cuadro pintado). En cuanto el mapa
+     descansa se bajan, sin mover nada, los cuadros de la zona vista de lejos:
+     cuando la cámara se aleja ya hay mapa que mostrar. */
+  map.once('idle',function(){
+    try{var c0=map.getCenter();
+      map.easeTo({center:c0,zoom:9.4,pitch:0,bearing:0,duration:1200,preloadOnly:true});
+      setTimeout(function(){try{map.easeTo({center:c0,zoom:11.6,pitch:0,bearing:0,duration:600,preloadOnly:true});}catch(_){}},900);
+    }catch(_){}
+  });
   /* los rótulos se reacomodan al terminar cualquier movimiento (también los de trip.js) */
   var _lsT=0;
   map.on('moveend',function(){clearTimeout(_lsT);_lsT=setTimeout(_labelSides,80);});
@@ -741,7 +754,10 @@ function fit(coords,o){
     }
     var b=new mapboxgl.LngLatBounds(coords[0],coords[0]);
     for(var i=1;i<coords.length;i++)b.extend(coords[i]);
-    map.fitBounds(b,{padding:pad,maxZoom:o.maxZoom||16.2,bearing:0,pitch:o.pitch!=null?o.pitch:REST_PITCH,linear:true,duration:dur,easing:_ease,essential:true});
+    var fo={padding:pad,maxZoom:o.maxZoom||16.2,bearing:0,pitch:o.pitch!=null?o.pitch:REST_PITCH,linear:true,duration:dur,easing:_ease,essential:true};
+    /* primero se piden los cuadros de donde va a quedar la cámara: llegan mientras vuela */
+    if(dur){try{map.fitBounds(b,Object.assign({},fo,{preloadOnly:true}));}catch(_){}}
+    map.fitBounds(b,fo);
     if(!dur){_labelSides();_ensureWhole(coords,seq,0);}
     else map.once('moveend',function(){_ensureWhole(coords,seq,0);});
   });
