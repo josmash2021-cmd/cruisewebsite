@@ -56,13 +56,19 @@ function Scene(m){
 }
 /* cam: {yaw(rad),pitch(rad),x,y,k,zx,w,h} ; st: {sel,level('dep'|'arr'),t,mix(0..1 selección),car} */
 Scene.prototype.project=function(cam,x,y,z){
-  var dx=x-cam.x,dy=y-cam.y,c=Math.cos(cam.yaw),s=Math.sin(cam.yaw),u=dx*c-dy*s,v=dx*s+dy*c,p=1/(1+v/cam.far);
+  var dx=x-cam.x,dy=y-cam.y,c=Math.cos(cam.yaw),s=Math.sin(cam.yaw),u=dx*c-dy*s,v=Math.max(dx*s+dy*c,-cam.far*.86),p=1/(1+v/cam.far);
   return [cam.cx+u*cam.k*p,cam.cy-(v*Math.sin(cam.pitch)+z*cam.zx*Math.cos(cam.pitch))*cam.k*p,v];
 };
 Scene.prototype.paint=function(g,cam,st){
   var me=this,F=[],c=Math.cos(cam.yaw),s=Math.sin(cam.yaw),sp=Math.sin(cam.pitch),cp=Math.cos(cam.pitch)*cam.zx,k=cam.k,far=cam.far;
   function R(p){var dx=p[0]-cam.x,dy=p[1]-cam.y;return [dx*c-dy*s,dx*s+dy*c];}
-  function S(q,z){var p=1/(1+q[1]/far);return [cam.cx+q[0]*k*p,cam.cy-(q[1]*sp+z*cp)*k*p];}
+  /* Lo que queda detrás de la cámara no se proyecta: con la perspectiva se
+     daba vuelta y tapaba el cuadro entero (Terminal V de PortMiami,
+     2027-01-02). Nada pasa de NEAR, y la tierra se corta ahí. */
+  var NEAR=-far*.86;
+  function S(q,z){var v=q[1]<NEAR?NEAR:q[1],p=1/(1+v/far);return [cam.cx+q[0]*k*p,cam.cy-(v*sp+z*cp)*k*p];}
+  /* el barco de otra terminal que queda delante de la elegida se baja, como los garajes */
+  var selV=null;if(st.sel)(me.m.terms||[]).forEach(function(x){if(x.id===st.sel&&x.c)selV=R(x.c)[1];});
   function face(d,pts,fill,stroke,lw){F.push([d,pts,fill,stroke,lw]);}
   var vis=function(a){return a>.01;};
   var sel=st.sel,mixS=st.mix||0,lv=st.level;
@@ -110,7 +116,7 @@ Scene.prototype.paint=function(g,cam,st){
       F.push([(p[1]+q[1])/2+(deck?-ROAD*.25-.2:ROAD*2-.2),[S(p,z+.05),S(q,z+.05)],null,rgb(col,.95*fade),Math.max(1.2,k*2)]);}
   }
   me.items.forEach(function(it){
-    if(it.k==='land'){var q=it.p.map(R);face(1e6,q.map(function(p){return S(p,0);}),rgb([27,37,64]),'rgba(146,176,232,.55)',1.2);}
+    if(it.k==='land'){var q=slab(it.p.map(R),NEAR*.93,1e9);if(q.length>2)face(1e6,q.map(function(p){return S(p,0);}),rgb([27,37,64]),'rgba(146,176,232,.55)',1.2);}
     else if(it.k==='road')street(it.l,0,8,C.road,1,false);
     else if(it.k==='b'){
       var on=!it.g&&sel&&(!it.id||(','+it.id+',').indexOf(','+sel+',')>=0),t=on?mixS:0;
@@ -120,10 +126,10 @@ Scene.prototype.paint=function(g,cam,st){
     }
     else if(it.k==='fig')prism(it.p,it.z,it.h,C.plane,[120,132,160],60,1);
     else if(it.k==='ship'){
-      var h=it.s,on2=sel&&it.id===sel,tt=on2?mixS:0,sc=h[3]||1;
-      prism(placed(SHIP,h[0],h[1],h[2]*D2R,sc),0,13,[226,232,244],mix([44,60,104],C.goldW,tt*.5),500,1);
-      [[.9,13,9],[.8,22,8],[.66,30,7]].forEach(function(d){prism(placed(SHIP.map(function(p){return [p[0]*.86,p[1]*d[0]-4];}),h[0],h[1],h[2]*D2R,sc),d[1],d[2],[238,242,250],[196,206,226],500,1,'rgba(40,70,130,.5)');});
-      prism(placed([[-5,-50],[5,-50],[5,-34],[-5,-34]],h[0],h[1],h[2]*D2R,sc),37,10,mix([210,60,60],C.gold,tt),[168,44,44],500,1);
+      var h=it.s,on2=sel&&it.id===sel,tt=on2?mixS:0,sc=h[3]||1,lo=!on2&&selV!=null&&R([h[0],h[1]])[1]<selV?1-.93*mixS:1;
+      prism(placed(SHIP,h[0],h[1],h[2]*D2R,sc),0,13*lo,[226,232,244],mix([44,60,104],C.goldW,tt*.5),500,1);
+      [[.9,13,9],[.8,22,8],[.66,30,7]].forEach(function(d){prism(placed(SHIP.map(function(p){return [p[0]*.86,p[1]*d[0]-4];}),h[0],h[1],h[2]*D2R,sc),d[1]*lo,d[2]*lo,[238,242,250],[196,206,226],500,1,'rgba(40,70,130,.5)');});
+      prism(placed([[-5,-50],[5,-50],[5,-34],[-5,-34]],h[0],h[1],h[2]*D2R,sc),37*lo,10*lo,mix([210,60,60],C.gold,tt),[168,44,44],500,1);
     }
   });
   var depOn=lv==='dep'||!me.two,arrOn=lv==='arr'||!me.two,dim=.62;
