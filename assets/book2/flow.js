@@ -613,6 +613,20 @@ function dedupeRows(rows){
   return out;
 }
 var AIR_RX=/aeropuerto|airport|aeroport|\baero\b/;
+/* Un lugar que solo LLEVA el nombre del aeropuerto (viaje #910, 2027-01-02:
+   el buscador ofreció "Miami international airport" en una casa de Pembroke
+   Pines, a 19 millas; la pasajera lo eligió y pagó 30 millas en vez de 57).
+   Si el nombre EMPIEZA con el de uno de nuestros aeropuertos, es ese
+   aeropuerto: el de la lista, nunca el punto que trae el buscador. */
+function aptNamed(name){
+  var n=canon(name);if(!AIR_RX.test(n))return null;
+  for(var i=0;i<AIRPORTS.length;i++){
+    var a=AIRPORTS[i],k=canon(a.name);if(k.indexOf('international')<0)continue;
+    var c=k.replace(/ international.*$/,'');
+    if(n.indexOf(k)===0||n.indexOf('aeropuerto internacional de '+c)===0||n.indexOf('aeropuerto internacional '+c)===0)return a;
+  }
+  return null;
+}
 function rankRows(q,rows,riderState){
   var query=canon(q),tokens=query.split(' ').filter(Boolean),num=(query.match(/^\d+/)||[])[0];
   var aptIntent=AIR_RX.test(query)||/^[a-z]{3}$/.test(query);
@@ -698,11 +712,7 @@ function renderSearch(which,mode){
       }
       /* el botón Aeropuerto: todos los de los estados donde Cruise recoge */
       if(mode==='airport'&&!qq){var mine=aps.filter(function(a){return stateOk(a.cityState.split(', ')[1]);});if(mine.length)aps=mine;}
-      aps.slice(0,mode==='airport'&&!qq?14:MAX_ROWS).forEach(function(a){
-        var cs=a.cityState.split(', ');
-        rows.push({meta:{curated:true,apt:true,lat:a.lat,lng:a.lng,state:cs[1]||null,city:canon(cs[0]+' '+(cs[1]||'')),mi:isFinite(o.lat)?km(o,a)*0.621371:null,extra:a.code+' airport aeropuerto aeropuerto internacional international'},
-          icon:IC.plane,main:a.name+' ('+a.code+')',sub:a.cityState,dist:distLabel(a),go:function(){pickPlace(which,{lat:a.lat,lng:a.lng,name:a.name,address:a.name+', '+a.cityState,sub:a.cityState,state:(a.cityState.split(', ')[1]||null),category:'airport',airportCode:a.code});}});
-      });
+      aps.slice(0,mode==='airport'&&!qq?14:MAX_ROWS).forEach(function(a){rows.push(aptRow(a));});
     }
     if(mode==='port'||/(^|\s)(puerto|port|crucero|cruise)/.test(ql)){
       PORTS.forEach(function(p){var op=zl();rows.push({meta:{curated:true,lat:p.lat,lng:p.lng,state:p.state,city:cityOfText(p.address),mi:isFinite(op.lat)?km(op,p)*0.621371:null,extra:'port puerto crucero cruise terminal'},icon:IC.ship,main:p.name,sub:p.address,dist:distLabel(p),go:function(){pickPlace(which,{lat:p.lat,lng:p.lng,name:p.name,address:p.address,sub:p.address,state:p.state,kind:'port'});}});});
@@ -711,6 +721,11 @@ function renderSearch(which,mode){
       recents().forEach(function(r){rows.push({icon:r.airport?IC.plane:(r.kind==='port'?IC.ship:IC.pin),main:r.name||String(r.address).split(',')[0],sub:r.sub||r.address,dist:distLabel(r),go:function(){pickPlace(which,{lat:r.lat,lng:r.lng,address:r.address,name:r.name,sub:r.sub,state:r.state,kind:r.kind,category:r.airport?'airport':''});}});});
     }
     return rows;
+  }
+  function aptRow(a){
+    var o=zl(),cs=a.cityState.split(', ');
+    return {meta:{curated:true,apt:true,code:a.code,lat:a.lat,lng:a.lng,state:cs[1]||null,city:canon(cs[0]+' '+(cs[1]||'')),mi:isFinite(o.lat)?km(o,a)*0.621371:null,extra:a.code+' airport aeropuerto aeropuerto internacional international'},
+      icon:IC.plane,main:a.name+' ('+a.code+')',sub:a.cityState,dist:distLabel(a),go:function(){pickPlace(which,{lat:a.lat,lng:a.lng,name:a.name,address:a.name+', '+a.cityState,sub:a.cityState,state:(a.cityState.split(', ')[1]||null),category:'airport',airportCode:a.code});}};
   }
   function finish(q,rows){
     var rs=(S.pickup&&S.pickup.state)||(S.gps&&S.gps.state)||null;
@@ -731,6 +746,9 @@ function renderSearch(which,mode){
       suggest(q,_acAbort&&_acAbort.signal).then(function(sugs){
         var rows=base(q);
         sugs.forEach(function(s){
+          /* lleva el nombre de uno de nuestros aeropuertos: sale el de la lista */
+          var named=aptNamed(s.name||'');
+          if(named){if(!rows.some(function(r){return r.meta&&r.meta.apt&&r.meta.code===named.code;}))rows.push(aptRow(named));return;}
           var isPoi=s.feature_type==='poi'||!!(s.poi_category&&s.poi_category.length);
           var main=s.name||s.full_address||s.place_formatted||'';
           var sub=isPoi?(s.full_address||s.place_formatted||''):(s.place_formatted||s.full_address||'');
@@ -857,6 +875,13 @@ function rezoneWhen(){
 /* fija recogida o destino y sigue el flujo */
 function pickPlace(which,p){
   abortAc();
+  /* un reciente guardado, un lugar tocado en el mapa o lo que venga: con el
+     nombre de un aeropuerto nuestro pero lejos de él, es el aeropuerto */
+  if(!p.airportCode){
+    var fk=aptNamed(p.name||String(p.address||'').split(',')[0]);
+    if(fk&&isFinite(p.lat)&&km({lat:+p.lat,lng:+p.lng},fk)>8)
+      p={lat:fk.lat,lng:fk.lng,name:fk.name,address:fk.name+', '+fk.cityState,sub:fk.cityState,state:(fk.cityState.split(', ')[1]||null),category:'airport',airportCode:fk.code};
+  }
   if(p.airportCode&&!p._pt){
     var a0=airportByCode(p.airportCode);
     if(a0){airportPoint(a0).then(function(pt){if(pt){p.lat=pt.lat;p.lng=pt.lng;if(pt.address)p.address=pt.address;}p._pt=1;pickPlace(which,p);});return;}

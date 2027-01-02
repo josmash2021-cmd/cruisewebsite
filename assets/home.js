@@ -826,6 +826,21 @@
             '&access_token=' + mapboxgl.accessToken;
           fetch(url).then(function (r) { return r.json(); }).then(function (data) {
             var feats = (data && data.features) || [];
+            /* Un lugar que solo lleva el nombre de un aeropuerto (viaje #910:
+               "Miami international airport" en una casa de Pembroke Pines, a
+               19 millas): si no está en el aeropuerto, no sale. */
+            var APTS = [["miami international airport",25.7959,-80.287],["orlando international airport",28.4312,-81.3081],["tampa international airport",27.9755,-82.5332],["jacksonville international airport",30.4941,-81.6879],["southwest florida international",26.5362,-81.7552],["john f. kennedy international",40.6413,-73.7781],["newark liberty international",40.6895,-74.1745],["los angeles international",33.9416,-118.4085],["san francisco international",37.6213,-122.379],["san diego international",32.7338,-117.1933],["san josÃ© mineta international",37.3639,-121.9289],["oakland international airport",37.7213,-122.2207],["sacramento international",38.6954,-121.5908],["chicago o'hare international",41.9742,-87.9073],["chicago midway international",41.7868,-87.7522],["dallas/fort worth international",32.8998,-97.0403],["austin-bergstrom international",30.1945,-97.6699],["san antonio international",29.5337,-98.4698],["harry reid international",36.084,-115.1537],["denver international airport",39.8561,-104.6737],["boston logan international",42.3656,-71.0096],["seattle-tacoma international",47.4502,-122.3088],["philadelphia international",39.8729,-75.2437],["pittsburgh international",40.4915,-80.2329],["charlotte douglas international",35.2144,-80.9473],["raleigh-durham international",35.8776,-78.7875],["john glenn columbus international",39.998,-82.8919],["st. louis lambert international",38.7487,-90.37],["kansas city international",39.2976,-94.7139],["indianapolis international",39.7173,-86.2944],["nashville international",36.1245,-86.6782],["memphis international",35.0424,-89.9767],["salt lake city international",40.7899,-111.9791],["bradley international",41.9389,-72.6833],["portland international",45.5898,-122.5951],["huntsville international",34.6372,-86.7751],["phoenix sky harbor international",33.4343,-112.0116]];
+            feats = feats.filter(function (f) {
+              var n = String((f.properties && f.properties.name) || '').toLowerCase().replace(/\bintl\b/g, 'international');
+              var c = f.geometry && f.geometry.coordinates;
+              if (!c || !/airport|aeropuerto/.test(n)) return true;
+              for (var i = 0; i < APTS.length; i++) {
+                if (n.indexOf(APTS[i][0]) !== 0) continue;
+                var ax = (c[0] - APTS[i][2]) * Math.cos(APTS[i][1] * Math.PI / 180), ay = c[1] - APTS[i][1];
+                return Math.sqrt(ax * ax + ay * ay) * 111 <= 8;
+              }
+              return true;
+            });
             var far = function (f) {
               var c = f.geometry && f.geometry.coordinates;
               if (!c) return 1e9;
