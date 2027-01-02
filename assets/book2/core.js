@@ -888,6 +888,8 @@ function startTrip(booking){
 
 var B2=window.B2={
   lang:LANG,cfg:CFG,
+  /* el mapa vuela o todavía carga: lo demás de la página le deja el tiempo */
+  mapBusy:function(){try{return !!(map&&(map.isMoving()||!map.loaded()));}catch(e){return false;}},
   t:t,addStrings:addStrings,api:api,railway:railway,user:user,token:token,
   mapReady:mapReady,map:null,isMobile:isMobile,recentered:recentered,onRecenter:null,
   setPanel:setPanel,_setView:_mount,drawRoute:drawRoute,clearRoute:clearRoute,setPins:setPins,fit:fit,

@@ -169,10 +169,19 @@ Scene.prototype.paint=function(g,cam,st){
     suv(cr.x,cr.y,cr.z+.3,cr.h,Math.min(9,Math.max(CAR_K,46/(5.7*k)))).forEach(function(f,i){F.push([-900-i*.001,f[1],f[2],f[3],f[4]]);});
   }
   F.sort(function(a,b){return b[0]-a[0];});
-  for(i=0;i<F.length;i++){
-    var f=F[i],P=f[1];g.beginPath();g.moveTo(P[0][0],P[0][1]);for(var j=1;j<P.length;j++)g.lineTo(P[j][0],P[j][1]);
-    if(f[2]){g.closePath();g.fillStyle=f[2];g.fill();}
-    if(f[3]){if(!f[2]&&P.length>3)g.closePath();g.strokeStyle=f[3];g.lineWidth=f[4]||1;g.lineJoin='round';g.stroke();}
+  /* Las caras seguidas que se pintan igual van en UN solo trazo (dueño
+     2027-01-02, "se laggea"): eran ~2.000 rellenos y ~2.000 bordes por
+     cuadro, y el mapa de al lado se quedaba sin tiempo. */
+  g.lineJoin='round';
+  for(i=0;i<F.length;){
+    var f=F[i],n=i;g.beginPath();
+    do{
+      var P=F[n][1];g.moveTo(P[0][0],P[0][1]);for(var j=1;j<P.length;j++)g.lineTo(P[j][0],P[j][1]);
+      if(f[2]||P.length>3)g.closePath();n++;
+    }while(f[2]&&n<F.length&&n-i<96&&F[n][2]===f[2]&&F[n][3]===f[3]&&(F[n][4]||1)===(f[4]||1));
+    if(f[2]){g.fillStyle=f[2];g.fill();}
+    if(f[3]){g.strokeStyle=f[3];g.lineWidth=f[4]||1;g.stroke();}
+    i=n;
   }
 };
 
@@ -187,7 +196,7 @@ function View(host,o){
   me._ro=window.ResizeObserver?new ResizeObserver(function(){me.size();}):null;if(me._ro)me._ro.observe(host);me.size();
   var d=null;
   me.cv.addEventListener('pointerdown',function(e){d={x:e.clientX,y:e.clientY,a:me.drag,m:0};try{me.cv.setPointerCapture(e.pointerId);}catch(x){}});
-  me.cv.addEventListener('pointermove',function(e){if(!d)return;var dx=e.clientX-d.x;d.m=Math.max(d.m,Math.abs(dx),Math.abs(e.clientY-d.y));if(d.m>6)me.drag=Math.max(-70,Math.min(70,d.a+dx*.35));me.wake();});
+  me.cv.addEventListener('pointermove',function(e){if(!d)return;var dx=e.clientX-d.x;d.m=Math.max(d.m,Math.abs(dx),Math.abs(e.clientY-d.y));if(d.m>6)me.drag=Math.max(-70,Math.min(70,d.a+dx*.35));me.hot=performance.now()+900;me.wake();});
   var up=function(e){if(d&&d.m<=6&&e.type==='pointerup')me.hit(e);d=null;};
   me.cv.addEventListener('pointerup',up);me.cv.addEventListener('pointercancel',up);
   me.wake();
@@ -202,18 +211,18 @@ View.prototype={
       b.addEventListener('click',function(){me.o.onPick&&me.o.onPick(t.id);});me.lab.appendChild(b);me.chips.push({t:t,el:b});});
     me.lv=['dep','arr'].map(function(k){var s=document.createElement('span');s.className='t3d-v';s.innerHTML='<b></b><small></small>';me.lab.appendChild(s);return {k:k,el:s};});
   },
-  size:function(){var r=this.host.getBoundingClientRect(),d=Math.min(2.5,window.devicePixelRatio||1);this.w=r.width;this.h=r.height;this.cv.width=Math.round(r.width*d);this.cv.height=Math.round(r.height*d);this.d=d;this.wake();},
+  size:function(){var r=this.host.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);this.hot=performance.now()+2600;this.w=r.width;this.h=r.height;this.cv.width=Math.round(r.width*d);this.cv.height=Math.round(r.height*d);this.d=d;this.wake();},
   select:function(id,level){
     var me=this;if(level)me.level=level;
     var p=me.o.parts.filter(function(m){return m.terms.some(function(t){return t.id===id;});})[0];
     if(p&&p!==me.m)me.part(p);
     if(me.sel!==id){me.sel=id;me.mix=0;me.drive();}
-    me.wake();
+    me.hot=performance.now()+3200;me.wake();
   },
   /* otra parte del aeropuerto (MCO: A y B, o C), o volver a la vista entera */
-  show:function(m){this.sel=null;this.run=this.car=this.stop=this.face=null;this.part(m);this.wake();},
-  clear:function(){if(!this.sel)return;this.sel=null;this.run=this.car=this.stop=this.face=null;this.wake();},
-  setLevel:function(l){if(this.level!==l){this.level=l;if(this.sel)this.drive();this.wake();}},
+  show:function(m){this.sel=null;this.run=this.car=this.stop=this.face=null;this.part(m);this.hot=performance.now()+2600;this.wake();},
+  clear:function(){if(!this.sel)return;this.sel=null;this.run=this.car=this.stop=this.face=null;this.hot=performance.now()+2200;this.wake();},
+  setLevel:function(l){if(this.level!==l){this.level=l;if(this.sel)this.drive();this.hot=performance.now()+3200;this.wake();}},
   term:function(){var s=this.sel;return s?this.m.terms.filter(function(t){return t.id===s;})[0]:null;},
   drive:function(){
     var me=this,t=me.term();me.run=null;me.car=null;me.stop=null;me.face=t&&t.f||null;if(!t)return;
@@ -254,7 +263,14 @@ View.prototype={
     return {x:q[0]+f[0]*16,y:q[1]+f[1]*16,k:Math.min(w/210,h/150),pitch:27,zx:1.9,yaw:a+13};
   },
   frame:function(){
-    var me=this,now=performance.now(),dt=Math.min(.05,(now-(me.last||now))/1000);me.last=now;me.raf=0;
+    var me=this,now=performance.now();me.raf=0;
+    /* El ritmo: 60 por segundo mientras algo cambia (la cámara, el carro, lo
+       elegido, el dedo); con solo el vaivén y las rayas, 30. Y mientras el
+       mapa de la página vuela o carga, la mitad: el mapa va primero. */
+    var hot=(me.hot||0)>now,busy=!!(me.o.busy&&me.o.busy()),gap=busy?(hot?30:48):(hot?0:30);
+    if(gap&&me.lastPaint&&now-me.lastPaint<gap-5){me.wake();return;}
+    me.lastPaint=now;
+    var dt=Math.min(.08,(now-(me.last||now))/1000);me.last=now;
     if(!me.w||!me.host.isConnected){if(!me.host.isConnected)return;}
     var T=me.target(),c=me.cam,e=me.still||!c?1:1-Math.exp(-dt*4.2);
     if(!c)c=me.cam={x:T.x,y:T.y,k:T.k*(me.still?1:.8),pitch:T.pitch+(me.still?0:16),zx:T.zx,yaw:T.yaw,tw:me.still?0:26};

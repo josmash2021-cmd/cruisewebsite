@@ -363,6 +363,10 @@ function setEta(on){
 }
 function showRoute(opts){
   opts=opts||{};
+  /* Una ruta es de DOS direcciones (dueño 2027-01-02: se quitó el destino y
+     el mapa seguía con la ruta, el pin y los minutos de antes): sin una de
+     las dos ya no hay ruta, y queda solo el pin de la que sigue puesta. */
+  if(!(S.pickup&&S.dropoff)){S.route=null;S.quote=null;showHere();return;}
   if(!S.route){B2.clearRoute('trip');return;}
   B2.setYou(null);
   /* primera vez que se muestra una ruta: la misma secuencia de la app —
@@ -389,6 +393,7 @@ function showHere(){
   var p=S.pickup;
   if(p&&p.current){B2.setPins({});B2.setYou(ll(p));B2.fit([ll(p)],{zoom:15.2});}
   else if(p){B2.setYou(null);B2.setPins({pickup:ll(p),pickupLabel:shortName(p),pickupSub:labelLines(p).sub,pickupIcon:iconFor(p)});B2.fit([ll(p)],{zoom:15});}
+  else if(S.dropoff){var d=S.dropoff;B2.setYou(null);B2.setPins({dropoff:ll(d),dropoffLabel:shortName(d),dropoffSub:labelLines(d).sub,dropoffIcon:iconFor(d)});B2.fit([ll(d)],{zoom:15});}
   else{B2.setYou(null);B2.setPins({});}
 }
 
@@ -676,6 +681,8 @@ var MAX_ROWS=6;
 var _acAbort=null,_acTimer=0;
 function renderSearch(which,mode){
   S.step=2;_render=null;
+  /* se volvió a buscar una dirección que se quitó: el mapa ya no muestra la ruta de antes */
+  if(S.route&&!(S.pickup&&S.dropoff)){S.route=null;S.quote=null;showHere();}
   var isP=which==='pickup',other=isP?S.dropoff:S.pickup,o2=place2(other);
   var title=isP?t('wherePickupQ'):t('whereToQ');
   var ph=mode==='airport'?t('searchAirport'):(mode==='port'?t('searchPort'):(isP?t('searchPickupPh'):t('searchDropoffPh')));
@@ -1068,7 +1075,7 @@ function renderTerminal(which,code){
     if(q)q.value='';
     paint();paintList();
   }
-  if(has3d)view3=new window.Terminal3D(box,{parts:shapes,level:side==='to'||spec.pickup==='dep'?'dep':'arr',onPick:chooseTerm});
+  if(has3d)view3=new window.Terminal3D(box,{parts:shapes,level:side==='to'||spec.pickup==='dep'?'dep':'arr',onPick:chooseTerm,busy:function(){return B2.mapBusy();}});
   if(term&&!pick)only=term;
   if(pick){var r0=rows.filter(function(x){return x.n===pick;})[0];ask=!!r0&&r0.ts.length>1;}
   paint();paintList();
