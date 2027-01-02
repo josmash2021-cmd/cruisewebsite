@@ -475,7 +475,6 @@ function initMap(){
     maxPitch:45,dragRotate:false,pitchWithRotate:false,touchPitch:false,
     fadeDuration:120,cooperativeGestures:false,keyboard:false
   });
-  map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-right');
   try{map.touchZoomRotate.disableRotation();}catch(_){}
   map.on('style.load',function(){
     navy(map);

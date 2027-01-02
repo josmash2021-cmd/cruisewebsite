@@ -14,6 +14,7 @@
 'use strict';
 window.B2_AIRPORTS = [
   /* FLORIDA */
+  /* lab:1 = sin recargo de aeropuerto: solo cambia la dirección (is_airport nunca se manda) */
   {code:'MIA',name:'Miami International Airport',cityState:'Miami, FL',surcharge:5,lat:25.7959,lng:-80.2870,terminals:[
     {name:'Terminal D (North)',airlines:['American Airlines','American Eagle','British Airways','Finnair','Iberia'],doors:['Door D1','Door D3','Door D5','Door D7','Door D9']},
     {name:'Terminal E (North)',airlines:['LATAM Airlines','Avianca','Aeromexico','Copa Airlines','Air France','KLM'],doors:['Door E1','Door E3','Door E5','Door E7']},
@@ -33,6 +34,7 @@ window.B2_AIRPORTS = [
     {name:'Terminal B (Gates 30-59)',airlines:['Southwest Airlines','United Airlines','Alaska Airlines','Sun Country'],doors:['Door B1','Door B2','Door B3']},
     {name:'Terminal C (South)',airlines:['American Airlines','Air Canada','British Airways','WestJet'],doors:['Door C1','Door C2','Door C3']}
   ]},
+  {code:'PBI',lab:1,name:'Palm Beach · Donald J. Trump Intl',cityState:'West Palm Beach, FL',surcharge:0,lat:26.6832,lng:-80.0956,terminals:[]},
   {code:'TPA',name:'Tampa International Airport',cityState:'Tampa, FL',surcharge:5,lat:27.9755,lng:-82.5332,terminals:[
     {name:'Main Terminal — Airside A',airlines:['Southwest Airlines','Sun Country','Breeze Airways'],doors:['Red Side — Door 1','Red Side — Door 2','Red Side — Door 3']},
     {name:'Main Terminal — Airside C',airlines:['Delta Air Lines','Spirit Airlines','Frontier Airlines'],doors:['Blue Side — Door 1','Blue Side — Door 2','Blue Side — Door 3']},
@@ -278,6 +280,7 @@ window.B2_AIRPORTS = [
     {name:'Main Terminal — Concourse D',airlines:['Alaska Airlines','Sun Country','Horizon Air'],doors:['Door D1','Door D2']}
   ]},
   /* ALABAMA */
+  {code:'MGM',lab:1,name:'Montgomery Regional Airport',cityState:'Montgomery, AL',surcharge:0,lat:32.3006,lng:-86.3940,terminals:[]},
   {code:'BHM',name:'Birmingham-Shuttlesworth Intl',cityState:'Birmingham, AL',surcharge:4,lat:33.5629,lng:-86.7535,terminals:[
     {name:'Main Terminal — Concourse A',airlines:['American Airlines','Delta Air Lines','United Airlines'],doors:['Arrivals Level 1 — Door 1','Arrivals Level 1 — Door 2']},
     {name:'Main Terminal — Concourse B',airlines:['Southwest Airlines','Spirit Airlines','Frontier Airlines'],doors:['Arrivals Level 1 — Door 3','Arrivals Level 1 — Door 4']}
