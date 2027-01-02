@@ -23,6 +23,7 @@ function slab(poly,v0,v1){
   function cut(P,v,keepAbove){var o=[];for(var i=0;i<P.length;i++){var a=P[i],b=P[(i+1)%P.length],ia=keepAbove?a[1]>=v:a[1]<=v,ib=keepAbove?b[1]>=v:b[1]<=v;if(ia)o.push(a);if(ia!==ib){var t=(v-a[1])/(b[1]-a[1]);o.push([a[0]+(b[0]-a[0])*t,v]);}}return o;}
   return cut(cut(poly,v0,true),v1,false);
 }
+var CAR_K=5,CAR={body:[206,212,226],roof:[236,240,248],low:[44,47,58],glass:[30,42,70],gold:[240,203,66,1],lamp:[255,248,222,1],red:[226,52,48,1]};
 var PLANE=[[0,19],[1.9,15],[2.1,5],[17,-5],[17,-8],[2.1,-3.5],[1.7,-12],[7,-16.5],[7,-18.5],[0,-17],[-7,-18.5],[-7,-16.5],[-1.7,-12],[-2.1,-3.5],[-17,-8],[-17,-5],[-2.1,5],[-1.9,15]];
 var SHIP=[[0,120],[9,100],[15,70],[16,-95],[12,-112],[-12,-112],[-16,-95],[-15,70],[-9,100]];
 function placed(shape,x,y,h,k){var c=Math.cos(h),s=Math.sin(h);return shape.map(function(p){return [x+(p[0]*c+p[1]*s)*k,y+(-p[0]*s+p[1]*c)*k];});}
@@ -116,6 +117,54 @@ Scene.prototype.paint=function(g,cam,st){
   var depOn=lv==='dep'||!me.two,arrOn=lv==='arr'||!me.two,dim=.62;
   me.arr.forEach(function(l){var a=arrOn;street(l,me.zArr+.15,ROAD,a?mix([52,66,104],C.gold,.16):mix([44,56,90],C.low,.12),a||!me.zArr?1:1-.62*mixS,me.zArr>0,a?'rgba(240,203,66,.95)':'rgba(126,164,226,.45)');if(a)flow(l,me.zArr+.2,me.zArr>0,C.gold);});
   me.dep.forEach(function(l){var a=depOn;street(l,me.zDep+.15,ROAD,a?mix([52,66,104],C.gold,.16):mix([44,56,90],C.low,.12),a||!me.zDep?1:1-.62*mixS,me.zDep>0,a?'rgba(240,203,66,.95)':'rgba(126,164,226,.45)');if(a)flow(l,me.zDep+.2,me.zDep>0,C.gold);});
+  /* El carro: una SUV blanca con rines dorados, en metros de verdad (5.7 × 2.06
+     × 1.9) por K. Solo salen las caras que miran a la cámara, de abajo hacia
+     arriba. La app dibuja la misma (terminal_3d.dart, _suv). */
+  function suv(cx,cy,z0,h,K){
+    var ch=Math.cos(h),sh=Math.sin(h),out=[],zk=K/cam.zx;
+    function T(p){var q=R([cx+(p[0]*ch+p[1]*sh)*K,cy+(-p[0]*sh+p[1]*ch)*K]);return [q[0],q[1],p[2]*zk];}
+    function put(pts,col,line,w){
+      var q=pts.map(T),nx=0,ny=0,nz=0,i,a,b;
+      for(i=0;i<q.length;i++){a=q[i];b=q[(i+1)%q.length];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);}
+      if(-ny*cp+nz*sp<=0)return;
+      nz/=cam.zx;var l=Math.hypot(nx,ny,nz)||1,sd=.55+.75*Math.max(0,(-nx*.42-ny*.5+nz*.76)/l);
+      var c=col[3]?col.slice(0,3):[col[0]*sd,col[1]*sd,col[2]*sd].map(function(v){return Math.min(255,v);});
+      out.push([q.map(function(v){return S(v,z0+v[2]);}),rgb(c),line?rgb(line):rgb(c),w||.5]);
+    }
+    /* un lado, y el mismo al otro */
+    function both(pts,col,line,w){put(pts,col,line,w);put(pts.map(function(p){return [-p[0],p[1],p[2]];}).reverse(),col,line,w);}
+    function disc(x,y,z,r){var o=[];for(var i=0;i<16;i++){var a=i/16*Math.PI*2;o.push([x,y+Math.cos(a)*r,z+Math.sin(a)*r]);}return o;}
+    var sd=[],i;for(i=0;i<20;i++){var a=i/20*Math.PI*2,e=.55;sd.push(T([Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),e)*1.28,Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),e)*3.15,0]));}
+    out.push([sd.map(function(v){return S(v,z0);}),'rgba(4,6,14,.5)',null,0]);
+    var B=CAR.body,G=CAR.glass;
+    both([[1,-2.85,.42],[1,2.85,.4],[1,2.9,.76],[1,2.76,1.03],[1,1.5,1.17],[1,-2.8,1.17]],B);
+    put([[-1,2.85,.4],[-1,2.9,.76],[1,2.9,.76],[1,2.85,.4]].reverse(),CAR.low);
+    put([[-1,2.9,.76],[-1,2.76,1.03],[1,2.76,1.03],[1,2.9,.76]].reverse(),B);
+    put([[-1,2.76,1.03],[-1,1.5,1.17],[1,1.5,1.17],[1,2.76,1.03]].reverse(),B);
+    put([[-1,-2.85,.42],[1,-2.85,.42],[1,-2.8,1.17],[-1,-2.8,1.17]],B);
+    /* parrilla y faros; luces de atrás y su línea dorada */
+    put([[-.5,2.9,.5],[-.5,2.92,.92],[.5,2.92,.92],[.5,2.9,.5]].reverse(),[70,74,88],CAR.gold,.7);
+    [-1,1].forEach(function(m){
+      var q=[[m*.56,2.93,.76],[m*.56,2.86,.98],[m*.97,2.84,.98],[m*.97,2.9,.76]];put(m>0?q.reverse():q,CAR.lamp);
+      var r=[[m*.72,-2.87,.68],[m*.98,-2.87,.68],[m*.98,-2.83,1.14],[m*.72,-2.83,1.14]];put(m>0?r:r.reverse(),CAR.red);
+    });
+    put([[-.66,-2.87,.84],[.66,-2.87,.84],[.66,-2.87,.9],[-.66,-2.87,.9]],CAR.gold);
+    both([[1.005,-2.8,.5],[1.005,2.84,.5],[1.005,2.86,.56],[1.005,-2.8,.56]],CAR.gold);
+    both(disc(1.02,1.78,.42,.46),[14,15,20,1]);both(disc(1.02,-1.72,.42,.46),[14,15,20,1]);
+    both(disc(1.03,1.78,.42,.29),CAR.gold);both(disc(1.03,-1.72,.42,.29),CAR.gold);
+    both(disc(1.04,1.78,.42,.12),[14,15,20,1]);both(disc(1.04,-1.72,.42,.12),[14,15,20,1]);
+    /* la cabina: techo, vidrios y parales */
+    both([[1,-2.8,1.17],[1,1.5,1.17],[.8,.72,1.84],[.8,-2.42,1.88]],B);
+    put([[-1,1.5,1.17],[-.8,.72,1.84],[.8,.72,1.84],[1,1.5,1.17]].reverse(),G);
+    put([[-1,-2.8,1.17],[1,-2.8,1.17],[.8,-2.42,1.88],[-.8,-2.42,1.88]],G);
+    both([[.985,-2.5,1.24],[.985,1.2,1.24],[.825,.62,1.76],[.825,-2.3,1.78]],G);
+    both([[.99,.1,1.2],[.99,.24,1.2],[.82,.16,1.8],[.82,.02,1.8]],B);
+    both([[.99,-1.22,1.2],[.99,-1.08,1.2],[.82,-1.1,1.8],[.82,-1.24,1.8]],B);
+    both([[1.004,-2.7,1.15],[1.004,1.44,1.15],[1.004,1.4,1.2],[1.004,-2.66,1.2]],CAR.gold);
+    put([[-.8,-2.42,1.88],[.8,-2.42,1.88],[.8,.72,1.84],[-.8,.72,1.84]],CAR.roof);
+    put([[-.5,-1.5,1.89],[.5,-1.5,1.89],[.5,.1,1.87],[-.5,.1,1.87]],G);
+    return out;
+  }
   /* el carro y el círculo donde se para */
   if(st.stop){
     var p0=st.stop,r0=7+((st.t||0)%1.6)/1.6*16,al=1-((st.t||0)%1.6)/1.6,ring=[],i;
@@ -123,11 +172,11 @@ Scene.prototype.paint=function(g,cam,st){
     face(R([p0.x,p0.y])[1]-ROAD*.3,ring,null,'rgba(255,255,255,'+(.9*al*mixS).toFixed(3)+')',Math.max(1.2,k*1));
   }
   if(st.car){
-    var cr=st.car,K=1.75,body=[[-2.3,-5],[2.3,-5],[2.3,5],[-2.3,5]],cab=[[-1.9,-3.4],[1.9,-3.4],[1.9,2],[-1.9,2]];
-    var n0=F.length;
-    prism(placed(body,cr.x,cr.y,cr.h,K),cr.z+.8,3.2,[250,250,252],[176,182,196],500,1);
-    prism(placed(cab,cr.x,cr.y,cr.h,K),cr.z+4,2.8,[236,238,244],[40,52,84],500,1);
-    var dd=R([cr.x,cr.y])[1]-ROAD*.45;for(i=n0;i<F.length;i++)F[i][0]=dd-(i-n0)*.001;
+    var cr=st.car;
+    var K=Math.min(9,Math.max(CAR_K,46/(5.7*k))),ux=Math.sin(cr.h)*3*K,uy=Math.cos(cr.h)*3*K;
+    /* ni la calle bajo sus ruedas le tapa la punta, ni la de arriba en Llegadas */
+    var dd=me.two&&cr.z<1?-900:Math.min(R([cr.x+ux,cr.y+uy])[1],R([cr.x-ux,cr.y-uy])[1])-ROAD*.8;
+    suv(cr.x,cr.y,cr.z+.3,cr.h,K).forEach(function(f,i){F.push([dd-i*.001,f[0],f[1],f[2],f[3]]);});
   }
   F.sort(function(a,b){return b[0]-a[0];});
   for(i=0;i<F.length;i++){
