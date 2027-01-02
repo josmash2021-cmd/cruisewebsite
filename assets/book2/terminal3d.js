@@ -189,7 +189,13 @@ Scene.prototype.paint=function(g,cam,st){
 function View(host,o){
   var me=this;me.o=o;me.host=host;me.level=o.level||'dep';me.sel=null;me.mix=0;me.t0=performance.now();me.drag=0;
   host.classList.add('t3d');host.innerHTML='<canvas></canvas><div class="t3d-l"></div><span class="t3d-c">© OpenStreetMap</span>';
-  me.cv=host.firstChild;me.g=me.cv.getContext('2d');me.lab=host.children[1];
+  me.cv=host.firstChild;
+  /* Medido en la computadora del dueño (2027-01-02): con el lienzo acelerado
+     por la tarjeta de video cada cuadro de este dibujo (unas 2.000 caras
+     chicas) tardaba 65-130 ms y la página entera quedaba en 10 cuadros por
+     segundo; pintado por el procesador tarda ~5 ms y la página va a 58.
+     willReadFrequently es lo que le pide eso al navegador. */
+  me.g=me.cv.getContext('2d',{willReadFrequently:true})||me.cv.getContext('2d');me.lab=host.children[1];
   me._f=function(){me.frame();};
   me.still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   me.part(o.parts[0]);
@@ -267,7 +273,7 @@ View.prototype={
     /* El ritmo: 60 por segundo mientras algo cambia (la cámara, el carro, lo
        elegido, el dedo); con solo el vaivén y las rayas, 30. Y mientras el
        mapa de la página vuela o carga, la mitad: el mapa va primero. */
-    var hot=(me.hot||0)>now,busy=!!(me.o.busy&&me.o.busy()),gap=busy?(hot?30:48):(hot?0:30);
+    var hot=(me.hot||0)>now,busy=!!(me.o.busy&&me.o.busy()),gap=busy?(hot?0:30):0;
     if(gap&&me.lastPaint&&now-me.lastPaint<gap-5){me.wake();return;}
     me.lastPaint=now;
     var dt=Math.min(.08,(now-(me.last||now))/1000);me.last=now;

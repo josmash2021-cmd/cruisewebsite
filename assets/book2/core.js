@@ -474,6 +474,9 @@ function initMap(){
     /* la cámara se inclina sola al dibujar la ruta (dueño 2026-12-22); el dedo nunca inclina */
     maxPitch:45,dragRotate:false,pitchWithRotate:false,touchPitch:false,
     fadeDuration:120,cooperativeGestures:false,keyboard:false,
+    /* en una pantalla grande y densa el mapa pintaba 4 millones de puntos por
+       cuadro y el vuelo de la cámara iba a tirones: nunca más de ~3 millones */
+    pixelRatio:(function(){try{var d=window.devicePixelRatio||1,r=mapEl.getBoundingClientRect(),a=Math.max(1,r.width*r.height);return Math.max(1.25,Math.min(d,Math.sqrt(3e6/a)));}catch(_){return window.devicePixelRatio||1;}})(),
     /* lo ya bajado se queda a mano: al alejarse hay con qué pintar */
     maxTileCacheSize:600
   });
