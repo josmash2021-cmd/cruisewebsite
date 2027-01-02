@@ -65,60 +65,163 @@ src="https://www.facebook.com/tr?id=4705301666410718&ev=PageView&noscript=1"
 .pp-card ul{padding-left:22px;margin:8px 0 14px}
 .pp-card li{margin:6px 0;line-height:1.7}
 .pp-card p{line-height:1.75}
-.pp-card h2{margin-top:30px}
+.pp-card h2{margin-top:34px}
+.pp-card h3{margin-top:22px;font-size:17px}
+.pp-card a:not(.btn-gold){color:#d4af37}
+.tos-toc{margin:18px 0 6px;padding:16px 18px;border:1px solid rgba(255,255,255,.1);border-radius:14px;columns:2;column-gap:28px}
+.tos-toc a{display:block;padding:3px 0;font-size:14.5px;text-decoration:none}
+.tos-toc a:hover{text-decoration:underline}
+.tos-note{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.28);font-size:14.5px;line-height:1.55}
+.pp-card h2{scroll-margin-top:96px}
+@media(max-width:620px){.tos-toc{columns:1}}
 /* sin caja: el texto legal va directo sobre el fondo de la pagina */
 .legal-plain{background:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;text-align:left;max-width:760px;}
 </style>
 <main class="nf-main">
   <div class="legal-plain pp-card">
     <h1 class="sec-title">Privacy Policy</h1>
-    <p class="sec-sub">Cruise in Ride · Last updated: August 2026</p>
-    <p>At Cruise in Ride ("CruiseInRide", "the app") we treat your data with the same discretion with which we drive. This policy explains what data we collect, how we use it, who we share it with and how you can exercise your rights. It applies to the rider app, the driver app and cruiseinride.com.</p>
-
-    <h2>Data we collect</h2>
+    <p class="sec-sub">Version 2.1 — Effective Date: August 8, 2026</p>
+    <nav class="tos-toc" aria-label="Contents"><a href="#s1">1. Information We Collect</a><a href="#s2">2. How We Use Information</a><a href="#s3">3. Geolocation</a><a href="#s4">4. Communications</a><a href="#s5">5. Calls and Messages</a><a href="#s6">6. How We Share Information</a><a href="#s7">7. Cookies and Similar Technologies</a><a href="#s8">8. Driver Obligations Regarding Rider Data</a><a href="#s9">9. Sensitive Information</a><a href="#s10">10. Identity Verification</a><a href="#s11">11. Retention</a><a href="#s12">12. Security</a><a href="#s13">13. Your Rights and Choices</a><a href="#s14">14. Children</a><a href="#s15">15. Changes to This Policy</a><a href="#s16">16. Contact</a></nav>
+    <p>This Privacy Policy (the "<strong>Policy</strong>") explains how <strong>Cruise in Ride, Inc.</strong>, a Florida corporation ("<strong>Cruise in Ride</strong>", "<strong>we</strong>", "<strong>us</strong>", or the "<strong>Company</strong>"), collects, uses, shares, and protects personal information in connection with the <strong>Cruiseinride</strong> platform, application, and brand that the Company owns and operates (the "<strong>Platform</strong>").</p>
+    <p>The Company operates as a transportation network company under Florida TNC law (Fla. Stat. § 627.748). Prearranged rides offered through the Platform are provided in the States of Florida and Alabama. Personal information may be processed and stored in the United States by the Company and by the service providers identified in this Policy.</p>
+    <p>This Policy applies to riders, drivers, and visitors of the Platform (together, "<strong>Users</strong>" or "<strong>you</strong>").</p>
+    <h2 id="s1">1. Information We Collect</h2>
+    <h3>1.1. Information you provide</h3>
     <ul>
-      <li><strong>Identity and contact:</strong> name, email address, phone number and profile photo.</li>
-      <li><strong>Location:</strong> approximate and precise location. For riders, we use it when you search for an address and during your trip. For drivers, we collect it in the foreground and background while you are online, in order to assign trips, show your vehicle to the rider in real time and calculate distance- and time-based fares. With your permission, Cruise also sees a driver's approximate location while the app is open and the driver is not online, to coordinate trips; it stops when you leave the app or in Privacy.</li>
-      <li><strong>Identity verification:</strong> identity document and verification selfie. Drivers additionally provide a driver's license, vehicle insurance and registration, and the data required for background screening (such as SSN).</li>
-      <li><strong>Payment information:</strong> payments are processed by Stripe. We do not store full card numbers; only payment-method identifiers and transaction history.</li>
-      <li><strong>Communications:</strong> messages between rider and driver and with support, including attachments (photos or documents).</li>
-      <li><strong>Usage and diagnostics:</strong> app interactions, crash logs and device identifiers (such as the push-notification token), collected through Firebase.</li>
+      <li><strong>Account information:</strong> name, phone number, email address, password, and profile photo.</li>
+      <li><strong>Driver documents:</strong> driver's license, vehicle registration, proof of insurance, vehicle inspection records, and vehicle details (make, model, year, color, plate).</li>
+      <li><strong>Identity verification:</strong> government ID images, selfies, and liveness verification results (for drivers, also a short verification video), as described in Section 10.</li>
+      <li><strong>Tax information:</strong> IRS Form W-9 data (including Social Security number or other taxpayer identification number) required to pay drivers and to meet tax reporting obligations.</li>
+      <li><strong>Payment information:</strong> payment method tokens and identifiers (for riders) and payout account identifiers (for drivers). Card numbers and bank account details are collected and held by our payment processor; we do not store full card numbers or full bank account numbers — only the bank name and last four digits, for display.</li>
+      <li><strong>Communications:</strong> messages you send through the Platform (including in-app chat), the photos, files, and voice notes you attach, calls and messages with support, and feedback or ratings you submit. Voice notes sent to support are transcribed so we can answer them.</li>
     </ul>
-
-    <h2>How we use your data</h2>
+    <h3>1.2. Information collected automatically</h3>
     <ul>
-      <li>Provide the service: matching drivers, calculating routes, fares and ETAs, and showing live trip tracking.</li>
-      <li>Verify identities and prevent fraud and abuse.</li>
-      <li>Process payments, holds, tips and refunds.</li>
-      <li>Send you notifications about your trips, your account and important service notices.</li>
-      <li>Handle support requests and analyze app usage to improve the product.</li>
+      <li><strong>Geolocation:</strong> precise (GPS) location, as described in Section 3.</li>
+      <li><strong>Device and log data:</strong> IP address, user agent, device model and identifiers, operating system, app version, language, crash logs, and usage events (screens, taps, errors).</li>
+      <li><strong>Trip data:</strong> pickup and dropoff locations, route, times, fare, payment status, ratings, and trip communications. This includes the addresses you choose while you prepare a ride, even if you do not book it, so that our team can help you finish it.</li>
     </ul>
-
-    <h2>Who we share your data with</h2>
+    <h3>1.3. Information from third parties</h3>
     <ul>
-      <li><strong>The other party of the trip:</strong> the rider sees the driver's name, photo, vehicle and real-time location; the driver sees the rider's name and the pickup and drop-off points.</li>
-      <li><strong>Providers processing data on our behalf:</strong> Stripe (payments), Google Firebase (analytics, crash reporting and push notifications), Mapbox (maps and routing) and background-screening providers (drivers).</li>
-      <li><strong>Authorities</strong> when required by law or legal process.</li>
+      <li><strong>Background check results</strong> from our background check vendor, <strong>Checkr, Inc.</strong>, including criminal history and driving records, as described in the Background Check Disclosure and Authorization.</li>
+      <li><strong>Payment and payout confirmations</strong> from our payment processor(s).</li>
+      <li><strong>Insurance and accident information</strong> from insurers and claims processes.</li>
     </ul>
-    <p>We do not sell your personal data to third parties.</p>
-
-    <h2>Account deletion and retention</h2>
-    <p>You can delete your account at any time from the app (<strong>Profile → Privacy → Delete account</strong>) or at <a href="https://cruiseinride.com/delete-account">cruiseinride.com/delete-account</a>. Deletion is permanent and completed within 30 days. Records of completed trips and payments are kept in anonymized form for up to 7 years to meet tax and accounting obligations, and can no longer be linked to your identity.</p>
-
-    <h2>Security</h2>
-    <p>All data is encrypted in transit using TLS, and access to personal information is restricted to staff who need it to operate the service.</p>
-
-    <h2>Your rights</h2>
-    <p>You can request access, correction or deletion of your personal data by emailing <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a>. We respond within 48 hours.</p>
-
-    <h2>Minors</h2>
-    <p>The service is intended for users 18 and older. We do not knowingly collect data from minors.</p>
-
-    <h2>Changes to this policy</h2>
-    <p>If we update this policy, we will publish the new version on this page with its update date.</p>
-
-    <h2>Contact</h2>
-    <p>To exercise your rights or ask questions: <a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a> · <a href="tel:+16593052974">+1 (659) 305-2974</a>.</p>
+    <h2 id="s2">2. How We Use Information</h2>
+    <p>We use personal information, including the information from third parties described in Section 1.3, to:</p>
+    <ul>
+      <li>operate the Platform (matching, routing, pricing, dispatch, receipts);</li>
+      <li>verify identity and eligibility, and run background checks;</li>
+      <li>process payments, ACH payouts, and instant payouts;</li>
+      <li>administer insurance coverage and handle accident and claims processes;</li>
+      <li>ensure safety, prevent fraud, and enforce our terms;</li>
+      <li>provide support and communicate with you;</li>
+      <li>comply with legal and regulatory obligations, including the record-keeping required by Florida TNC law (Fla. Stat. § 627.748(15)); and</li>
+      <li>improve and debug the Platform (in aggregated or de-identified form where practicable).</li>
+    </ul>
+    <h2 id="s3">3. Geolocation</h2>
+    <p>The Platform collects <strong>precise (GPS) location</strong> to provide trips. In the cases named below it uses only an <strong>approximate</strong> location.</p>
+    <p><strong>Foreground and background collection.</strong> Location collection works differently for drivers and riders:</p>
+    <ul>
+      <li><strong>Drivers:</strong> Driver location is collected while the Driver is online and during trips — including, on Android and iOS, when the app is in the background or the screen is off — so the Platform can dispatch trips, show trip progress to riders, and support safety features. Background collection runs only while the Driver remains online; it stops when the Driver goes offline in the app. With the Driver's permission, Cruise also sees the Driver's approximate location while the app is open on screen and the Driver is offline, to coordinate trips; this stops when the app leaves the screen and can be turned off in Privacy.</li>
+      <li><strong>Riders:</strong> Rider location is collected while the app is in use (foreground) to suggest pickups and match the rider with drivers. During a trip, we share the Rider's location with the driver to support accurate pickups and safety features — this continues if the Rider minimizes the app, but only until the driver picks the Rider up or the trip ends or is canceled. We never collect Rider location in the background if the app is closed, or outside a trip. With the Rider's permission, Cruise also sees the Rider's approximate location (rounded to about half a mile) while the app is open on screen, to coordinate trips; drivers see only areas with demand, never who is there or the exact place. This stops when the app leaves the screen and can be turned off in Privacy.</li>
+    </ul>
+    <p><strong>Your controls.</strong> You can disable or limit location permission at any time in your device settings (on iOS you can choose "While Using the App"; on Android, "Allow only while using the app"). If you disable location, the Platform cannot provide trips: Drivers cannot go online, and Riders cannot be matched or tracked during a trip.</p>
+    <h2 id="s4">4. Communications</h2>
+    <p>We send different categories of messages:</p>
+    <ul>
+      <li><strong>Service messages:</strong> trip updates (driver assigned, driver on the way, driver arrived, trip started, trip completed, trip canceled) by push notification, SMS, or email.</li>
+      <li><strong>Verification codes:</strong> one-time passcodes for login and account verification, by SMS or email.</li>
+      <li><strong>Receipts:</strong> an electronic receipt after each trip, as required by Fla. Stat. § 627.748(6).</li>
+      <li><strong>Safety alerts:</strong> notifications about safety features, incidents, or account security.</li>
+      <li><strong>Marketing:</strong> product news and promotional messages, only where permitted.</li>
+    </ul>
+    <p><strong>Opt-out.</strong> You may opt out of promotional SMS and email at any time through the app settings, the unsubscribe link in the message, or by replying STOP where supported. Opting out of marketing does not affect operational messages (service messages, verification codes, receipts, and safety alerts), which we send as needed to provide the Platform. Message and data rates from your mobile carrier may apply to SMS.</p>
+    <h2 id="s5">5. Calls and Messages</h2>
+    <ul>
+      <li><strong>Rider–Driver phone calls</strong> are connected through a masked calling service: the app dials a Company phone number with a temporary code, the call is bridged to the other party, and neither party sees the other's real phone number. We do not monitor or record these calls.</li>
+      <li><strong>Support phone line.</strong> Our support phone line is answered by an automated voice system. Calls are not recorded; spoken responses may be transcribed so we can operate the support service, and transcripts may be logged.</li>
+      <li><strong>In-app messages</strong> between riders and drivers, and with support, are retained in our systems and may be reviewed and used for safety, customer support, fraud prevention, and the resolution of disputes, as permitted by law.</li>
+    </ul>
+    <h2 id="s6">6. How We Share Information</h2>
+    <p>We share personal information only as follows:</p>
+    <ul>
+      <li><strong>Between riders and drivers:</strong> first name, photo, vehicle details, and trip-relevant contact and location information, limited to what is needed to complete the trip. Calls between riders and drivers are connected through masked phone numbers (see Section 5), so neither party sees the other's real phone number.</li>
+      <li><strong>People who follow a trip:</strong> anyone you send your trip's link to can see the trip live until it ends. If an agency booked the ride, the agency sees the trip and, while it is under way, the driver's location.</li>
+      <li><strong>Payment processors:</strong> <strong>Stripe</strong> (card payments, ACH bank payments, and driver payouts, including instant payouts) and <strong>PayPal</strong>, to process charges and payouts.</li>
+      <li><strong>Background check vendor:</strong> <strong>Checkr, Inc.</strong>, to perform the screening described in the Background Check Disclosure and Authorization.</li>
+      <li><strong>Insurers and claims administrators:</strong> to administer coverage and handle accidents and claims.</li>
+      <li><strong>Service providers</strong> that process personal information on our behalf, under contractual obligations, by category:
+        <ul>
+          <li>cloud hosting and database: <strong>Railway</strong> and <strong>Supabase</strong>;</li>
+          <li>mapping, routing, and location services: <strong>Mapbox</strong>, <strong>Google Maps Platform</strong>, and the <strong>OpenStreetMap</strong> routing service (OSRM);</li>
+          <li>push notifications: <strong>Firebase Cloud Messaging (Google)</strong> and <strong>Apple Push Notification service (APNs)</strong>, including Live Activity trip updates on iOS;</li>
+          <li>analytics: <strong>Firebase Analytics (Google)</strong>;</li>
+          <li>crash reporting: <strong>Firebase Crashlytics (Google)</strong>;</li>
+          <li>file and document storage: <strong>Google Firebase / Google Cloud</strong> and <strong>Railway</strong>;</li>
+          <li>realtime trip and location synchronization during active trips and dispatch: <strong>Firebase (Firestore / Realtime Database, Google)</strong>;</li>
+          <li>SMS delivery: <strong>Twilio</strong> (including masked/proxied calls and messages);</li>
+          <li>email delivery: direct SMTP, with <strong>EmailJS</strong> as a fallback;</li>
+          <li>automated customer support processing: <strong>OpenAI</strong>, with <strong>Kimi (Moonshot AI)</strong> as a fallback provider — support chat content, voice notes, and related trip context are processed through their APIs to generate support responses; under their API data usage terms, API inputs are not used to train their models.</li>
+        </ul>
+      </li>
+      <li><strong>Authorities:</strong> when required by law, regulation, subpoena, court order, or to protect rights, safety, and property, including disclosures to regulators under Florida TNC law.</li>
+      <li><strong>Corporate transactions:</strong> in connection with a merger, reorganization, or sale of substantially all assets, with notice where required.</li>
+    </ul>
+    <p>We do not sell personal information. We do not share personal information with third parties for their own targeted advertising, other than the advertising measurement described in Section 7.</p>
+    <h2 id="s7">7. Cookies and Similar Technologies</h2>
+    <p>Our web booking pages and app use cookies, SDK identifiers, and similar technologies for authentication, analytics (Firebase Analytics), and crash reporting (Crashlytics). We do not sell data collected through them.</p>
+    <p><strong>Advertising measurement.</strong> To measure our own advertising, our website (cruiseinride.com) uses the <strong>Meta Pixel</strong> and our app includes <strong>Meta App Events</strong>. Meta Platforms, Inc. receives the page visited, or that the app was installed, opened, or a driver registration was completed, together with your IP address and browser, cookie, or device identifiers (including the advertising identifier where your device allows it). You can limit this in your device's advertising or tracking settings.</p>
+    <p>You can control cookies through your browser settings; disabling them may prevent web bookings.</p>
+    <h2 id="s8">8. Driver Obligations Regarding Rider Data</h2>
+    <p>Drivers may access and use rider personal information solely to complete the trip and as otherwise permitted by law, and may not retain, sell, disclose, or use rider personal information for any purpose unrelated to completing the trip.</p>
+    <h2 id="s9">9. Sensitive Information</h2>
+    <p>Certain information we collect is sensitive, including:</p>
+    <ul>
+      <li>Social Security number or other taxpayer ID (Form W-9 data);</li>
+      <li>driver's license and other government ID images;</li>
+      <li>bank account details (collected and held by our payment processor);</li>
+      <li>background check results; and</li>
+      <li>precise geolocation.</li>
+    </ul>
+    <p>We use this information only for the purposes that require it: processing payments and payouts, tax reporting, identity and eligibility verification, safety and fraud prevention, and compliance with law. We do not use sensitive information for marketing.</p>
+    <h2 id="s10">10. Identity Verification</h2>
+    <p>To keep the Platform safe, we verify the identity of Users:</p>
+    <ul>
+      <li><strong>What we collect:</strong> images of your government ID (for example, a driver's license, state ID, or passport), a selfie, and a liveness check; drivers also record a short verification video.</li>
+      <li><strong>Liveness verification</strong> runs on your device (using on-device face detection) and asks you to perform simple movements to confirm that a live person — not a photo or recording — is completing the check.</li>
+      <li><strong>No facial recognition.</strong> We do not perform face matching or facial recognition, and we do not create or store biometric templates or face prints. The images and video you provide are stored as verification documents and reviewed to confirm your identity and eligibility.</li>
+      <li><strong>Who performs verification:</strong> identity verification is performed in-house; we do not use a third-party identity verification vendor.</li>
+      <li><strong>Use, retention, and deletion:</strong> verification materials are used only to verify identity and eligibility, prevent fraud, and comply with law. They are retained for the periods described in Section 11 and deleted when no longer needed, subject to legal retention obligations; you may request deletion as described in Section 13.</li>
+    </ul>
+    <h2 id="s11">11. Retention</h2>
+    <ul>
+      <li><strong>Trip records:</strong> we retain individual ride (trip) records for at least one year after each ride is provided, as required by Fla. Stat. § 627.748(15)(a).</li>
+      <li><strong>Driver records:</strong> we retain individual driver records for at least one year after the driver's relationship with the Company ends, as required by Fla. Stat. § 627.748(15)(b).</li>
+      <li><strong>Chat and support transcripts:</strong> in-app trip chat messages and customer support transcripts (including AI support conversations) are retained for up to two (2) years and then deleted or anonymized, unless a longer period is required by a legal hold, an open safety investigation or dispute, or tax, accounting, or legal compliance obligations.</li>
+      <li><strong>Identity verification materials:</strong> government ID images, selfies, and verification videos are retained while the account is active and deleted within 90 days after account closure or a failed verification, unless a longer period is required by law, an open investigation, or a dispute.</li>
+      <li><strong>Other information</strong> may be retained for longer periods where needed for tax, accounting, insurance, safety, fraud prevention, dispute resolution, or legal compliance.</li>
+    </ul>
+    <p>These statutory minimums are a floor, not our full retention schedule. Beyond them, we retain personal information only for the periods needed for the purposes described in this Policy. We do not automatically delete all personal information on any fixed anniversary; deletion requests are honored subject to the retention obligations described in this Section.</p>
+    <h2 id="s12">12. Security</h2>
+    <p>We use administrative, technical, and physical safeguards designed to protect personal information, including: encryption in transit (TLS); application-layer encryption of Social Security numbers and taxpayer IDs at rest; password hashing; one-time passcode verification at login; role-based access controls; security audit logging; and rate limiting against abusive traffic.</p>
+    <p>No system is perfectly secure. If we become aware of a breach affecting your personal information, we will notify you and the authorities as required by law.</p>
+    <h2 id="s13">13. Your Rights and Choices</h2>
+    <p>Subject to applicable law, you may:</p>
+    <ul>
+      <li>access and correct your account information in the app;</li>
+      <li>request a copy of your personal information;</li>
+      <li>request deletion of your account and personal information, subject to the retention obligations described in Section 11. A deletion request starts a <strong>7-day grace period</strong> during which the account is scheduled for deletion but not yet deleted; signing in during that period cancels the request and reactivates the account. You can ask for it in the app (Privacy → Delete account) or at <a href="https://cruiseinride.com/delete-account">cruiseinride.com/delete-account</a>;</li>
+      <li>control push, SMS, and email preferences in the app settings; and</li>
+      <li>control location and other device permissions in your device settings.</li>
+    </ul>
+    <p>To exercise these rights, contact <strong><a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a></strong>. To protect your account, we may need to verify your identity (for example, through the contact information registered to your account) before fulfilling a request. We respond to requests within the time required by applicable law.</p>
+    <h2 id="s14">14. Children</h2>
+    <p>The Platform is not directed to children under 18. Riders must be at least 18 years old to create an account. Minors may ride only when accompanied by an adult who requested the ride or is otherwise authorized to accompany the minor; unaccompanied minors are not permitted (see the Rider Terms of Service). We do not knowingly collect personal information directly from minors; trip information about an accompanied minor is collected only as part of the accompanying adult's trip record. If we become aware that a person under 18 has provided us personal information outside these circumstances, we will delete it.</p>
+    <h2 id="s15">15. Changes to This Policy</h2>
+    <p>We may update this Policy. Minor changes take effect when the updated version is posted in the app with a new effective date. For material changes, we will provide prominent advance notice in the app or by email and, where required by law, obtain your consent. Changes apply going forward; we will not apply changes retroactively except as permitted by law.</p>
+    <h2 id="s16">16. Contact</h2>
+    <p>Privacy questions and requests: by email to <strong><a href="mailto:support@cruiseinride.com">support@cruiseinride.com</a></strong> or by phone at <strong><a href="tel:+16593052974">+1 (659) 305-2974</a></strong>.</p>
     <a class="btn-gold" href="../en/">Back to home</a>
   </div>
 </main>
